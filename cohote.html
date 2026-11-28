@@ -341,6 +341,28 @@ tr:hover td { background: var(--ivoire); }
   .ac-som button.on { border-bottom-color: var(--jade); }
   .ac-sec { padding: 1.1rem 1rem; }
 }
+
+/* ── MA TO-DO ── */
+.td-form { display: grid; grid-template-columns: 1fr 220px 170px auto; gap: 12px; align-items: end; padding: 16px; }
+.td-champ input, .td-champ select { height: 42px; }
+.td-champ { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 600; color: var(--ink2); }
+.td-champ input, .td-champ select { padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-weight: 400; background: #fff; }
+.td-filtres { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+.td-filtres select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; }
+.td-groupe { margin-bottom: 1.25rem; }
+.td-groupe h2 { font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 700; color: var(--ink2); margin-bottom: 8px; }
+.td-groupe h2.retard { color: var(--red); }
+.td-item { display: flex; align-items: flex-start; gap: 12px; padding: 11px 14px; background: var(--blanc); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px; }
+.td-item input[type=checkbox] { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--jade); flex: none; }
+.td-item .td-t { flex: 1; font-size: 14px; color: var(--ink); }
+.td-item.fait .td-t { color: var(--ink3); text-decoration: line-through; }
+.td-meta { display: block; font-size: 12px; color: var(--ink3); margin-top: 2px; }
+.td-meta .retard { color: var(--red); font-weight: 600; }
+.td-suppr { background: none; border: none; color: var(--ink3); cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 6px; }
+.td-suppr:hover { color: var(--red); background: var(--redbg); }
+#td-etapes[hidden] { display: none !important; }
+.td-vide { padding: 28px; text-align: center; color: var(--ink3); background: var(--blanc); border: 1px dashed var(--border); border-radius: 12px; }
+@media (max-width: 900px) { .td-form { grid-template-columns: 1fr 1fr; } .td-titre { grid-column: 1 / -1; } .td-form .btn { grid-column: 1 / -1; justify-content: center; } }
 @media print {
   body { background: white; }
   .topbar, .sidebar, #toast, .no-print,
@@ -451,6 +473,7 @@ tr:hover td { background: var(--ivoire); }
   <nav class="sidebar" aria-label="Menu principal">
     <div class="sb-sect">
       <button class="ni active" onclick="sv('dashboard',this)"><span class="ni-icon">🏠</span> Accueil</button>
+      <button class="ni" onclick="sv('todo',this)"><span class="ni-icon">✅</span> Ma to-do <span class="sb-badge" id="nb-todo" style="display:none">0</span></button>
     </div>
     <div class="sb-sect">
       <div class="sb-lbl">Mes logements</div>
@@ -663,6 +686,24 @@ tr:hover td { background: var(--ivoire); }
       </div>
 
       <div id="cl-content"></div>
+    </div>
+
+    <!-- MA TO-DO -->
+    <div class="view" id="view-todo">
+      <div class="ph">
+        <div><h1>Ma <em>to-do</em></h1><p>Vos tâches, logement par logement</p></div>
+      </div>
+      <form class="tcard td-form" id="td-form" onsubmit="tdAjouter(event)">
+        <label class="td-champ td-titre"><span>Nouvelle tâche</span><input type="text" id="td-titre" maxlength="200" required placeholder="Ex. : relancer le propriétaire pour l'attestation d'assurance"></label>
+        <label class="td-champ"><span>Pour</span><select id="td-pour"></select></label>
+        <label class="td-champ"><span>Échéance</span><input type="date" id="td-echeance"></label>
+        <button class="btn btn-primary" type="submit">Ajouter</button>
+      </form>
+      <div class="td-filtres" role="group" aria-label="Filtrer">
+        <select id="td-filtre" onchange="tdAfficher()" aria-label="Afficher les tâches de"></select>
+        <button type="button" class="btn btn-outline btn-sm" id="td-etapes" onclick="tdAjouterEtapes()" hidden>Ajouter les 8 étapes d'enregistrement</button>
+      </div>
+      <div id="td-liste" aria-live="polite"></div>
     </div>
 
     <!-- ACADÉMIE -->
@@ -1409,6 +1450,7 @@ tr:hover td { background: var(--ivoire); }
     <button class="md-item" onclick="svMobile('prospects')"><span class="md-ico">📋</span> Mes prospects</button>
     <button class="md-item" onclick="svMobile('documents')"><span class="md-ico">📁</span> Mes documents</button>
     <button class="md-item" onclick="svMobile('calendrier')"><span class="md-ico">📅</span> Mon calendrier</button>
+    <button class="md-item" onclick="svMobile('todo')"><span class="md-ico">✅</span> Ma to-do</button>
     <button class="md-item" onclick="svMobile('academie')"><span class="md-ico">🎓</span> Académie</button>
     <button class="md-item" id="md-reseau" style="display:none" onclick="svMobile('reseau')"><span class="md-ico">👥</span> Mes filleuls</button>
     <button class="md-item" id="md-admin" style="display:none" onclick="svMobile('admin')"><span class="md-ico">⚙️</span> Gestion co-hôtes</button>
@@ -1669,6 +1711,7 @@ function sv(id, btn) {
   if (id === 'calendrier') loadCalCohote();
   if (id === 'avis') cavCharger();
   if (id === 'academie') acAfficher();
+  if (id === 'todo') tdCharger();
 }
 
 
@@ -1787,6 +1830,88 @@ function acMajEtat() {
 }
 function acRecommencer() {
   const p = acLire(); delete p['quiz-' + acModuleId]; acEcrire(p); acAfficher(); acAller('quiz');
+}
+
+
+// ── MA TO-DO (table cohote_taches : chaque co-hôte ne voit que ses tâches) ──
+let tdTaches = [], tdCharge = false;
+const TD_ETAPES = ['Premier contact : enregistrer le propriétaire dans Mes prospects', 'Préparer l’estimation de revenus', 'Rendez-vous et audit du logement', 'Transmettre l’offre retenue (contrat signé par Maison Jayla)', 'Récupérer les pièces du propriétaire', 'Remplir et faire signer la feuille de réglages', 'Préparer l’annonce sur le compte du propriétaire', 'Contrôler l’annonce avec la check-list de mise en ligne'];
+function tdBienNom(id) {
+  const b = mesBiens.find(x => String(x.dossier_id) === String(id));
+  const a = (b?.dossier?.adresse || '').split(',')[0].trim();
+  return a || (b ? 'Logement ' + id : 'Logement');
+}
+function tdOptions() {
+  const biens = mesBiens.map(b => `<option value="b:${esc(b.dossier_id)}">${esc(tdBienNom(b.dossier_id))}</option>`).join('');
+  document.getElementById('td-pour').innerHTML = biens + '<option value="prospection">Prospection</option><option value="administratif">Administratif</option>';
+  const f = document.getElementById('td-filtre'), v = f.value;
+  f.innerHTML = '<option value="">Toutes mes tâches</option>' + biens + '<option value="prospection">Prospection</option><option value="administratif">Administratif</option>';
+  if ([...f.options].some(o => o.value === v)) f.value = v;
+}
+async function tdCharger() {
+  tdOptions();
+  const { data, error } = await sb.from('cohote_taches').select('*').order('echeance', { ascending: true, nullsFirst: false }).order('created_at');
+  if (alerteReseau(error, 'tâches')) { document.getElementById('td-liste').innerHTML = '<div class="td-vide">Impossible de charger vos tâches pour le moment.</div>'; return; }
+  tdTaches = data || []; tdCharge = true;
+  tdAfficher();
+}
+function tdCle(t) { return t.categorie === 'logement' ? 'b:' + t.dossier_id : t.categorie; }
+function tdLibelle(t) { return t.categorie === 'logement' ? tdBienNom(t.dossier_id) : (t.categorie === 'prospection' ? 'Prospection' : 'Administratif'); }
+function tdAfficher() {
+  const filtre = document.getElementById('td-filtre').value;
+  document.getElementById('td-etapes').hidden = !filtre.startsWith('b:');
+  const auj = new Date().toISOString().slice(0, 10);
+  const liste = tdTaches.filter(t => !filtre || tdCle(t) === filtre);
+  const ouvertes = liste.filter(t => !t.fait);
+  const groupes = [
+    ['En retard', ouvertes.filter(t => t.echeance && t.echeance < auj), 'retard'],
+    ['À faire', ouvertes.filter(t => !t.echeance || t.echeance >= auj), ''],
+    ['Fait', liste.filter(t => t.fait).slice(-20).reverse(), ''],
+  ];
+  const nb = tdTaches.filter(t => !t.fait && t.echeance && t.echeance < auj).length;
+  const badge = document.getElementById('nb-todo'); badge.textContent = nb; badge.style.display = nb ? '' : 'none';
+  const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  const html = groupes.filter(g => g[1].length).map(([titre, items, cls]) => `<section class="td-groupe"><h2 class="${cls}">${titre} (${items.length})</h2>` +
+    items.map(t => `<div class="td-item${t.fait ? ' fait' : ''}">
+      <input type="checkbox" ${t.fait ? 'checked' : ''} onchange="tdCocher('${t.id}', this.checked)" aria-label="Marquer « ${esc(t.titre)} » comme faite">
+      <div class="td-t">${esc(t.titre)}<span class="td-meta">${esc(tdLibelle(t))}${t.echeance ? ' · <span class="' + (!t.fait && t.echeance < auj ? 'retard' : '') + '">' + fmt(t.echeance) + '</span>' : ''}</span></div>
+      <button type="button" class="td-suppr" onclick="tdSupprimer('${t.id}')" aria-label="Supprimer « ${esc(t.titre)} »" title="Supprimer">×</button>
+    </div>`).join('') + '</section>').join('');
+  document.getElementById('td-liste').innerHTML = html || '<div class="td-vide">Aucune tâche ici pour le moment. Ajoutez-en une ci-dessus.</div>';
+}
+function tdCible(v) { return v.startsWith('b:') ? { categorie: 'logement', dossier_id: v.slice(2) } : { categorie: v, dossier_id: null }; }
+async function tdAjouter(e) {
+  e.preventDefault();
+  const titre = document.getElementById('td-titre').value.trim();
+  if (!titre) return;
+  const row = { titre, ...tdCible(document.getElementById('td-pour').value), echeance: document.getElementById('td-echeance').value || null };
+  const { data, error } = await sb.from('cohote_taches').insert(row).select().single();
+  if (error) { showToast('⚠️ La tâche n’a pas pu être enregistrée. Réessayez.'); return; }
+  tdTaches.push(data);
+  document.getElementById('td-titre').value = ''; document.getElementById('td-echeance').value = '';
+  tdAfficher(); document.getElementById('td-titre').focus();
+}
+async function tdAjouterEtapes() {
+  const v = document.getElementById('td-filtre').value;
+  if (!v.startsWith('b:')) return;
+  if (!confirm('Ajouter les 8 étapes d’enregistrement pour ' + tdBienNom(v.slice(2)) + ' ?')) return;
+  const rows = TD_ETAPES.map((titre, i) => ({ titre: (i + 1) + '. ' + titre, categorie: 'logement', dossier_id: v.slice(2) }));
+  const { data, error } = await sb.from('cohote_taches').insert(rows).select();
+  if (error) { showToast('⚠️ Les étapes n’ont pas pu être ajoutées. Réessayez.'); return; }
+  tdTaches.push(...data); tdAfficher();
+}
+async function tdCocher(id, fait) {
+  const t = tdTaches.find(x => x.id === id); if (!t) return;
+  const maj = { fait, fait_le: fait ? new Date().toISOString().slice(0, 10) : null };
+  const { error } = await sb.from('cohote_taches').update(maj).eq('id', id);
+  if (error) { showToast('⚠️ Modification non enregistrée. Réessayez.'); tdAfficher(); return; }
+  Object.assign(t, maj); tdAfficher();
+}
+async function tdSupprimer(id) {
+  const t = tdTaches.find(x => x.id === id); if (!t || !confirm('Supprimer « ' + t.titre + ' » ?')) return;
+  const { error } = await sb.from('cohote_taches').delete().eq('id', id);
+  if (error) { showToast('⚠️ Suppression impossible. Réessayez.'); return; }
+  tdTaches = tdTaches.filter(x => x.id !== id); tdAfficher();
 }
 
 // ── MES BIENS ──
