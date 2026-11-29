@@ -363,6 +363,26 @@ tr:hover td { background: var(--ivoire); }
 #td-etapes[hidden] { display: none !important; }
 .td-vide { padding: 28px; text-align: center; color: var(--ink3); background: var(--blanc); border: 1px dashed var(--border); border-radius: 12px; }
 @media (max-width: 900px) { .td-form { grid-template-columns: 1fr 1fr; } .td-titre { grid-column: 1 / -1; } .td-form .btn { grid-column: 1 / -1; justify-content: center; } }
+
+/* ── MON TEMPS ── */
+.tp-resume { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 1.25rem; }
+.tp-carte { background: var(--blanc); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.tp-carte b { display: block; font-size: 24px; color: var(--jade); font-variant-numeric: tabular-nums; }
+.tp-carte span { font-size: 13px; color: var(--ink3); }
+.tp-ligne { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--blanc); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px; font-size: 14px; }
+.tp-ligne .tp-d { font-weight: 700; min-width: 64px; color: var(--jade); }
+.tp-ligne .tp-q { flex: 1; } .tp-ligne small { display: block; color: var(--ink3); font-size: 12px; }
+.tp-info { font-size: 13px; color: var(--ink3); margin-top: 1rem; }
+.tp-dlg { border: none; border-radius: 18px; padding: 22px; width: min(440px, calc(100vw - 24px)); box-shadow: 0 24px 60px -20px rgba(42,34,36,.35); }
+.tp-dlg::backdrop { background: rgba(42,34,36,.35); }
+.tp-dlg h2 { font-size: 24px; color: var(--jade); margin-bottom: 12px; }
+.tp-dlg form { display: flex; flex-direction: column; gap: 12px; }
+.tp-choix { border: none; padding: 0; margin: 0; } .tp-choix legend { font-size: 13px; font-weight: 600; color: var(--ink2); margin-bottom: 6px; }
+.tp-choix > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.tp-puce { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 14px; cursor: pointer; color: var(--ink2); }
+.tp-puce[aria-pressed="true"] { background: var(--jade); color: #fff; border-color: var(--jade); }
+.tp-bts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.tp-autre[hidden] { display: none !important; }
 @media print {
   body { background: white; }
   .topbar, .sidebar, #toast, .no-print,
@@ -474,6 +494,7 @@ tr:hover td { background: var(--ivoire); }
     <div class="sb-sect">
       <button class="ni active" onclick="sv('dashboard',this)"><span class="ni-icon">🏠</span> Accueil</button>
       <button class="ni" onclick="sv('todo',this)"><span class="ni-icon">✅</span> Ma to-do <span class="sb-badge" id="nb-todo" style="display:none">0</span></button>
+      <button class="ni" onclick="sv('temps',this)"><span class="ni-icon">⏱</span> Mon temps</button>
     </div>
     <div class="sb-sect">
       <div class="sb-lbl">Mes logements</div>
@@ -704,6 +725,17 @@ tr:hover td { background: var(--ivoire); }
         <button type="button" class="btn btn-outline btn-sm" id="td-etapes" onclick="tdAjouterEtapes()" hidden>Ajouter les 8 étapes d'enregistrement</button>
       </div>
       <div id="td-liste" aria-live="polite"></div>
+    </div>
+
+    <!-- MON TEMPS -->
+    <div class="view" id="view-temps">
+      <div class="ph">
+        <div><h1>Mon <em>temps</em></h1><p>Le temps passé sur vos logements et votre prospection</p></div>
+        <button class="btn btn-primary" type="button" onclick="tpOuvrir('')">⏱ Ajouter du temps</button>
+      </div>
+      <div class="tp-resume" id="tp-resume"></div>
+      <div id="tp-liste"></div>
+      <p class="tp-info">Ces saisies aident Maison Jayla à mieux estimer le temps nécessaire par logement. Elles ne servent pas à contrôler vos horaires.</p>
     </div>
 
     <!-- ACADÉMIE -->
@@ -1426,6 +1458,20 @@ tr:hover td { background: var(--ivoire); }
   </main>
 </div>
 
+<!-- SAISIE DU TEMPS -->
+<dialog id="tp-dlg" class="tp-dlg" aria-labelledby="tp-dlg-t">
+  <form method="dialog" onsubmit="return false">
+    <h2 id="tp-dlg-t">Ajouter du temps</h2>
+    <label class="td-champ"><span>Pour</span><select id="tp-pour"></select></label>
+    <fieldset class="tp-choix"><legend>Durée</legend><div id="tp-durees"></div>
+      <label class="td-champ tp-autre" id="tp-autre" hidden><span>Minutes</span><input type="number" id="tp-min" min="1" max="1440" step="5" inputmode="numeric"></label></fieldset>
+    <fieldset class="tp-choix"><legend>Type</legend><div id="tp-types"></div></fieldset>
+    <label class="td-champ"><span>Jour</span><input type="date" id="tp-jour"></label>
+    <div class="tp-bts"><button type="button" class="btn btn-outline" onclick="document.getElementById('tp-dlg').close()">Annuler</button>
+      <button type="button" class="btn btn-primary" id="tp-ok" onclick="tpEnregistrer()" disabled>Enregistrer</button></div>
+  </form>
+</dialog>
+
 <!-- BARRE D'ONGLETS MOBILE -->
 <nav class="mobile-tabs" id="mobile-tabs">
   <button class="mt-btn active" data-tab="dashboard" onclick="svMobile('dashboard',this)">
@@ -1451,6 +1497,7 @@ tr:hover td { background: var(--ivoire); }
     <button class="md-item" onclick="svMobile('documents')"><span class="md-ico">📁</span> Mes documents</button>
     <button class="md-item" onclick="svMobile('calendrier')"><span class="md-ico">📅</span> Mon calendrier</button>
     <button class="md-item" onclick="svMobile('todo')"><span class="md-ico">✅</span> Ma to-do</button>
+    <button class="md-item" onclick="svMobile('temps')"><span class="md-ico">⏱</span> Mon temps</button>
     <button class="md-item" onclick="svMobile('academie')"><span class="md-ico">🎓</span> Académie</button>
     <button class="md-item" id="md-reseau" style="display:none" onclick="svMobile('reseau')"><span class="md-ico">👥</span> Mes filleuls</button>
     <button class="md-item" id="md-admin" style="display:none" onclick="svMobile('admin')"><span class="md-ico">⚙️</span> Gestion co-hôtes</button>
@@ -1712,6 +1759,7 @@ function sv(id, btn) {
   if (id === 'avis') cavCharger();
   if (id === 'academie') acAfficher();
   if (id === 'todo') tdCharger();
+  if (id === 'temps') tpCharger();
 }
 
 
@@ -1914,6 +1962,68 @@ async function tdSupprimer(id) {
   tdTaches = tdTaches.filter(x => x.id !== id); tdAfficher();
 }
 
+
+// ── MON TEMPS (table cohote_temps : la co-hôte voit sa saisie ; le taux horaire reste interne à Maison Jayla) ──
+const TP_DUREES = [[15,'15 min'],[30,'30 min'],[60,'1 h'],[120,'2 h'],[0,'Autre']];
+const TP_TYPES = [['lancement','Lancement'],['suivi','Suivi'],['deplacement','Déplacement'],['urgence','Urgence'],['prospection','Prospection']];
+let tpSel = { min: null, type: null }, tpLignes = [];
+const tpH = m => { const h = Math.floor(m / 60), r = m % 60; return (h ? h + ' h' : '') + (r ? (h ? ' ' : '') + String(r).padStart(h ? 2 : 1, '0') + (h ? '' : ' min') : (h ? '' : '0 min')); };
+function tpPuces(id, liste, cle) {
+  document.getElementById(id).innerHTML = liste.map(([v, l]) => `<button type="button" class="tp-puce" aria-pressed="false" data-v="${v}">${l}</button>`).join('');
+  document.querySelectorAll('#' + id + ' .tp-puce').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#' + id + ' .tp-puce').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    tpSel[cle] = cle === 'min' ? +b.dataset.v : b.dataset.v;
+    if (cle === 'min') { document.getElementById('tp-autre').hidden = tpSel.min !== 0; if (tpSel.min === 0) document.getElementById('tp-min').focus(); }
+    if (cle === 'type' && b.dataset.v === 'prospection') document.getElementById('tp-pour').value = '';
+    tpValider();
+  }));
+}
+function tpValider() {
+  const m = tpSel.min === 0 ? +document.getElementById('tp-min').value : tpSel.min;
+  document.getElementById('tp-ok').disabled = !(m > 0 && m <= 1440 && tpSel.type);
+}
+function tpOuvrir(dossierId) {
+  document.getElementById('tp-pour').innerHTML = mesBiens.map(b => `<option value="${esc(b.dossier_id)}">${esc(tdBienNom(b.dossier_id))}</option>`).join('') + '<option value="">Prospection / général</option>';
+  document.getElementById('tp-pour').value = dossierId || '';
+  tpSel = { min: null, type: null };
+  tpPuces('tp-durees', TP_DUREES, 'min'); tpPuces('tp-types', TP_TYPES, 'type');
+  document.getElementById('tp-autre').hidden = true; document.getElementById('tp-min').value = '';
+  document.getElementById('tp-jour').value = new Date().toISOString().slice(0, 10);
+  tpValider(); document.getElementById('tp-dlg').showModal();
+}
+async function tpEnregistrer() {
+  const minutes = tpSel.min === 0 ? Math.round(+document.getElementById('tp-min').value) : tpSel.min;
+  const row = { minutes, type: tpSel.type, dossier_id: document.getElementById('tp-pour').value || null, jour: document.getElementById('tp-jour').value || undefined };
+  const { error } = await sb.from('cohote_temps').insert(row);
+  if (error) { showToast('⚠️ Temps non enregistré. Réessayez.'); return; }
+  document.getElementById('tp-dlg').close();
+  showToast('✓ ' + tpH(minutes) + ' enregistré');
+  if (document.getElementById('view-temps').classList.contains('active')) tpCharger();
+}
+async function tpCharger() {
+  const debut = new Date(); debut.setDate(1);
+  const { data, error } = await sb.from('cohote_temps').select('*').gte('jour', debut.toISOString().slice(0, 10)).order('jour', { ascending: false }).order('created_at', { ascending: false });
+  if (alerteReseau(error, 'temps')) return;
+  tpLignes = data || [];
+  const total = tpLignes.reduce((a, l) => a + l.minutes, 0);
+  const parType = {}; tpLignes.forEach(l => parType[l.type] = (parType[l.type] || 0) + l.minutes);
+  const lib = Object.fromEntries(TP_TYPES);
+  document.getElementById('tp-resume').innerHTML = `<div class="tp-carte"><b>${tpH(total)}</b><span>Ce mois-ci</span></div>` +
+    TP_TYPES.filter(([k]) => parType[k]).map(([k, l]) => `<div class="tp-carte"><b>${tpH(parType[k])}</b><span>${l}</span></div>`).join('');
+  const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+  document.getElementById('tp-liste').innerHTML = tpLignes.length ? tpLignes.map(l => `<div class="tp-ligne"><span class="tp-d">${tpH(l.minutes)}</span>
+    <span class="tp-q">${esc(lib[l.type] || l.type)} · ${esc(l.dossier_id ? tdBienNom(l.dossier_id) : 'Prospection / général')}<small>${fmt(l.jour)}</small></span>
+    <button type="button" class="td-suppr" onclick="tpSupprimer('${l.id}')" aria-label="Supprimer cette saisie" title="Supprimer">×</button></div>`).join('')
+    : '<div class="td-vide">Aucun temps saisi ce mois-ci. Utilisez « ⏱ + Temps » sur un logement ou le bouton ci-dessus.</div>';
+}
+async function tpSupprimer(id) {
+  if (!confirm('Supprimer cette saisie ?')) return;
+  const { error } = await sb.from('cohote_temps').delete().eq('id', id);
+  if (error) { showToast('⚠️ Suppression impossible. Réessayez.'); return; }
+  tpCharger();
+}
+document.addEventListener('input', e => { if (e.target && e.target.id === 'tp-min') tpValider(); });
+
 // ── MES BIENS ──
 async function loadMesBiens() {
   const { data, error } = await sb.from('cohote_biens').select('*').eq('cohote_id', currentUser.id);
@@ -1968,6 +2078,7 @@ function bienCardHTML(b) {
       <div class="bien-actions">
         <button class="btn btn-outline btn-sm" onclick="sv('checklists',null);setTimeout(()=>{document.getElementById('cl-bien-select').value='${b.dossier_id}';loadChecklist()},100)">✅ Checklist</button>
         <button class="btn btn-outline btn-sm" onclick="annonceBien('${esc(b.dossier_id)}')">📝 Annonce</button>
+        <button class="btn btn-outline btn-sm" onclick="tpOuvrir('${esc(b.dossier_id)}')">⏱ + Temps</button>
       </div>
     </div>
   </div>`;
