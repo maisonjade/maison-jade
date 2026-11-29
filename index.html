@@ -11,6 +11,7 @@
 <script src="fin1.js"></script>
 <script src="avis-commun.js"></script>
 <script src="annonce-commun.js"></script>
+<script src="channel-manager.js"></script>
 <style>
 :root{ --or-logo:#9A7A4C;
   /* ── Palette Quiet Luxury — Maison Jayla ── */
@@ -743,6 +744,7 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
     <div class="sb-lbl">Logements</div>
     <button class="ni" onclick="sv('dossiers',this)"><span class="ni-icon">📁</span> Dossiers <span class="nb nb-g" id="b-dos">0</span></button>
     <button class="ni" onclick="sv('calendrier',this)"><span class="ni-icon">📅</span> Calendrier</button>
+    <button class="ni" onclick="sv('channel',this)"><span class="ni-icon">🔄</span> Channel manager</button>
     <button class="ni" onclick="sv('menages',this)"><span class="ni-icon">🧹</span> Ménages</button>
     <button class="ni" onclick="sv('maintenance',this)"><span class="ni-icon">🔧</span> Maintenance</button>
     <button class="ni" onclick="sv('prestataires',this)"><span class="ni-icon">👷</span> Prestataires</button>
@@ -808,6 +810,10 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
     <button class="drawer-item" onclick="mobileNav('calendrier',null);closeMobileDrawer()">
       <div class="drawer-item-icon">📅</div>
       <div class="drawer-item-label">Calendrier</div>
+    </button>
+    <button class="drawer-item" onclick="mobileNav('channel',null);closeMobileDrawer()">
+      <div class="drawer-item-icon">🔄</div>
+      <div class="drawer-item-label">Channel manager</div>
     </button>
     <button class="drawer-item" onclick="mobileNav('nouveau',null);closeMobileDrawer()">
       <div class="drawer-item-icon">✦</div>
@@ -1601,6 +1607,15 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
     <div class="scard-body"><select id="email-dos-select" onchange="loadEmailDos()"><option value="">— Choisir un dossier —</option></select></div>
   </div>
   <div id="email-templates"></div>
+</div>
+
+<!-- ══ CHANNEL MANAGER (Beds24, lecture seule) ══ -->
+<div class="view" id="view-channel">
+  <div class="ph">
+    <div><h1>Channel <em>manager</em></h1><p>Beds24 · CDG Escale - Studio · lecture seule, aucune modification envoyée</p></div>
+    <button class="btn btn-ghost btn-sm" data-cm-actualiser onclick="MJChannel.charger(sb,'cm-zone',true)">🔄 Actualiser</button>
+  </div>
+  <div id="cm-zone"></div>
 </div>
 
 <!-- ══ CALENDRIER ══ -->
@@ -3712,6 +3727,7 @@ function sv(id, btn) {
   if (id === 'previsionnel') { pinUnlocked ? showPrev() : showPin(); }
   if (id === 'avis') avisCharger();
   if (id === 'temps') tpsCharger();
+  if (id === 'channel') MJChannel.charger(sb, 'cm-zone');
 }
 
 
