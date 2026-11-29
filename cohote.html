@@ -333,6 +333,14 @@ tr:hover td { background: var(--ivoire); }
 .ac-q-bts { display: flex; gap: 8px; flex-wrap: wrap; }
 .ac-q-bts [hidden] { display: none !important; }
 .ac-q-bts .btn[aria-pressed="true"] { background: var(--jade); color: #fff; border-color: var(--jade); }
+.ac-choix { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.ac-c { text-align: left; font: inherit; font-size: 14px; color: var(--ink); background: var(--blanc); border: 1px solid var(--border); border-radius: 3px; padding: 8px 12px; cursor: pointer; }
+.ac-c:hover:not([disabled]) { border-color: var(--jade); }
+.ac-c[disabled] { cursor: default; }
+.ac-c.bonne { background: var(--greenbg); border-color: var(--jade); color: var(--jade); font-weight: 600; }
+.ac-c.fausse { background: var(--redbg); border-color: var(--red); color: var(--red); }
+.ac-q-t small { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink3); margin-right: 4px; }
+.ac-prompt { font-style: italic; }
 .ac-score { font-size: 15px; font-weight: 600; color: var(--jade); padding: 12px 14px; background: var(--greenbg); border-radius: 4px; margin-top: 8px; }
 .ac-score.ko { background: var(--redbg); color: var(--red); }
 @media (max-width: 900px) {
@@ -1783,10 +1791,11 @@ function acLire() { try { return JSON.parse(localStorage.getItem(acCle()) || '{}
 function acEcrire(o) { try { localStorage.setItem(acCle(), JSON.stringify(o)); } catch (e) {} }
 function acEsc(t) { return String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-function acAfficher() {
+async function acAfficher() {
   const A = window.ACADEMIE;
   const zone = document.getElementById('ac-mods');
   if (!A || !zone) return;
+  if (A.charger) await A.charger();
   const prog = acLire();
   if (!acModuleId) acModuleId = (A.modules.find(m => m.dispo) || {}).id;
   zone.innerHTML = A.modules.map(m => {
@@ -1813,8 +1822,8 @@ function acRendreModule() {
   const som = secs.map((s, i) => `<button type="button" data-sec="${s.id}" onclick="acAller('${s.id}')">${i + 1}. ${acEsc(s.titre)}</button>`).join('');
   const corps = m.sections.map((s, i) => `<section class="ac-sec" id="ac-${s.id}"><h2><small>Module ${m.num} · partie ${i + 1}</small>${acEsc(s.titre)}</h2>${s.html}</section>`).join('');
   const quiz = `<section class="ac-sec" id="ac-quiz"><h2><small>Module ${m.num} · partie ${secs.length}</small>Quiz de validation</h2>
-    <p>Le module est validé à ${m.seuil} bonnes réponses sur ${m.quiz.length}. Répondez de tête, affichez la réponse, puis indiquez honnêtement si vous aviez juste.</p>
-    ${m.quiz.map((q, i) => `<div class="ac-q" id="ac-q-${i}"><div class="ac-q-t">${i + 1}. ${acEsc(q.q)}</div>
+    <p>Le module est validé à ${m.seuil} bonnes réponses sur ${m.quiz.length}. ${m.quiz[0]?.choix ? 'Choisissez une réponse par question : la bonne réponse s’affiche aussitôt.' : 'Répondez de tête, affichez la réponse, puis indiquez honnêtement si vous aviez juste.'}</p>
+    ${m.quiz.map((q, i) => q.choix ? acQcm(q, i) : `<div class="ac-q" id="ac-q-${i}"><div class="ac-q-t">${i + 1}. ${acEsc(q.q)}</div>
       <div class="ac-q-r"><strong>Réponse :</strong> ${acEsc(q.r)}</div>
       <div class="ac-q-bts"><button type="button" class="btn btn-outline btn-sm ac-voir" onclick="acVoir(${i})">Voir la réponse</button>
       <button type="button" class="btn btn-outline btn-sm ac-ok" hidden aria-pressed="false" onclick="acNoter(${i},true)">✓ J'avais juste</button>
@@ -1832,9 +1841,36 @@ function acRendreModule() {
   zone.querySelectorAll('.ac-lien[data-vue]').forEach(b => b.addEventListener('click', () => svMobile(b.dataset.vue)));
   // Quiz : restaurer
   const rep = prog['quiz-' + m.id]?.rep || {};
-  Object.keys(rep).forEach(i => { acVoir(+i, true); acMarquer(+i, rep[i]); });
+  const choisis = prog['quiz-' + m.id]?.choix || {};
+  Object.keys(rep).forEach(i => { if (m.quiz[i]?.choix) acQcmMontrer(+i, choisis[i]); else { acVoir(+i, true); acMarquer(+i, rep[i]); } });
   acScore();
   acSuivreSommaire();
+}
+
+// Quiz à choix (modules 1 et 2) : une réponse par question, corrigée aussitôt
+function acQcm(q, i) {
+  return `<div class="ac-q ac-qcm" id="ac-q-${i}"><div class="ac-q-t">${i + 1}. ${q.jour ? `<small>Jour ${q.jour}</small> ` : ''}${acEsc(q.q)}</div>
+    <div class="ac-choix" role="group" aria-label="Réponses possibles">${q.choix.map((c, k) => `<button type="button" class="ac-c" data-k="${k}" onclick="acChoisir(${i},${k})">${acEsc(c)}</button>`).join('')}</div>
+    <div class="ac-q-r" aria-live="polite"></div></div>`;
+}
+function acQcmMontrer(i, k) {
+  const m = window.ACADEMIE.modules.find(x => x.id === acModuleId); const q = m?.quiz[i];
+  const el = document.getElementById('ac-q-' + i); if (!q || !el || k == null) return;
+  el.classList.add('vu');
+  el.querySelectorAll('.ac-c').forEach(b => {
+    const n = +b.dataset.k; b.disabled = true;
+    b.classList.toggle('bonne', n === q.bonne); b.classList.toggle('fausse', n === +k && n !== q.bonne);
+    b.setAttribute('aria-pressed', String(n === +k));
+  });
+  el.querySelector('.ac-q-r').innerHTML = (+k === q.bonne ? '<strong>Juste.</strong> ' : `<strong>Réponse attendue :</strong> ${acEsc(q.choix[q.bonne])}. `) + acEsc(q.explication || '');
+}
+function acChoisir(i, k) {
+  const m = window.ACADEMIE.modules.find(x => x.id === acModuleId); if (!m) return;
+  const p = acLire(); const cle = 'quiz-' + acModuleId;
+  p[cle] = p[cle] || { rep: {} }; p[cle].choix = p[cle].choix || {};
+  if (p[cle].choix[i] != null) return;
+  p[cle].choix[i] = k; p[cle].rep[i] = (k === m.quiz[i].bonne);
+  acEcrire(p); acQcmMontrer(i, k); acScore();
 }
 
 function acAller(id) { document.getElementById('ac-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }

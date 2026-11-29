@@ -1,0 +1,263 @@
+{
+  "_info": "Contenu du module 2 de l’Académie co-hôtes Maison Jayla. Texte de relecture du 27/11/2026 (11 corrections validées). Pour corriger un texte : modifier ce fichier uniquement, aucun code à toucher. Le champ note_interne n’est jamais affiché aux co-hôtes.",
+  "id": "m2",
+  "num": 2,
+  "titre": "Vendre aux propriétaires",
+  "resume": "De la prospection à la signature : RDV découverte, pitch, formules, objections et fidélisation.",
+  "sous_titre": "Vendre nos prestations aux propriétaires : de la prospection à la signature",
+  "duree": "5 jours",
+  "rythme": "20 à 30 minutes par jour",
+  "prerequis": null,
+  "badge": "Co-hôte commercial certifié Maison Jayla",
+  "seuil_pourcent": 80,
+  "seuil": 12,
+  "regles_or": [
+    "Tu ne factures jamais le propriétaire et tu n'encaisses rien : c'est Maison Jayla qui signe le contrat avec le propriétaire et lui facture ses honoraires. Maison Jayla n'encaisse aucun loyer : le propriétaire reçoit directement les versements des plateformes.",
+    "Nous vendons de la tranquillité, pas des prestations Airbnb : chaque argument doit rassurer le propriétaire.",
+    "Ne jamais garantir un revenu : le simulateur donne une estimation, pas une promesse.",
+    "Aucune mention HT ni TTC : on annonce le pourcentage de la formule, rien d'autre.",
+    "Ne jamais affirmer qu'un bien est conforme à la réglementation : on aide le propriétaire à vérifier auprès de sa mairie.",
+    "Maison Jayla parle au pluriel : « Nous gérons… », « Nous vous accompagnons… »."
+  ],
+  "jours": [
+    {
+      "num": 11,
+      "titre": "Prospecter : trouver nos futurs propriétaires",
+      "duree": "25 minutes",
+      "objectif": "Savoir qui cibler, où les trouver et comment ouvrir la conversation sans forcer.",
+      "lecon": [
+        "Nos meilleurs prospects sont les propriétaires qui gèrent seuls et s'épuisent : annonce peu soignée, photos sombres, réponses lentes, calendrier mal tenu. Ils ont déjà le bien, il leur manque le temps.",
+        "Autres cibles : biens vides ou en vente qui ne partent pas, résidences secondaires inoccupées, investisseurs qui achètent pour louer, propriétaires partis vivre ailleurs.",
+        "Canaux qui marchent : ton réseau personnel d'abord, puis agents immobiliers, notaires, artisans et syndics du secteur, groupes locaux sur les réseaux sociaux, flyers en boîte aux lettres, et le parrainage de nos propriétaires satisfaits.",
+        "Ce qu'on ne fait jamais : démarcher via la messagerie d'Airbnb ou de Booking (contraire à leurs règles), appeler des particuliers inscrits sur Bloctel, envoyer des e-mails commerciaux à des particuliers qui n'ont rien demandé.",
+        "Le premier contact ouvre une conversation, il ne vend pas. On parle d'eux, de leur bien, de leur temps — pas de nos formules."
+      ],
+      "mission": "Dresse une liste de 15 propriétaires ou biens potentiels dans ton secteur, avec pour chacun : source (réseau, agent, annonce publique…), situation repérée et premier angle d'approche. Prépare ensuite ton message de premier contact.",
+      "demande_claude": "Voici le texte public d'une annonce de location courte durée dans mon secteur : [colle le texte, sans nom ni coordonnées]. Liste 3 points concrets que Maison Jayla pourrait améliorer (photos, titre, description, prix, réactivité), formulés de façon bienveillante, sans dénigrer le propriétaire.",
+      "quiz": [
+        {
+          "question": "Quel est le prospect le plus prometteur ?",
+          "choix": [
+            "Un propriétaire Superhôte très organisé",
+            "Un propriétaire qui gère seul, avec une annonce peu soignée et des réponses lentes",
+            "Un locataire qui cherche un appartement"
+          ],
+          "bonne": 1,
+          "explication": "Il a déjà le bien et la volonté de louer ; ce qui lui manque, c'est le temps et la méthode, exactement ce que nous apportons."
+        },
+        {
+          "question": "Peut-on contacter un propriétaire via la messagerie Airbnb pour lui proposer nos services ?",
+          "choix": [
+            "Oui, c'est le plus rapide",
+            "Oui, si le message est poli",
+            "Non, c'est contraire aux règles de la plateforme"
+          ],
+          "bonne": 2,
+          "explication": "Les messageries des plateformes servent aux réservations, pas au démarchage. On passe par des canaux légitimes."
+        },
+        {
+          "question": "Quel est le but du premier contact ?",
+          "choix": [
+            "Présenter nos trois formules en détail",
+            "Ouvrir une conversation et obtenir un RDV",
+            "Faire signer le contrat"
+          ],
+          "bonne": 1,
+          "explication": "On vend le RDV, pas la formule. Le reste se construit pendant la découverte."
+        }
+      ]
+    },
+    {
+      "num": 12,
+      "titre": "Le RDV découverte : comprendre avant de proposer",
+      "duree": "25 minutes",
+      "objectif": "Mener un RDV où le propriétaire parle 70 % du temps et repart en se sentant compris.",
+      "lecon": [
+        "Notre méthode tient en trois verbes : comprendre (ce qu'il attend vraiment), expliquer (comment nous travaillons), communiquer (valider chaque étape avec lui).",
+        "Cinq sujets à couvrir : le bien (type, surface, état, équipements, localisation), la situation actuelle (déjà loué ? comment ? avec quels résultats ? a-t-il déjà un compte et une annonce à son nom sur les plateformes ?), les objectifs (revenu, tranquillité, valorisation du bien), les irritants (temps passé, ménage, voyageurs, avis), la décision (qui décide, qui signe, quand ; déclaration en mairie et numéro d'enregistrement : faits ou à faire ? Ces démarches restent à sa charge).",
+        "Pendant la visite : photographie chaque pièce, note l'état du linge et des équipements, repère les atouts à valoriser et les petits travaux qui changeraient tout.",
+        "La phrase clé : « Si je résume, ce qui compte le plus pour vous, c'est… » — puis tu te tais et tu laisses corriger.",
+        "On ne donne jamais un chiffre de revenu au doigt mouillé pendant la visite : on annonce qu'une estimation chiffrée suivra."
+      ],
+      "mission": "Prépare ta grille de RDV avec les 5 sujets et 2 questions ouvertes par sujet. Si tu as un propriétaire disponible, mène le RDV ; sinon, fais-le en jeu de rôle avec un proche.",
+      "demande_claude": "Voici mes notes brutes d'un RDV propriétaire : [colle tes notes, sans nom, adresse exacte ni téléphone]. Rédige une synthèse en 5 rubriques (bien, situation actuelle, objectifs, irritants, décision), puis liste les 3 informations qui me manquent encore.",
+      "quiz": [
+        {
+          "question": "Qui doit parler le plus pendant le RDV découverte ?",
+          "choix": [
+            "Le co-hôte, pour montrer son expertise",
+            "Le propriétaire",
+            "Autant l'un que l'autre"
+          ],
+          "bonne": 1,
+          "explication": "Environ 70 % pour le propriétaire : on ne peut proposer juste que si on a bien compris."
+        },
+        {
+          "question": "Le propriétaire demande combien il va gagner. Que réponds-tu pendant la visite ?",
+          "choix": [
+            "Un chiffre rond pour le rassurer",
+            "Que nous lui enverrons une estimation chiffrée basée sur son bien",
+            "Que c'est impossible à savoir"
+          ],
+          "bonne": 1,
+          "explication": "Un chiffre improvisé crée une attente qu'on ne maîtrise pas. L'estimation du simulateur arrive ensuite, présentée comme une estimation."
+        },
+        {
+          "question": "À quoi sert la reformulation « Si je résume… » ?",
+          "choix": [
+            "À conclure vite",
+            "À vérifier qu'on a bien compris et à laisser le propriétaire corriger",
+            "À présenter nos formules"
+          ],
+          "bonne": 1,
+          "explication": "C'est la validation d'étape : on avance seulement quand le propriétaire confirme."
+        }
+      ]
+    },
+    {
+      "num": 13,
+      "titre": "Présenter Maison Jayla : le pitch et nos formules",
+      "duree": "30 minutes",
+      "objectif": "Recommander la bonne formule au bon propriétaire, avec une estimation honnête.",
+      "lecon": [
+        "Le pitch en trois temps : 1) ce que vous nous avez dit (ses objectifs et irritants, avec ses mots), 2) ce que nous faisons (la formule recommandée), 3) ce que ça change pour vous (temps libéré, sérénité, bien valorisé).",
+        "Nos formules, en pourcentage des revenus locatifs : Essentielle à 16 % (le propriétaire fournit ses prestataires, nous les coordonnons et nous gérons les voyageurs) ; Sérénité à 22 % (gestion complète avec notre réseau de prestataires, photos professionnelles incluses) ; Signature à 25 % (en plus : une identité créée sur mesure pour le logement et des consommables offerts chaque mois).",
+        "Inclus dans toutes les formules : un interlocuteur dédié, l'assistance aux voyageurs et le livret d'accueil. Ménage : les frais sont demandés au voyageur à la réservation, leur montant est fixé par le propriétaire. Le propriétaire paie directement le prestataire ; nous coordonnons et nous ne recevons pas ces sommes. Linge : en option, à la charge du propriétaire. Engagement : Essentielle et Sérénité sans engagement, préavis de 30 jours par écrit ; Signature 12 mois, puis sans engagement. Les séjours déjà réservés à la fin du préavis restent assurés et leurs honoraires restent dus.",
+        "Deux packs de démarrage : Audit & Photos à 149 € pour un logement déjà en location ; Pack d'entrée à 299 € pour un logement pas encore en location (étude sur site, vérification du linge, état des lieux, recommandations, liste de courses pour monter en gamme, mise en ligne de l'annonce). Ils sont offerts en Signature avec un engagement de 12 mois. Sur devis : rénovation, agencement et mobilier sur mesure.",
+        "Ce que le propriétaire garde : l'annonce est à son nom, sur son compte, et il peut retirer notre accès à tout moment ; il reçoit directement ses versements ; il fixe par écrit ses règles de prix et de calendrier, que nous appliquons ; ses obligations (déclaration en mairie, numéro d'enregistrement, taxe de séjour, fiscalité, assurance du logement) restent les siennes. Chaque mois : relevé et facture au plus tard le 2, honoraires prélevés le 5.",
+        "Le simulateur Maison Jayla donne une fourchette de revenus avec un indice de confiance. On la présente toujours comme une estimation, jamais comme une garantie."
+      ],
+      "mission": "Pour un bien réel ou fictif de ton secteur, lance le simulateur, choisis la formule à recommander et écris ton pitch en trois temps (10 lignes maximum).",
+      "demande_claude": "Voici la synthèse d'un RDV propriétaire : [colle la synthèse]. Nos formules : Essentielle 16 %, Sérénité 22 %, Signature 25 % [colle le détail]. Recommande la formule la plus adaptée en 3 arguments liés à ce que le propriétaire a dit, à la voix « nous », sans promettre de revenu.",
+      "quiz": [
+        {
+          "question": "Comment annonce-t-on nos honoraires ?",
+          "choix": [
+            "En HT, c'est plus attractif",
+            "En pourcentage des revenus locatifs, sans mention HT ni TTC",
+            "Selon ce que préfère le propriétaire"
+          ],
+          "bonne": 1,
+          "explication": "Règle Maison Jayla : aucun support commercial ne porte de mention HT ou TTC."
+        },
+        {
+          "question": "Qui paie le prestataire de ménage ?",
+          "choix": [
+            "Maison Jayla",
+            "Le co-hôte",
+            "Le propriétaire, directement"
+          ],
+          "bonne": 2,
+          "explication": "Les frais de ménage sont demandés au voyageur à la réservation ; le propriétaire paie le prestataire. Nous coordonnons, nous n'encaissons rien."
+        },
+        {
+          "question": "Le simulateur affiche 18 000 à 22 000 € par an. Que dis-tu ?",
+          "choix": [
+            "« Vous gagnerez 22 000 € »",
+            "« Notre estimation se situe entre 18 000 et 22 000 €, selon la saison et l'occupation réelle »",
+            "« Au moins 20 000 €, garanti »"
+          ],
+          "bonne": 1,
+          "explication": "Une fourchette honnête protège la confiance. Une promesse non tenue la détruit."
+        }
+      ],
+      "note_interne": "Prélèvement SEPA pas encore en place (mention retirée de l’affichage co-hôte)."
+    },
+    {
+      "num": 14,
+      "titre": "Répondre aux objections sans se braquer",
+      "duree": "30 minutes",
+      "objectif": "Traiter les 6 objections les plus fréquentes avec calme et méthode.",
+      "lecon": [
+        "La méthode en 4 temps : accueillir (« C'est une vraie question »), questionner (« Qu'est-ce qui vous fait dire ça ? »), répondre (un argument précis, lié à sa situation), vérifier (« Est-ce que ça répond à votre inquiétude ? »).",
+        "« C'est trop cher » : on raisonne en temps libéré et en revenu net, pas en pourcentage. Combien d'heures par mois passe-t-il sur les messages, les arrivées, le ménage, les imprévus ?",
+        "« Je le fais déjà moi-même » : on le félicite, puis on parle de ce qui le fatigue et de ce qu'il pourrait gagner en optimisation (prix, photos, avis, réactivité).",
+        "« J'ai peur pour mon bien » : état des lieux, ménage professionnel, sélection des voyageurs, interlocuteur dédié, protections proposées par les plateformes selon leurs conditions en vigueur.",
+        "« Et si je veux arrêter ? » : Essentielle et Sérénité : sans engagement, préavis de 30 jours par écrit. Signature : 12 mois, puis préavis de 30 jours. Dans tous les cas, l'annonce, ses avis et son historique restent au propriétaire, et les séjours déjà réservés restent assurés.",
+        "« Et la réglementation ? » : nous lui indiquons où vérifier les règles de sa commune (mairie, règlement de copropriété). Les démarches restent les siennes : nous signalons ce que nous constatons, nous ne faisons aucune démarche à sa place. On ne promet jamais qu'un bien est conforme.",
+        "« Vous êtes une petite structure » : un réseau de co-hôtes locaux, une méthode commune, un interlocuteur dédié. On ne cite que des faits vrais, jamais de chiffres ou témoignages inventés."
+      ],
+      "mission": "Fais 3 jeux de rôle avec Claude (prompt ci-dessous) sur 3 objections différentes. Note la réponse qui t'a semblé la plus naturelle pour chacune.",
+      "demande_claude": "Joue un propriétaire sceptique d'un appartement près de l'aéroport CDG. Oppose-moi l'objection « [choisis : trop cher / je le fais moi-même / peur pour mon bien / réglementation] ». Après ma réponse, donne-moi un retour en 3 points : ce qui était bien, ce qui manquait, une meilleure formulation à la voix « nous ».",
+      "quiz": [
+        {
+          "question": "Quelle est la première étape face à une objection ?",
+          "choix": [
+            "Contredire avec un chiffre",
+            "Accueillir l'objection",
+            "Baisser la commission"
+          ],
+          "bonne": 1,
+          "explication": "Accueillir désamorce la tension. Ensuite on questionne, on répond, on vérifie."
+        },
+        {
+          "question": "Un propriétaire demande si son bien est conforme à la réglementation. Que réponds-tu ?",
+          "choix": [
+            "« Oui, pas de souci »",
+            "« Nous vous indiquons où vérifier ; la démarche reste la vôtre »",
+            "« Ce n'est pas notre problème »"
+          ],
+          "bonne": 1,
+          "explication": "Nous indiquons où vérifier et nous signalons ce que nous constatons ; affirmer la conformité engagerait Maison Jayla sans base."
+        },
+        {
+          "question": "« C'est trop cher » : quel est le meilleur angle ?",
+          "choix": [
+            "Le temps libéré et le revenu net",
+            "Proposer une remise immédiate",
+            "Comparer avec un concurrent nommé"
+          ],
+          "bonne": 0,
+          "explication": "Le propriétaire achète de la tranquillité : on chiffre le temps qu'il récupère et ce que l'optimisation peut rapporter."
+        }
+      ]
+    },
+    {
+      "num": 15,
+      "titre": "Conclure, lancer et fidéliser",
+      "duree": "25 minutes",
+      "objectif": "Transformer un RDV réussi en contrat signé, puis en propriétaire qui nous recommande.",
+      "lecon": [
+        "Signaux d'accord : il parle au futur (« quand vous aurez les clés… »), demande les délais, les prochaines étapes. C'est le moment de proposer : « Nous pouvons démarrer le [date]. »",
+        "Sous 48 heures : un récapitulatif écrit (besoins, formule recommandée, estimation en fourchette, prochaines étapes). Le contrat est signé avec Maison Jayla, qui facture ses honoraires au propriétaire. Tu ne factures jamais le propriétaire.",
+        "Pas de réponse ? Relance à J+3 (question ouverte), J+10 (une information utile), J+30 (dernière relance cordiale). Ensuite, on laisse la porte ouverte.",
+        "Lancement du bien : visite ou pack d'entrée, accès (boîte à clés ou serrure connectée), photos, création ou reprise de l'annonce, livret d'accueil, premier ménage de contrôle.",
+        "Fidélisation : relevé du mois envoyé au plus tard le 2, point d'étape après le premier mois, puis demande de parrainage quand il est satisfait, sans promettre de récompense. Un propriétaire content est notre meilleur commercial."
+      ],
+      "mission": "Rédige le récapitulatif post-RDV d'un propriétaire (réel ou fictif) et sa checklist de lancement en 8 points maximum.",
+      "demande_claude": "Voici la synthèse d'un RDV et la formule retenue : [colle-les, sans données sensibles]. Rédige l'e-mail récapitulatif à envoyer au propriétaire au nom de Maison Jayla, à la voix « nous » : besoins compris, formule recommandée avec son pourcentage, estimation en fourchette présentée comme telle, 3 prochaines étapes datées. Ton chaleureux et professionnel, 15 lignes maximum.",
+      "quiz": [
+        {
+          "question": "Qui signe le contrat et facture le propriétaire ?",
+          "choix": [
+            "Le co-hôte, avec sa micro-entreprise",
+            "Maison Jayla",
+            "Le propriétaire choisit"
+          ],
+          "bonne": 1,
+          "explication": "Maison Jayla signe le contrat et facture ses honoraires, puis te verse ta part le 10 du mois, sur ta facture."
+        },
+        {
+          "question": "Dans quel délai envoie-t-on le récapitulatif après un RDV ?",
+          "choix": [
+            "48 heures",
+            "Une semaine",
+            "Quand le propriétaire relance"
+          ],
+          "bonne": 0,
+          "explication": "La rapidité montre le sérieux et garde l'élan du RDV."
+        },
+        {
+          "question": "Quand demander un parrainage ?",
+          "choix": [
+            "Pendant le premier RDV",
+            "Quand le propriétaire est satisfait des premiers résultats",
+            "Jamais"
+          ],
+          "bonne": 1,
+          "explication": "Après la preuve : un propriétaire satisfait recommande volontiers."
+        }
+      ]
+    }
+  ]
+}

@@ -1,17 +1,20 @@
 // ══ ACADÉMIE CO-HÔTES : contenu des modules ══
-// Texte source : documents de l'Académie rédigés par Maison Jayla (module 3 : version du 16/11/2026).
+// Texte source : documents de l'Académie rédigés par Maison Jayla (module 3 : version du 16/11/2026 ;
+// modules 1 et 2 : fichiers JSON du dossier academie/, version de relecture du 27/11/2026).
 // Pour modifier un texte : changer ici, puis ouvrir une pull request. Aucun code à toucher dans cohote.html.
 // Cases à cocher : <label class="ac-ck"><input type="checkbox" data-k="identifiant-unique"> Texte</label>
 
 window.ACADEMIE = {
   modules: [
+    // Modules 1 et 2 : le texte est dans academie/module1.json et academie/module2.json.
+    // Pour corriger un texte, remplacer ou modifier ces fichiers ; aucun code à toucher.
     {
-      id: 'm1', num: 1, titre: 'Gérer un logement', duree: '10 jours', dispo: false,
-      resume: 'Le métier au quotidien : voyageurs, ménage, linge, arrivées et départs.'
+      id: 'm1', num: 1, titre: 'Gérer un logement', duree: '10 jours', dispo: false, fichier: 'academie/module1.json',
+      resume: 'Le métier au quotidien : voyageurs, annonces, avis, ménage, revenus et calendrier, avec l’IA comme assistante.'
     },
     {
-      id: 'm2', num: 2, titre: 'Vendre aux propriétaires', duree: '5 jours', dispo: false,
-      resume: 'Présenter l’offre Maison Jayla et accompagner un propriétaire jusqu’à la signature.'
+      id: 'm2', num: 2, titre: 'Vendre aux propriétaires', duree: '5 jours', dispo: false, fichier: 'academie/module2.json',
+      resume: 'De la prospection à la signature : RDV découverte, pitch, formules, objections et fidélisation.'
     },
     {
       id: 'm3', num: 3, titre: 'Enregistrer un bien', duree: '3 jours', dispo: true,
@@ -190,3 +193,59 @@ window.ACADEMIE = {
     }
   ]
 };
+
+// ══ Chargement des modules rangés en fichiers JSON (modules 1 et 2) ══
+// Format d'un fichier : titre, sous_titre, duree, rythme, badge, seuil, regles_or[],
+// jours[] { num, titre, duree, objectif, lecon[], mission, demande_claude, quiz[] { question, choix[], bonne, explication } }.
+// Le champ note_interne n'est jamais affiché.
+(function () {
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ul = l => (l && l.length) ? '<ul>' + l.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : '';
+
+  function versSections(m, f) {
+    const sections = [{
+      id: 'essentiel', titre: 'L’essentiel',
+      html: `
+<p>${esc(f.sous_titre)}.</p>
+<table class="ac-table"><tbody>
+<tr><th scope="row">Durée</th><td>${esc(f.duree)} · ${esc(f.rythme)}</td></tr>
+${f.prerequis ? `<tr><th scope="row">Prérequis</th><td>${esc(f.prerequis)}</td></tr>` : ''}
+<tr><th scope="row">Validation</th><td>Quiz de ${f.jours.reduce((n, j) => n + (j.quiz || []).length, 0)} questions, ${f.seuil} bonnes réponses</td></tr>
+<tr><th scope="row">Badge</th><td>${esc(f.badge)}</td></tr>
+</tbody></table>
+<h3>Les règles d'or</h3>
+<ol class="ac-regles">${(f.regles_or || []).map(r => `<li>${esc(r)}</li>`).join('')}</ol>`
+    }];
+    (f.jours || []).forEach(j => sections.push({
+      id: 'j' + j.num, titre: `Jour ${j.num} · ${j.titre}`,
+      html: `
+<p class="ac-obj"><strong>${esc(j.duree)}.</strong> ${esc(j.objectif)}</p>
+<h3>Leçon</h3>${ul(j.lecon)}
+${j.mission ? `<h3>Mission</h3><p class="ac-note">${esc(j.mission)}</p>` : ''}
+${j.demande_claude ? `<h3>Demande à copier dans Claude</h3><p class="ac-note ac-prompt">${esc(j.demande_claude)}</p>` : ''}
+${(j.quiz || []).length ? `<p class="ac-note">Les ${j.quiz.length} questions de ce jour sont dans le quiz de validation, en fin de module.</p>` : ''}`
+    }));
+    m.sections = sections;
+    m.quiz = [];
+    (f.jours || []).forEach(j => (j.quiz || []).forEach(q => m.quiz.push({
+      jour: j.num, q: q.question, choix: q.choix, bonne: q.bonne,
+      r: q.choix[q.bonne] + (q.explication ? ' ' + q.explication : ''), explication: q.explication || ''
+    })));
+    m.seuil = f.seuil;
+    m.duree = f.duree;
+    m.dispo = m.quiz.length > 0;
+  }
+
+  let enCours = null;
+  window.ACADEMIE.charger = function () {
+    if (enCours) return enCours;
+    const A = window.ACADEMIE;
+    enCours = Promise.all(A.modules.filter(m => m.fichier && !m.dispo).map(m =>
+      fetch(m.fichier, { cache: 'no-cache' })
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(f => versSections(m, f))
+        .catch(() => { m.dispo = false; })
+    ));
+    return enCours;
+  };
+})();

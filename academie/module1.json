@@ -1,0 +1,452 @@
+{
+  "_info": "Contenu du module 1 de l’Académie co-hôtes Maison Jayla. Texte de relecture du 27/11/2026 (11 corrections validées). Pour corriger un texte : modifier ce fichier uniquement, aucun code à toucher. Le champ note_interne n’est jamais affiché aux co-hôtes.",
+  "id": "m1",
+  "num": 1,
+  "titre": "Gérer un logement",
+  "resume": "Le métier au quotidien : voyageurs, annonces, avis, ménage, revenus et calendrier, avec l’IA comme assistante.",
+  "sous_titre": "10 jours pour travailler à la manière Maison Jayla, avec l'IA comme assistante",
+  "duree": "10 jours",
+  "rythme": "15 à 25 minutes par jour",
+  "prerequis": null,
+  "badge": "Co-hôte certifié Maison Jayla",
+  "seuil_pourcent": 80,
+  "seuil": 24,
+  "regles_or": [
+    "L'IA propose, tu valides : aucun message, montant ou annonce ne part sans relecture humaine.",
+    "Maison Jayla parle au pluriel : « Nous vous accueillons… », jamais « je ».",
+    "Aucune donnée sensible dans l'IA : pas d'IBAN, pas de codes d'accès, pas de pièce d'identité, pas de numéro de carte.",
+    "Ne jamais inventer : ni équipement, ni avis, ni chiffre, ni promesse que le logement ne tient pas.",
+    "Nous vendons de la tranquillité : chaque échange doit rassurer le voyageur comme le propriétaire.",
+    "L'annonce, les prix et les revenus sont ceux du propriétaire. Nous préparons, nous appliquons ses règles, nous n'encaissons rien."
+  ],
+  "jours": [
+    {
+      "num": 1,
+      "titre": "Bienvenue chez Maison Jayla",
+      "duree": "15 minutes",
+      "objectif": "Comprendre ce que nous vendons et les règles qui ne se négocient pas.",
+      "lecon": [
+        "Maison Jayla ne vend pas des prestations Airbnb : nous vendons de la tranquillité, du confort et de la sérénité aux propriétaires. Le voyageur, lui, doit se sentir attendu.",
+        "Notre réseau de co-hôtes est ce qui fait notre différence. Tu représentes la marque à chaque message, chaque ménage, chaque accueil.",
+        "Notre univers : élégant, chaleureux, premium mais accessible, sans luxe ostentatoire. Notre voix : le « nous ».",
+        "Claude est ton assistant de rédaction et d'organisation. Il écrit vite, mais il ne connaît ni le logement ni le voyageur : c'est toi qui sais, c'est toi qui valides."
+      ],
+      "mission": "Ouvre Claude et demande-lui de présenter Maison Jayla à un voyageur en 3 phrases, au « nous », sur un ton chaleureux et premium. Corrige ce qui ne sonne pas juste.",
+      "demande_claude": "Tu écris pour Maison Jayla, conciergerie de location courte durée. Ton : élégant, chaleureux, premium mais accessible. Toujours au « nous ». N'invente aucun équipement ni service. Tâche : [ta demande].",
+      "quiz": [
+        {
+          "question": "Que vend Maison Jayla avant tout ?",
+          "choix": [
+            "Des nuitées au meilleur prix",
+            "De la tranquillité et de la sérénité",
+            "Des prestations de ménage"
+          ],
+          "bonne": 1
+        },
+        {
+          "question": "Claude a rédigé un message voyageur. Que fais-tu ?",
+          "choix": [
+            "Je l'envoie tel quel, il est fiable",
+            "Je le relis et je corrige avant envoi",
+            "Je le fais valider par le voyageur"
+          ],
+          "bonne": 1
+        },
+        {
+          "question": "Lequel peux-tu coller dans Claude ?",
+          "choix": [
+            "Le code de la boîte à clés",
+            "L'IBAN du propriétaire",
+            "La description du salon"
+          ],
+          "bonne": 2
+        }
+      ]
+    },
+    {
+      "num": 2,
+      "titre": "Ton espace co-hôte",
+      "duree": "15 minutes",
+      "objectif": "Savoir naviguer dans l'espace co-hôte et retrouver tes biens.",
+      "lecon": [
+        "Ton espace co-hôte te montre uniquement les biens qui te sont confiés : tu ne vois pas ceux des autres, et c'est voulu.",
+        "Le planning des réservations se met à jour depuis les plateformes. Si une réservation semble manquer, signale-le avant d'agir.",
+        "Une seule session ouverte à la fois : évite d'ouvrir l'espace dans plusieurs onglets.",
+        "Ton mot de passe est personnel. Ne le partage jamais, même avec un autre co-hôte."
+      ],
+      "mission": "Connecte-toi, ouvre chacun de tes biens et note la prochaine arrivée prévue pour chacun.",
+      "quiz": [
+        {
+          "question": "Pourquoi ne vois-tu pas tous les biens Maison Jayla ?",
+          "choix": [
+            "C'est un bug",
+            "Chaque co-hôte ne voit que ses biens",
+            "Il faut payer un accès"
+          ],
+          "bonne": 1
+        },
+        {
+          "question": "Une réservation semble absente du planning. Que fais-tu ?",
+          "choix": [
+            "Je la signale avant d'agir",
+            "Je l'ignore",
+            "Je la recrée moi-même ailleurs"
+          ],
+          "bonne": 0
+        },
+        {
+          "question": "Un collègue te demande ton mot de passe pour dépanner. Tu…",
+          "choix": [
+            "Le lui donnes",
+            "Refuses et préviens Maison Jayla",
+            "Le changes après"
+          ],
+          "bonne": 1
+        }
+      ]
+    },
+    {
+      "num": 3,
+      "titre": "Annonces : titres et descriptifs",
+      "duree": "20 minutes",
+      "objectif": "Rédiger ou améliorer une annonce fidèle, qui donne envie.",
+      "lecon": [
+        "Un bon titre dit le type de logement, l'atout principal et le lieu. Il reste court et lisible sur mobile.",
+        "Un bon descriptif commence par l'expérience (« Nous vous accueillons dans… ») puis liste les faits : couchages, équipements, accès, quartier.",
+        "Donne toujours les faits à Claude : il ne doit rien deviner. Ce qu'il invente, le voyageur le reprochera dans un avis.",
+        "L'annonce est publiée sur le compte du propriétaire, à son nom. Tu prépares les textes et les photos. Toute modification passe par Maison Jayla et se fait avec l'accord du propriétaire."
+      ],
+      "mission": "Fais rédiger par Claude 5 titres pour l'un de tes biens à partir de ses vrais atouts, choisis le meilleur et propose-le à Maison Jayla. Rien n'est publié sans l'accord du propriétaire.",
+      "demande_claude": "Voici les faits d'un logement : [type, surface, couchages, équipements, atouts, quartier]. Propose 5 titres Airbnb courts (moins de 50 caractères) et un descriptif de 150 mots au « nous », ton Maison Jayla. N'ajoute aucun équipement absent de la liste.",
+      "quiz": [
+        {
+          "question": "Que dois-tu donner à Claude pour une annonce ?",
+          "choix": [
+            "Juste le nom de la ville",
+            "La liste précise des faits du logement",
+            "Une annonce concurrente à copier"
+          ],
+          "bonne": 1
+        },
+        {
+          "question": "Claude ajoute « vue mer » alors que le logement n'en a pas. Tu…",
+          "choix": [
+            "Le gardes, ça vend",
+            "Le supprimes",
+            "Le mets en petit"
+          ],
+          "bonne": 1
+        },
+        {
+          "question": "Un bon titre contient…",
+          "choix": [
+            "Le type, l'atout clé et le lieu",
+            "Un maximum d'émojis",
+            "Le prix"
+          ],
+          "bonne": 0
+        }
+      ]
+    },
+    {
+      "num": 4,
+      "titre": "Messages voyageurs",
+      "duree": "15 minutes",
+      "objectif": "Répondre vite, juste et chaleureusement, à chaque étape du séjour.",
+      "lecon": [
+        "Quatre moments clés : confirmation de réservation, veille d'arrivée (accès), pendant le séjour (vérifier que tout va bien), départ (remerciement et consignes).",
+        "Construis tes modèles une fois avec Claude, puis personnalise-les à chaque voyageur : prénom, dates, demande particulière.",
+        "Les codes d'accès s'ajoutent à la main dans le message final, jamais dans Claude.",
+        "Un voyageur mécontent : on remercie, on reconnaît, on propose une solution. On ne se justifie pas."
+      ],
+      "mission": "Crée avec Claude tes 4 modèles de messages (confirmation, veille d'arrivée, mi-séjour, départ) pour un de tes biens.",
+      "demande_claude": "Rédige 4 modèles de messages pour les voyageurs d'un logement Maison Jayla : confirmation, veille d'arrivée, mi-séjour, départ. Au « nous », chaleureux, courts. Laisse des champs [PRÉNOM], [DATES], [ACCÈS] à compléter à la main.",
+      "quiz": [
+        {
+          "question": "Où ajoutes-tu le code d'accès ?",
+          "choix": [
+            "Dans le prompt Claude",
+            "À la main dans le message final",
+            "Dans le titre de l'annonce"
+          ],
+          "bonne": 1
+        },
+        {
+          "question": "Face à un voyageur mécontent, la première étape est…",
+          "choix": [
+            "Se justifier",
+            "Remercier et reconnaître le problème",
+            "Attendre qu'il parte"
+          ],
+          "bonne": 1
+        },
+        {
+          "question": "Un modèle de message doit être…",
+          "choix": [
+            "Envoyé tel quel à tous",
+            "Personnalisé à chaque voyageur",
+            "Écrit au « je »"
+          ],
+          "bonne": 1
+        }
+      ]
+    },
+    {
+      "num": 5,
+      "titre": "Les avis",
+      "duree": "15 minutes",
+      "objectif": "Répondre aux avis et, surtout, les prévenir.",
+      "lecon": [
+        "Un mauvais avis pèse longtemps sur la note du logement. La meilleure réponse à un avis, c'est le message de mi-séjour qui règle le problème avant.",
+        "Avis positif : remercier, citer un détail précis, inviter à revenir.",
+        "Avis négatif : rester calme et factuel, remercier, expliquer ce qui a été corrigé. On écrit pour les futurs voyageurs, pas pour gagner le débat.",
+        "Toute réponse à un avis négatif est validée par Maison Jayla avant publication. Les avis appartiennent à l'annonce du propriétaire : ta réponse est lue comme la sienne."
+      ],
+      "mission": "Prends un avis récent d'un de tes biens et fais rédiger par Claude une réponse. Ajuste-la, puis soumets-la à Maison Jayla si l'avis est négatif.",
+      "demande_claude": "Voici un avis voyageur : [avis, sans nom de famille]. Rédige une réponse publique de 60 mots maximum, au « nous », calme et chaleureuse. Si l'avis est négatif, remercie et indique ce qui a été corrigé : [correction réelle].",
+      "quiz": [
+        {
+          "question": "La meilleure prévention des mauvais avis est…",
+          "choix": [
+            "Répondre sèchement",
+            "Le message de mi-séjour",
+            "Baisser les prix"
+          ],
+          "bonne": 1
+        },
+        {
+          "question": "Pour qui écris-tu la réponse à un avis négatif ?",
+          "choix": [
+            "Pour le voyageur mécontent uniquement",
+            "Pour les futurs voyageurs",
+            "Pour Airbnb"
+          ],
+          "bonne": 1
+        },
+        {
+          "question": "Avant de publier une réponse à un avis négatif…",
+          "choix": [
+            "Je la fais valider par Maison Jayla",
+            "Je la publie vite",
+            "Je ne réponds pas"
+          ],
+          "bonne": 0
+        }
+      ]
+    },
+    {
+      "num": 6,
+      "titre": "Livret d'accueil et assistant voyageur",
+      "duree": "15 minutes",
+      "objectif": "Donner au voyageur toutes les réponses avant qu'il ne pose la question.",
+      "lecon": [
+        "Le livret d'accueil répond aux questions qui reviennent : arrivée, Wi-Fi, chauffage, poubelles, transports, adresses du quartier, départ.",
+        "Chaque bien Maison Jayla dispose d'un assistant voyageur en ligne, qui répond à partir des informations du dossier. Plus le dossier est complet, meilleures sont ses réponses.",
+        "Signale à Maison Jayla toute information du logement qui change (nouvel équipement, travaux, nouvelle consigne).",
+        "Note les questions que les voyageurs te posent souvent : elles doivent entrer dans le livret."
+      ],
+      "mission": "Liste les 10 questions les plus fréquentes de tes voyageurs et fais rédiger par Claude les sections de livret correspondantes.",
+      "demande_claude": "Voici les informations pratiques d'un logement : [liste, sans code d'accès]. Rédige un livret d'accueil structuré (arrivée, logement, quartier, départ), au « nous », chaleureux et clair.",
+      "quiz": [
+        {
+          "question": "Les réponses de l'assistant voyageur dépendent…",
+          "choix": [
+            "Du hasard",
+            "Des informations du dossier du bien",
+            "Du voyageur"
+          ],
+          "bonne": 1
+        },
+        {
+          "question": "Un nouvel équipement arrive dans le logement. Tu…",
+          "choix": [
+            "Le signales à Maison Jayla",
+            "N'en parles pas",
+            "L'annonces seulement au voyageur"
+          ],
+          "bonne": 0
+        },
+        {
+          "question": "Une question revient chez trois voyageurs. C'est le signe…",
+          "choix": [
+            "Qu'il faut l'ajouter au livret",
+            "Que les voyageurs ne lisent pas",
+            "Qu'il faut changer de logement"
+          ],
+          "bonne": 0
+        }
+      ]
+    },
+    {
+      "num": 7,
+      "titre": "Ménage et contrôle qualité",
+      "duree": "20 minutes",
+      "objectif": "Garantir un logement impeccable et prouvable à chaque arrivée.",
+      "lecon": [
+        "Le ménage est le premier moment de vérité du séjour. Une check-list par bien évite les oublis.",
+        "Avant chaque arrivée : photos des pièces principales après ménage. Elles protègent le voyageur, le propriétaire et toi en cas de litige.",
+        "Tout dégât ou manque constaté est signalé le jour même, avec photo.",
+        "Les consommables (savons, kits) font partie de l'expérience Maison Jayla : vérifie le stock à chaque passage."
+      ],
+      "mission": "Fais générer par Claude une check-list de ménage pour l'un de tes biens, pièce par pièce, puis teste-la lors de ton prochain passage.",
+      "demande_claude": "Crée une check-list de ménage et de contrôle qualité pour un logement de [type, pièces, équipements]. Classe par pièce, ajoute une section « consommables » et une section « photos à prendre ».",
+      "quiz": [
+        {
+          "question": "Pourquoi prendre des photos après le ménage ?",
+          "choix": [
+            "Pour Instagram",
+            "Pour prouver l'état du logement en cas de litige",
+            "Ce n'est pas utile"
+          ],
+          "bonne": 1
+        },
+        {
+          "question": "Tu constates un dégât. Quand le signales-tu ?",
+          "choix": [
+            "Le jour même, avec photo",
+            "À la fin du mois",
+            "Seulement si on te le demande"
+          ],
+          "bonne": 0
+        },
+        {
+          "question": "Les consommables personnalisés servent à…",
+          "choix": [
+            "Remplir les placards",
+            "Porter l'expérience Maison Jayla",
+            "Rien de particulier"
+          ],
+          "bonne": 1
+        }
+      ]
+    },
+    {
+      "num": 8,
+      "titre": "Revenus et capture des versements",
+      "duree": "20 minutes",
+      "objectif": "Enregistrer correctement les revenus de chaque réservation.",
+      "lecon": [
+        "Pour chaque réservation, tu fais une capture d'écran du détail du versement sur la plateforme. L'IA lit la capture et pré-remplit les montants.",
+        "Règle d'or : l'IA propose, tu vérifies chaque chiffre avant d'enregistrer. Une erreur de lecture se répercute sur le récapitulatif du propriétaire.",
+        "Le revenu brut correspond au loyer seul : le ménage est une ligne séparée.",
+        "La commission Maison Jayla se calcule sur le montant après frais de plateforme, hors ménage. Jamais sur le brut, jamais sur les frais de la plateforme, jamais sur le ménage."
+      ],
+      "mission": "Pour ta dernière réservation, fais la capture du versement, vérifie les montants proposés ligne par ligne et enregistre.",
+      "quiz": [
+        {
+          "question": "Sur quoi se calcule la commission Maison Jayla ?",
+          "choix": [
+            "Sur le brut total",
+            "Sur le montant après frais de plateforme, hors ménage",
+            "Sur le ménage"
+          ],
+          "bonne": 1
+        },
+        {
+          "question": "L'IA a lu les montants de ta capture. Tu…",
+          "choix": [
+            "Enregistres directement",
+            "Vérifies chaque chiffre puis enregistres",
+            "Demandes au voyageur"
+          ],
+          "bonne": 1
+        },
+        {
+          "question": "Le ménage figure…",
+          "choix": [
+            "Dans le revenu brut",
+            "Sur une ligne séparée",
+            "Nulle part"
+          ],
+          "bonne": 1
+        }
+      ]
+    },
+    {
+      "num": 9,
+      "titre": "Calendrier, tarifs et marché",
+      "duree": "15 minutes",
+      "objectif": "Repérer les opportunités et les signaler au bon moment.",
+      "lecon": [
+        "Tu es sur le terrain : tu repères les événements locaux, les périodes creuses et les logements concurrents.",
+        "Claude peut t'aider à analyser une liste d'annonces concurrentes que tu as relevées (prix, note, équipements) pour situer ton bien.",
+        "Le propriétaire fixe ses règles par écrit : prix plancher, prix plafond, prix de base par saison, durée minimale, périodes fermées. Maison Jayla applique ces règles sans jamais en sortir. Tu ne modifies ni un prix ni le calendrier : tu signales ce que tu observes à Maison Jayla. Un changement de règle est décidé par le propriétaire, par écrit ; il s'applique sous 7 jours, aux nouvelles réservations seulement.",
+        "Un trou de 1 ou 2 nuits entre deux séjours est à signaler rapidement ; il se traite dans les règles du propriétaire (durée minimale)."
+      ],
+      "mission": "Relève 5 annonces comparables à l'un de tes biens (prix, note, atouts) et demande à Claude une synthèse : où se situe ton bien, que lui manque-t-il ?",
+      "demande_claude": "Voici 5 annonces comparables relevées : [prix/nuit, note, couchages, atouts]. Voici mon logement : [mêmes infos]. Situe mon logement, liste 3 forces et 3 améliorations possibles. Ne donne pas de prix sans expliquer ton raisonnement.",
+      "quiz": [
+        {
+          "question": "Qui décide d'un changement de prix ?",
+          "choix": [
+            "Le co-hôte seul",
+            "Le propriétaire, par écrit",
+            "Maison Jayla seule"
+          ],
+          "bonne": 1
+        },
+        {
+          "question": "Un trou de 2 nuits entre deux séjours, c'est…",
+          "choix": [
+            "Une opportunité à signaler",
+            "Normal, rien à faire",
+            "Une erreur de planning"
+          ],
+          "bonne": 0
+        },
+        {
+          "question": "Pour comparer ton bien, tu donnes à Claude…",
+          "choix": [
+            "Des annonces que tu as relevées",
+            "Rien, il connaît le marché",
+            "Le nom du propriétaire"
+          ],
+          "bonne": 0
+        }
+      ]
+    },
+    {
+      "num": 10,
+      "titre": "Gagner du temps sur le répétitif",
+      "duree": "25 minutes",
+      "objectif": "Construire ta boîte à outils et passer la certification.",
+      "lecon": [
+        "Tout ce que tu fais plus de trois fois mérite un modèle : messages, check-lists, réponses aux avis, comptes rendus.",
+        "Range tes modèles par bien. Un bon modèle se personnalise en moins d'une minute.",
+        "Incident en cours de séjour (panne, fuite, voyageur bloqué dehors) : sécurité du voyageur d'abord, puis Maison Jayla prévenue immédiatement, puis le compte rendu écrit.",
+        "Fais relire tes modèles par Claude une fois par trimestre : ton, clarté, informations à jour."
+      ],
+      "mission": "Rassemble tes modèles des jours 3 à 9 dans un document par bien. Puis passe le quiz final pour obtenir ton badge.",
+      "demande_claude": "Voici mes modèles pour un logement : [modèles]. Vérifie le ton Maison Jayla (« nous », chaleureux, premium accessible), signale les informations qui pourraient être obsolètes et propose une version plus courte de chacun.",
+      "quiz": [
+        {
+          "question": "Panne en plein séjour : quelle est la première priorité ?",
+          "choix": [
+            "Le compte rendu écrit",
+            "La sécurité du voyageur",
+            "La réponse à l'avis"
+          ],
+          "bonne": 1
+        },
+        {
+          "question": "Une tâche faite plus de trois fois mérite…",
+          "choix": [
+            "Un modèle",
+            "D'être déléguée au voyageur",
+            "D'être oubliée"
+          ],
+          "bonne": 0
+        },
+        {
+          "question": "La règle qui résume toute la formation :",
+          "choix": [
+            "L'IA décide, je signe",
+            "L'IA propose, je valide",
+            "L'IA n'est pas utile"
+          ],
+          "bonne": 1
+        }
+      ]
+    }
+  ]
+}
