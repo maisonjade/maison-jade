@@ -1612,7 +1612,7 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
 <!-- ══ CHANNEL MANAGER (Beds24, lecture seule) ══ -->
 <div class="view" id="view-channel">
   <div class="ph">
-    <div><h1>Channel <em>manager</em></h1><p>Beds24 · CDG Escale - Studio · lecture seule, aucune modification envoyée</p></div>
+    <div><h1>Channel <em>manager</em></h1><p>Beds24 · CDG Escale - Studio · les valeurs partent du dossier de l'intranet, après aperçu et confirmation</p></div>
     <button class="btn btn-ghost btn-sm" data-cm-actualiser onclick="MJChannel.charger(sb,'cm-zone',true)">🔄 Actualiser</button>
   </div>
   <div id="cm-zone"></div>
@@ -3005,6 +3005,7 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
           </div>
         </div>
         <div class="fg fr3" style="margin-bottom:1rem">
+          <div><label class="fl">Nom de l'annonce</label><input type="text" id="e-nom-annonce" placeholder="Ex. : CDG Escale - Studio"><div style="font-size:12px;color:var(--ink3);margin-top:2px">Envoyé au channel manager (Beds24)</div></div>
           <div><label class="fl">N° enregistrement mairie</label><input type="text" id="e-num-enreg" placeholder="075-1234567"></div>
           <div><label class="fl">Taxe de séjour applicable</label>
             <select id="e-taxe-sejour"><option value="">—</option><option value="non">Non concerné</option><option value="oui">Oui — collectée Airbnb</option><option value="manuel">Oui — à collecter manuellement</option></select></div>
@@ -3125,7 +3126,7 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
         </div>
         <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--red);margin-bottom:8px">📤 Frais facturés au voyageur (info uniquement)</div>
         <div class="fg fr2" style="margin-bottom:1.25rem">
-          <div><label class="fl">Frais ménage voyageur (€/séjour)</label><input type="number" id="e-frais-menage-voy" placeholder="40" oninput="calcSimuEdit()"><div style="font-size:12px;color:var(--ink3);margin-top:2px">Payé par le voyageur en sus — ne réduit pas votre commission</div></div>
+          <div><label class="fl">Frais ménage voyageur (€/séjour)</label><div style="font-size:13px;color:var(--ink2);padding-top:6px">Saisi une seule fois, plus haut (« Frais ménage voyageur ») : payé par le voyageur en sus, ne réduit pas votre commission. C'est ce montant qui part vers Beds24.</div></div>
           <div style="padding-top:18px;font-size:12px;color:var(--ink3)">Consommables, eau, électricité = à la charge du propriétaire — non imputés à Maison Jayla.</div>
         </div>
         <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--red);margin-bottom:8px">📤 Frais Maison Jayla uniquement (réduisent votre commission nette)</div>
@@ -4598,6 +4599,7 @@ function openDos(id) {
   // Tarif brut
   const etb = document.getElementById('e-tarif-brut'); if(etb) etb.value = dos.tarisBrut || dos.tarif || '';
   const efmv = document.getElementById('e-frais-menage-voy'); if(efmv) efmv.value = dos.fraisMenageVoy || '';
+  const ena = document.getElementById('e-nom-annonce'); if(ena) ena.value = dos.nomAnnonce || '';
   // Toutes les charges
   const allChamps = ['ch-menage','ch-blanc','ch-conso','ch-checkin','ch-internet','ch-elec','ch-eau','ch-cm','ch-assur','ch-tf','ch-cfe','ch-copro','ch-entretien','ch-autres'];
   const allKeys   = ['chMenage','chBlanc','chConso','chCheckin','chInternet','chElec','chEau','chCm','chAssur','chTf','chCfe','chCopro','chEntretien','chAutres'];
@@ -4732,6 +4734,7 @@ function saveDosEdit() {
   ['emin','emax','taux','comm','cair'].forEach(f => { dos[f] = document.getElementById('e-' + f)?.value || ''; });
   dos.tarisBrut = document.getElementById('e-tarif-brut')?.value || '';
   dos.fraisMenageVoy = document.getElementById('e-frais-menage-voy')?.value || '';
+  dos.nomAnnonce = document.getElementById('e-nom-annonce')?.value?.trim() || '';
   // Toutes les charges
   const saveChamps = ['ch-menage','ch-blanc','ch-conso','ch-checkin','ch-internet','ch-elec','ch-eau','ch-cm','ch-assur','ch-tf','ch-cfe','ch-copro','ch-entretien','ch-autres'];
   const saveKeys   = ['chMenage','chBlanc','chConso','chCheckin','chInternet','chElec','chEau','chCm','chAssur','chTf','chCfe','chCopro','chEntretien','chAutres'];
