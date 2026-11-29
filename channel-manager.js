@@ -3,9 +3,11 @@
 // fiche, réservations, calendrier des disponibilités et des prix.
 // Les données passent par l'Edge Function « beds24-lecture » : le jeton Beds24 reste côté serveur
 // (coffre Supabase), le navigateur n'envoie que la session de l'utilisateur connecté.
-// Aucune écriture vers Beds24 depuis cette page. Toutes les valeurs affichées passent par esc().
+// Écriture : uniquement par la carte « Synchroniser depuis l'intranet » (administration seulement), via la fonction
+// « beds24-sync » : aperçu champ par champ, puis envoi après un clic de confirmation. Toutes les valeurs affichées passent par esc().
 (function (g) {
   const FONCTION = 'https://lvfncstosaaqgtfozthw.supabase.co/functions/v1/beds24-lecture';
+  const FONCTION_SYNC = 'https://lvfncstosaaqgtfozthw.supabase.co/functions/v1/beds24-sync';
   const CLE_PUBLIQUE = 'sb_publishable_UrB6X04fyAOhnN7aHropFQ_mwubBip2';
   const JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
   const STATUTS = { confirmed: 'Confirmée', new: 'Nouvelle', request: 'Demande', cancelled: 'Annulée', black: 'Bloquée', inquiry: 'Demande d\'info' };
@@ -19,6 +21,8 @@
   const nuits = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 
   let enCours = false;
+  let ctx = { sb: null, zoneId: null };
+  const SYNC = { liens: null, journal: [], dossier: null, apercu: null, message: null, occupe: false };
 
   function style() {
     if (document.getElementById('cm-style')) return;
@@ -59,6 +63,21 @@
 .cm-legende span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
 .cm-note{font-size:13px;color:var(--cm-ink3);margin:0}
 .cm-erreur{padding:14px 16px;border-radius:10px;background:#FDF0F0;color:#8B2020;font-size:14px}
+.cm-sync-tete{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.cm-sync-tete select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--cm-line);border-radius:8px;background:#fff;color:var(--cm-ink);max-width:100%}
+.cm-btn{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--cm-acc);border-radius:8px;padding:8px 14px;background:var(--cm-acc);color:#fff;cursor:pointer}
+.cm-btn.ghost{background:transparent;color:var(--cm-acc)}
+.cm-btn[disabled]{opacity:.5;cursor:default}
+.cm-diff td.v{overflow-wrap:anywhere}
+.cm-diff tr.identique td{color:var(--cm-ink3)}
+.cm-diff tr.a_completer td.v.i{color:var(--cm-warn);font-style:italic}
+.cm-diff input{width:18px;height:18px;accent-color:var(--cm-acc);cursor:pointer}
+.cm-ok{padding:12px 14px;border-radius:10px;background:var(--cm-ok-bg);color:var(--cm-ok);font-size:14px}
+.cm-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.cm-lien{all:unset;cursor:pointer;color:var(--cm-gold);font-weight:700;font-size:12px}
+.cm-lien:hover{text-decoration:underline}
+@media (max-width:640px){.cm-diff thead{display:none}.cm-diff,.cm-diff tbody{display:block}.cm-diff tr{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 8px;padding:10px 0;border-top:1px solid var(--cm-line)}
+.cm-diff td{border:0;padding:0}.cm-diff td:first-child{grid-row:span 4}.cm-diff td[data-l]::before{content:attr(data-l) ' : ';color:var(--cm-ink3);font-size:12px;font-style:normal}}
 @media (max-width:560px){.cm-carte{padding:14px}.cm-j{min-height:44px;padding:4px 2px}.cm-j .p{font-size:10px}.cm-dl{grid-template-columns:minmax(0,1fr)}.cm-dl dt{margin-top:4px}}
 `;
     document.head.appendChild(s);
@@ -181,12 +200,13 @@
     const err = (d.erreurs || []).length ? `<div class="cm-erreur">Lecture partielle : ${esc(d.erreurs.join(', '))}. Les autres blocs sont à jour.</div>` : '';
     zone.innerHTML = `<div class="cm">
       <div class="cm-bandeau">
-        <div class="cm-pills"><span class="cm-pill">Beds24</span><span class="cm-pill off">Lecture seule</span><span class="cm-pill ${nbResa ? 'ok' : 'off'}">${nbResa} réservation${nbResa > 1 ? 's' : ''}</span><span class="cm-pill warn">Aucun canal connecté</span></div>
+        <div class="cm-pills"><span class="cm-pill">Beds24</span><span class="cm-pill off">${d.role === 'admin' ? 'Envoi depuis l\'intranet uniquement' : 'Lecture seule'}</span><span class="cm-pill ${nbResa ? 'ok' : 'off'}">${nbResa} réservation${nbResa > 1 ? 's' : ''}</span><span class="cm-pill warn">Aucun canal connecté</span></div>
         <div class="cm-sync">Dernière synchronisation : <b>${esc(heure(d.lu_le))}</b></div>
       </div>
       ${err}
+      ${d.role === 'admin' ? '<div id="cm-sync-zone"></div>' : ''}
       <div class="cm-grille">${carteFiche(d)}${carteResas(d)}${carteCalendrier(d)}</div>
-      <p class="cm-note">Données lues dans Beds24 pour le logement ${esc(d.propriete)}, sans aucune modification de votre compte. Elles sont gardées 10 minutes pour économiser les crédits de l'API${num(d.credits) ? ` (crédits restants sur 5 minutes : ${esc(Math.round(d.credits))})` : ''}. Aucun canal (Airbnb, Booking) n'est connecté.</p>
+      <p class="cm-note">Données lues dans Beds24 pour le logement ${esc(d.propriete)}. Elles sont gardées 10 minutes pour économiser les crédits de l'API${num(d.credits) ? ` (crédits restants sur 5 minutes : ${esc(Math.round(d.credits))})` : ''}. Aucun canal (Airbnb, Booking) n'est connecté.</p>
     </div>`;
   }
 
@@ -198,8 +218,11 @@
     const btns = document.querySelectorAll('[data-cm-actualiser]');
     btns.forEach(b => { b.disabled = true; });
     if (!zone.querySelector('.cm')) zone.innerHTML = '<div class="cm"><div class="cm-vide">Lecture de Beds24…</div></div>';
+    ctx = { sb, zoneId };
     try {
-      rendre(zone, await appeler(sb, forcer));
+      const d = await appeler(sb, forcer);
+      rendre(zone, d);
+      if (d.role === 'admin') syncDemarrer();
     } catch (e) {
       zone.innerHTML = `<div class="cm"><div class="cm-erreur">${esc(e.message || e)}</div></div>`;
     } finally {
@@ -208,5 +231,130 @@
     }
   }
 
-  g.MJChannel = { charger, _rendre: (zoneId, d) => { style(); rendre(document.getElementById(zoneId), d); } };
+
+  // ══ SYNCHRONISATION « Dossier de l'intranet → Beds24 » (administration) ══
+  async function appelerSync(body) {
+    const { data: { session } } = await ctx.sb.auth.getSession();
+    if (!session) throw new Error('Session expirée : reconnectez-vous.');
+    const r = await fetch(FONCTION_SYNC, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: CLE_PUBLIQUE, Authorization: 'Bearer ' + session.access_token },
+      body: JSON.stringify(body),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.erreur || 'La synchronisation ne répond pas (HTTP ' + r.status + ').'); e.donnees = j; throw e; }
+    return j;
+  }
+
+  const valeur = (c, v) => {
+    if (v == null || v === '') return null;
+    if (c.cle === 'prixBase' || c.cle === 'menage') return prix(v, 'EUR');
+    if (c.cle === 'sejourMin') return v + ' nuit' + (Number(v) > 1 ? 's' : '');
+    if (c.cle === 'capacite') return v + ' voyageur' + (Number(v) > 1 ? 's' : '');
+    if (c.cle === 'type') return TYPES[v] || v;
+    if (c.cle === 'devise') return v === 'EUR' ? 'Euro (EUR)' : v;
+    return String(v);
+  };
+  const libelleEnvoi = n => 'Envoyer vers Beds24' + (n ? ` (${n} champ${n > 1 ? 's' : ''})` : '');
+  const ETATS = { changer: 'Va changer', identique: 'Déjà à jour', a_completer: 'À compléter' };
+
+  function syncRendre() {
+    const z = document.getElementById('cm-sync-zone');
+    if (!z) return;
+    const S = SYNC;
+    const liens = S.liens || [];
+    const opts = liens.map(l => `<option value="${esc(l.dossier_id)}"${String(l.dossier_id) === String(S.dossier) ? ' selected' : ''}>${esc([l.codeMJ, l.surnom].filter(Boolean).join(' · ') || 'Dossier ' + l.dossier_id)} → Beds24 ${esc(l.property_id)}</option>`).join('');
+    const a = S.apercu;
+    let corps = '';
+    if (S.liens === null) corps = '<div class="cm-vide">Chargement des logements reliés…</div>';
+    else if (!liens.length) corps = '<div class="cm-vide">Aucun dossier de l\'intranet n\'est encore relié à un logement Beds24.</div>';
+    else if (a && a.champs) {
+      const nb = a.champs.filter(c => c.statut === 'changer').length;
+      const manques = a.champs.filter(c => c.statut === 'a_completer');
+      corps = `<div class="cm-table"><table class="cm-diff"><thead><tr><th scope="col">Envoyer</th><th scope="col">Champ</th><th scope="col">Dans l'intranet</th><th scope="col">Dans Beds24 aujourd'hui</th><th scope="col">Changement</th></tr></thead><tbody>
+        ${a.champs.map(c => {
+          const vi = valeur(c, c.intranet), vb = valeur(c, c.beds24);
+          return `<tr class="${esc(c.statut)}">
+            <td>${c.statut === 'changer' ? `<input type="checkbox" data-cm-champ="${esc(c.cle)}" checked aria-label="Envoyer ${esc(c.libelle)}">` : ''}</td>
+            <td><b>${esc(c.libelle)}</b></td>
+            <td class="v i" data-l="Intranet">${vi ? esc(vi) : esc(c.manque || 'À compléter')}${c.statut === 'a_completer' && c.ouSaisir ? `<br><small>${esc(c.ouSaisir)}</small>` : ''}</td>
+            <td class="v" data-l="Beds24 aujourd'hui">${vb ? esc(vb) : '<span style="color:var(--cm-ink3)">vide</span>'}</td>
+            <td><span class="cm-pill ${c.statut === 'changer' ? 'warn' : c.statut === 'identique' ? 'ok' : 'off'}">${ETATS[c.statut]}</span></td></tr>`;
+        }).join('')}</tbody></table></div>
+        ${manques.length ? `<p class="cm-note" style="margin-top:10px"><b>À compléter dans le dossier, une seule fois :</b> ${esc(manques.map(c => c.libelle).join(', '))}. Ces champs ne sont pas envoyés tant qu'ils sont vides. <button type="button" class="cm-lien" data-cm-ouvrir="${esc(a.dossier.id)}">Ouvrir le dossier</button></p>` : ''}
+        <div class="cm-actions">
+          <button type="button" class="cm-btn" data-cm-envoyer${nb && !S.occupe ? '' : ' disabled'}>${libelleEnvoi(nb)}</button>
+          <button type="button" class="cm-btn ghost" data-cm-apercu${S.occupe ? ' disabled' : ''}>Refaire l'aperçu</button>
+          <span class="cm-note">${nb ? 'Rien ne part avant votre confirmation.' : 'Beds24 est déjà à jour pour les champs remplis.'}</span>
+        </div>`;
+    } else corps = `<div class="cm-actions" style="margin-top:0"><button type="button" class="cm-btn" data-cm-apercu${S.occupe ? ' disabled' : ''}>Voir l'aperçu avant envoi</button><span class="cm-note">Compare le dossier et Beds24, champ par champ. Rien n'est envoyé.</span></div>`;
+    const msg = S.message ? `<div class="${S.message.ok ? 'cm-ok' : 'cm-erreur'}" role="status" style="margin-bottom:10px">${esc(S.message.texte)}</div>` : '';
+    const jr = (S.journal || []).slice(0, 5);
+    const journal = jr.length ? `<details style="margin-top:12px"><summary class="cm-note" style="cursor:pointer">Journal des envois (${jr.length} dernier${jr.length > 1 ? 's' : ''})</summary><div class="cm-table"><table><thead><tr><th>Quand</th><th>Qui</th><th>Résultat</th><th>Champs</th></tr></thead><tbody>
+      ${jr.map(j => `<tr><td>${esc(heure(j.cree_le))}</td><td>${esc(j.user_email || '—')}</td><td>${esc({ envoye: 'Envoyé', refuse: 'Refusé', erreur: 'Erreur Beds24' }[j.statut] || j.statut)}</td><td>${esc(Object.values(j.champs || {}).map(c => c.libelle).join(', ') || '—')}</td></tr>`).join('')}
+      </tbody></table></div></details>` : '';
+    z.innerHTML = `<section class="cm-carte" aria-labelledby="cm-sync-t"><h2 id="cm-sync-t">Synchroniser depuis l'intranet</h2>
+      <p class="cm-note" style="margin-bottom:10px">Le dossier de l'intranet est la fiche unique du logement. Ici, ses valeurs partent vers Beds24 (fiche et chambre du logement relié uniquement). Aucun canal (Airbnb, Booking) n'est touché.</p>
+      ${liens.length > 0 ? `<div class="cm-sync-tete"><label class="cm-note" for="cm-sync-dos">Logement</label><select id="cm-sync-dos">${opts}</select></div>` : ''}
+      ${msg}${corps}${journal}</section>`;
+  }
+
+  async function syncDemarrer() {
+    syncRendre();
+    try {
+      const r = await appelerSync({ action: 'liens' });
+      SYNC.liens = r.liens || []; SYNC.journal = r.journal || [];
+      if (!SYNC.dossier && SYNC.liens[0]) SYNC.dossier = SYNC.liens[0].dossier_id;
+    } catch (e) { SYNC.liens = SYNC.liens || []; SYNC.message = { ok: false, texte: e.message }; }
+    syncRendre();
+  }
+
+  async function syncApercu() {
+    if (SYNC.occupe || !SYNC.dossier) return;
+    SYNC.occupe = true; SYNC.message = null; syncRendre();
+    try { SYNC.apercu = await appelerSync({ action: 'apercu', dossier_id: Number(SYNC.dossier) }); }
+    catch (e) { SYNC.apercu = null; SYNC.message = { ok: false, texte: e.message }; }
+    SYNC.occupe = false; syncRendre();
+  }
+
+  async function syncEnvoyer() {
+    const a = SYNC.apercu;
+    if (SYNC.occupe || !a) return;
+    const coches = [...document.querySelectorAll('#cm-sync-zone [data-cm-champ]:checked')].map(x => x.dataset.cmChamp);
+    if (!coches.length) { SYNC.message = { ok: false, texte: 'Cochez au moins un champ à envoyer.' }; syncRendre(); return; }
+    const lignes = a.champs.filter(c => coches.includes(c.cle)).map(c => `• ${c.libelle} : ${valeur(c, c.beds24) || 'vide'} → ${valeur(c, c.intranet)}`);
+    if (!confirm(`Envoyer vers Beds24 (logement ${a.logement.id}) ?\n\n${lignes.join('\n')}\n\nAucun canal n'est touché. L'envoi est noté dans le journal.`)) return;
+    SYNC.occupe = true; syncRendre();
+    try {
+      const r = await appelerSync({ action: 'envoyer', dossier_id: Number(SYNC.dossier), empreinte: a.empreinte, champs: coches });
+      SYNC.apercu = r.champs ? r : null;
+      SYNC.message = { ok: true, texte: `Envoyé vers Beds24 : ${a.champs.filter(c => (r.envoye || []).includes(c.cle)).map(c => c.libelle).join(', ')}.${(r.avertissements || []).length ? ' Avertissement de Beds24 : ' + r.avertissements.map(w => w.message || JSON.stringify(w)).join(' ; ') : ''}` };
+    } catch (e) {
+      if (e.donnees && e.donnees.champs) SYNC.apercu = e.donnees;
+      SYNC.message = { ok: false, texte: e.message };
+    }
+    SYNC.occupe = false;
+    try { const l = await appelerSync({ action: 'liens' }); SYNC.journal = l.journal || []; } catch (_) {}
+    if (SYNC.message.ok && ctx.sb) { const garde = { ...SYNC }; await charger(ctx.sb, ctx.zoneId, false); Object.assign(SYNC, garde); }
+    syncRendre();
+  }
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('#cm-sync-zone [data-cm-apercu], #cm-sync-zone [data-cm-envoyer], #cm-sync-zone [data-cm-ouvrir]');
+    if (!t) return;
+    if (t.hasAttribute('data-cm-apercu')) syncApercu();
+    else if (t.hasAttribute('data-cm-envoyer')) syncEnvoyer();
+    else if (typeof g.openDos === 'function') g.openDos(Number(t.dataset.cmOuvrir));
+  });
+  document.addEventListener('change', e => {
+    if (e.target && e.target.matches && e.target.matches('#cm-sync-zone [data-cm-champ]')) {
+      const n = document.querySelectorAll('#cm-sync-zone [data-cm-champ]:checked').length;
+      const b = document.querySelector('#cm-sync-zone [data-cm-envoyer]');
+      if (b) { b.textContent = libelleEnvoi(n); b.disabled = !n || SYNC.occupe; }
+      return;
+    }
+    if (e.target && e.target.id === 'cm-sync-dos') { SYNC.dossier = e.target.value; SYNC.apercu = null; SYNC.message = null; syncRendre(); }
+  });
+
+  g.MJChannel = { charger, _rendre: (zoneId, d) => { style(); rendre(document.getElementById(zoneId), d); }, _sync: SYNC, _syncRendre: syncRendre };
 })(window);
