@@ -10,6 +10,7 @@
 <script src="fin1.js"></script>
 <script src="avis-commun.js"></script>
 <script src="academie.js"></script>
+<script src="channel-manager.js"></script>
 <script src="annonce-commun.js"></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -500,6 +501,7 @@ tr:hover td { background: var(--ivoire); }
       <div class="sb-lbl">Mes logements</div>
       <button class="ni" onclick="sv('biens',this)"><span class="ni-icon">🏢</span> Mes biens <span class="sb-badge" id="nb-biens">0</span></button>
       <button class="ni" onclick="sv('calendrier',this)"><span class="ni-icon">📅</span> Calendrier</button>
+      <button class="ni" onclick="sv('channel',this)"><span class="ni-icon">🔄</span> Channel manager</button>
       <button class="ni" onclick="sv('checklists',this)"><span class="ni-icon">✅</span> Checklists terrain</button>
       <button class="ni" onclick="sv('revenus',this)"><span class="ni-icon">💰</span> Mes revenus</button>
     </div>
@@ -593,6 +595,15 @@ tr:hover td { background: var(--ivoire); }
         <button class="btn btn-primary btn-sm" onclick="refreshCalCohote()">🔄 Synchroniser</button>
       </div>
       <div id="cal-cohote-content" class="loading">Chargement…</div>
+    </div>
+
+    <!-- CHANNEL MANAGER (Beds24, lecture seule) -->
+    <div class="view" id="view-channel">
+      <div class="ph">
+        <div><h1>Channel <em>manager</em></h1><p>Beds24 · CDG Escale - Studio · lecture seule</p></div>
+        <button class="btn btn-outline btn-sm" data-cm-actualiser onclick="MJChannel.charger(sb,'cm-zone',true)">🔄 Actualiser</button>
+      </div>
+      <div id="cm-zone"></div>
     </div>
 
     <!-- REVENUS -->
@@ -1496,6 +1507,7 @@ tr:hover td { background: var(--ivoire); }
     <button class="md-item" onclick="svMobile('prospects')"><span class="md-ico">📋</span> Mes prospects</button>
     <button class="md-item" onclick="svMobile('documents')"><span class="md-ico">📁</span> Mes documents</button>
     <button class="md-item" onclick="svMobile('calendrier')"><span class="md-ico">📅</span> Mon calendrier</button>
+    <button class="md-item" onclick="svMobile('channel')"><span class="md-ico">🔄</span> Channel manager</button>
     <button class="md-item" onclick="svMobile('todo')"><span class="md-ico">✅</span> Ma to-do</button>
     <button class="md-item" onclick="svMobile('temps')"><span class="md-ico">⏱</span> Mon temps</button>
     <button class="md-item" onclick="svMobile('academie')"><span class="md-ico">🎓</span> Académie</button>
@@ -1760,6 +1772,7 @@ function sv(id, btn) {
   if (id === 'academie') acAfficher();
   if (id === 'todo') tdCharger();
   if (id === 'temps') tpCharger();
+  if (id === 'channel') MJChannel.charger(sb, 'cm-zone');
 }
 
 
