@@ -4,7 +4,8 @@
 // Les données passent par l'Edge Function « beds24-lecture » : le jeton Beds24 reste côté serveur
 // (coffre Supabase), le navigateur n'envoie que la session de l'utilisateur connecté.
 // Écriture : uniquement par la carte « Synchroniser depuis l'intranet » (administration seulement), via la fonction
-// « beds24-sync » : aperçu champ par champ, puis envoi après un clic de confirmation. Toutes les valeurs affichées passent par esc().
+// « beds24-sync » : aperçu champ par champ, puis envoi après un clic de confirmation, seulement si l'étape 3
+// du parcours (validation du propriétaire en visio) est enregistrée. Toutes les valeurs affichées passent par esc().
 (function (g) {
   const FONCTION = 'https://lvfncstosaaqgtfozthw.supabase.co/functions/v1/beds24-lecture';
   const FONCTION_SYNC = 'https://lvfncstosaaqgtfozthw.supabase.co/functions/v1/beds24-sync';
@@ -22,7 +23,7 @@
 
   let enCours = false;
   let ctx = { sb: null, zoneId: null };
-  const SYNC = { liens: null, journal: [], dossier: null, apercu: null, message: null, occupe: false };
+  const SYNC = { liens: null, journal: [], dossier: null, apercu: null, message: null, occupe: false, etapes: {} };
 
   function style() {
     if (document.getElementById('cm-style')) return;
@@ -76,6 +77,14 @@
 .cm-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 .cm-lien{all:unset;cursor:pointer;color:var(--cm-gold);font-weight:700;font-size:12px}
 .cm-lien:hover{text-decoration:underline}
+.cm-etapes{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:8px}
+.cm-etape{border:1px solid var(--cm-line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.cm-etape-t{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.cm-etape-t b{font-size:14px}
+.cm-etape small{color:var(--cm-ink3);font-size:12px}
+.cm-etape-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cm-etape-f input{font:inherit;font-size:14px;padding:6px 9px;border:1px solid var(--cm-line);border-radius:8px;background:#fff;color:var(--cm-ink);min-width:0;max-width:100%}
+.cm-etape-f input[type=text]{flex:1 1 180px}
 @media (max-width:640px){.cm-diff thead{display:none}.cm-diff,.cm-diff tbody{display:block}.cm-diff tr{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 8px;padding:10px 0;border-top:1px solid var(--cm-line)}
 .cm-diff td{border:0;padding:0}.cm-diff td:first-child{grid-row:span 4}.cm-diff td[data-l]::before{content:attr(data-l) ' : ';color:var(--cm-ink3);font-size:12px;font-style:normal}}
 @media (max-width:560px){.cm-carte{padding:14px}.cm-j{min-height:44px;padding:4px 2px}.cm-j .p{font-size:10px}.cm-dl{grid-template-columns:minmax(0,1fr)}.cm-dl dt{margin-top:4px}}
@@ -258,6 +267,62 @@
   const libelleEnvoi = n => 'Envoyer vers Beds24' + (n ? ` (${n} champ${n > 1 ? 's' : ''})` : '');
   const ETATS = { changer: 'Va changer', identique: 'Déjà à jour', a_completer: 'À compléter' };
 
+  // ── Parcours unique avant diffusion (étapes 3 et 4) ──
+  // Trace dans la table validations_proprio (ajout seulement, jamais modifiée par une co-hôte) :
+  //   objet « annonce_et_prix »   = étape 3, le propriétaire a validé l'annonce et les prix en visio ;
+  //   objet « connexion_airbnb » / « connexion_booking » = étape 4 (et 7), le propriétaire a connecté
+  //   LUI-MÊME son compte au channel manager (il saisit ses identifiants, personne d'autre ne les connaît).
+  // Sans étape 3, rien ne part vers Beds24. Sans étape 4, aucune diffusion vers une plateforme.
+  const OBJETS = { validation: 'annonce_et_prix', airbnb: 'connexion_airbnb', booking: 'connexion_booking' };
+  const auj = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+  const derniere = (lignes, objet) => (lignes || []).find(l => l.objet === objet) || null;
+  const etapeValidee = id => !!derniere(SYNC.etapes[id], OBJETS.validation);
+
+  async function etapesCharger(id) {
+    if (!ctx.sb || !id) return;
+    const { data, error } = await ctx.sb.from('validations_proprio').select('id, dossier_id, valide_le, par, objet, cree_le').eq('dossier_id', Number(id)).order('cree_le', { ascending: false });
+    SYNC.etapes[id] = error ? (SYNC.etapes[id] || []) : (data || []);
+    if (error) SYNC.message = { ok: false, texte: 'Étapes du parcours illisibles : ' + error.message };
+  }
+
+  function etapesRendre(id) {
+    const lignes = SYNC.etapes[id];
+    if (lignes === undefined) return '<div class="cm-vide" style="margin-bottom:14px">Lecture des étapes du parcours…</div>';
+    const v = derniere(lignes, OBJETS.validation);
+    const etat = (l, faite) => l ? `<span class="cm-pill ok">${esc(faite)} le ${esc(dFr(l.valide_le))}</span>` : '<span class="cm-pill warn">À faire</span>';
+    const e3 = `<li class="cm-etape"><div class="cm-etape-t"><b>Étape 3 · Validation par le propriétaire en visio</b>${etat(v, 'Validé')}</div>
+      ${v ? `<small>Annonce et prix relus et validés par le propriétaire le ${esc(dFr(v.valide_le))}, visio menée par ${esc(v.par)}. Trace définitive.</small>`
+        : `<small>Le propriétaire relit l'annonce et les prix avec vous en visio. Tant que cette case n'est pas remplie, rien ne part vers Beds24.</small>
+      <div class="cm-etape-f"><label class="cm-note" for="cm-e3-date">Validé le</label><input type="date" id="cm-e3-date" max="${auj()}" value="${auj()}">
+        <input type="text" id="cm-e3-par" maxlength="80" placeholder="Visio menée par (prénom nom)" aria-label="Visio menée par">
+        <button type="button" class="cm-btn ghost" data-cm-e3${SYNC.occupe ? ' disabled' : ''}>Enregistrer la validation</button></div>`}</li>`;
+    const ligneCompte = (nom, objet) => {
+      const l = derniere(lignes, objet);
+      return `<div class="cm-etape-t"><span>${nom}</span>${l ? etat(l, 'Faite') : `<span class="cm-pill ${v ? 'warn' : 'off'}">${v ? 'À faire' : 'Après l\'étape 3'}</span>`}</div>`;
+    };
+    const e4 = `<li class="cm-etape"><div class="cm-etape-t"><b>Étape 4 · Connexion du compte par le propriétaire</b></div>
+      ${ligneCompte('Compte Airbnb', OBJETS.airbnb)}${ligneCompte('Compte Booking.com (correspondance des chambres réglée par l\'admin)', OBJETS.booking)}
+      <small>Pendant la visio, le propriétaire autorise lui-même la connexion de son compte : il saisit ses identifiants, ni la co-hôte ni Maison Jayla ne les connaissent. Si une annonce existe déjà, elle est importée et reliée, pas recréée. Mode de connexion depuis l'intranet en cours de cadrage avec Beds24 : aucune connexion réelle pour l'instant.</small></li>`;
+    const e5 = `<li class="cm-etape"><div class="cm-etape-t"><b>Étapes 5 et suivantes · Diffusion sur les plateformes</b><span class="cm-pill off">Verrouillée</span></div>
+      <small>L'annonce sera créée sur le compte du propriétaire à partir de cette fiche, puis il cliquera lui-même sur Publier. Possible seulement après les étapes 3 et 4. Personne ne saisit l'annonce à la main.</small></li>`;
+    return `<p class="cm-note" style="margin:0 0 6px"><b>Parcours avant diffusion</b></p><ol class="cm-etapes">${e3}${e4}${e5}</ol>`;
+  }
+
+  async function etapeValider() {
+    const id = SYNC.dossier;
+    if (SYNC.occupe || !id || etapeValidee(id)) return;
+    const date = (document.getElementById('cm-e3-date') || {}).value || '';
+    const par = ((document.getElementById('cm-e3-par') || {}).value || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > auj()) { SYNC.message = { ok: false, texte: 'Indiquez la date de la visio (aujourd\'hui ou avant).' }; syncRendre(); return; }
+    if (par.length < 2) { SYNC.message = { ok: false, texte: 'Indiquez qui a mené la visio.' }; syncRendre(); return; }
+    if (!confirm(`Enregistrer : « annonce et prix validés par le propriétaire le ${dFr(date)} », visio menée par ${par} ?\n\nCette trace ne pourra plus être modifiée.`)) return;
+    SYNC.occupe = true; syncRendre();
+    const { error } = await ctx.sb.from('validations_proprio').insert({ dossier_id: Number(id), valide_le: date, par, objet: OBJETS.validation });
+    SYNC.message = error ? { ok: false, texte: 'Validation non enregistrée : ' + error.message } : { ok: true, texte: `Étape 3 enregistrée : validé par le propriétaire le ${dFr(date)}.` };
+    await etapesCharger(id);
+    SYNC.occupe = false; syncRendre();
+  }
+
   function syncRendre() {
     const z = document.getElementById('cm-sync-zone');
     if (!z) return;
@@ -270,6 +335,7 @@
     else if (!liens.length) corps = '<div class="cm-vide">Aucun dossier de l\'intranet n\'est encore relié à un logement Beds24.</div>';
     else if (a && a.champs) {
       const nb = a.champs.filter(c => c.statut === 'changer').length;
+      const ok3 = etapeValidee(S.dossier);
       const manques = a.champs.filter(c => c.statut === 'a_completer');
       corps = `<div class="cm-table"><table class="cm-diff"><thead><tr><th scope="col">Envoyer</th><th scope="col">Champ</th><th scope="col">Dans l'intranet</th><th scope="col">Dans Beds24 aujourd'hui</th><th scope="col">Changement</th></tr></thead><tbody>
         ${a.champs.map(c => {
@@ -283,9 +349,9 @@
         }).join('')}</tbody></table></div>
         ${manques.length ? `<p class="cm-note" style="margin-top:10px"><b>À compléter dans le dossier, une seule fois :</b> ${esc(manques.map(c => c.libelle).join(', '))}. Ces champs ne sont pas envoyés tant qu'ils sont vides. <button type="button" class="cm-lien" data-cm-ouvrir="${esc(a.dossier.id)}">Ouvrir le dossier</button></p>` : ''}
         <div class="cm-actions">
-          <button type="button" class="cm-btn" data-cm-envoyer${nb && !S.occupe ? '' : ' disabled'}>${libelleEnvoi(nb)}</button>
+          <button type="button" class="cm-btn" data-cm-envoyer${nb && ok3 && !S.occupe ? '' : ' disabled'}>${libelleEnvoi(nb)}</button>
           <button type="button" class="cm-btn ghost" data-cm-apercu${S.occupe ? ' disabled' : ''}>Refaire l'aperçu</button>
-          <span class="cm-note">${nb ? 'Rien ne part avant votre confirmation.' : 'Beds24 est déjà à jour pour les champs remplis.'}</span>
+          <span class="cm-note">${!nb ? 'Beds24 est déjà à jour pour les champs remplis.' : ok3 ? 'Rien ne part avant votre confirmation.' : 'Envoi bloqué : enregistrez d\'abord l\'étape 3 (validation du propriétaire en visio).'}</span>
         </div>`;
     } else corps = `<div class="cm-actions" style="margin-top:0"><button type="button" class="cm-btn" data-cm-apercu${S.occupe ? ' disabled' : ''}>Voir l'aperçu avant envoi</button><span class="cm-note">Compare le dossier et Beds24, champ par champ. Rien n'est envoyé.</span></div>`;
     const msg = S.message ? `<div class="${S.message.ok ? 'cm-ok' : 'cm-erreur'}" role="status" style="margin-bottom:10px">${esc(S.message.texte)}</div>` : '';
@@ -296,7 +362,7 @@
     z.innerHTML = `<section class="cm-carte" aria-labelledby="cm-sync-t"><h2 id="cm-sync-t">Synchroniser depuis l'intranet</h2>
       <p class="cm-note" style="margin-bottom:10px">Le dossier de l'intranet est la fiche unique du logement. Ici, ses valeurs partent vers Beds24 (fiche et chambre du logement relié uniquement). Aucun canal (Airbnb, Booking) n'est touché.</p>
       ${liens.length > 0 ? `<div class="cm-sync-tete"><label class="cm-note" for="cm-sync-dos">Logement</label><select id="cm-sync-dos">${opts}</select></div>` : ''}
-      ${msg}${corps}${journal}</section>`;
+      ${msg}${liens.length && S.dossier ? etapesRendre(S.dossier) : ''}${corps}${journal}</section>`;
   }
 
   async function syncDemarrer() {
@@ -305,6 +371,7 @@
       const r = await appelerSync({ action: 'liens' });
       SYNC.liens = r.liens || []; SYNC.journal = r.journal || [];
       if (!SYNC.dossier && SYNC.liens[0]) SYNC.dossier = SYNC.liens[0].dossier_id;
+      if (SYNC.dossier) await etapesCharger(SYNC.dossier);
     } catch (e) { SYNC.liens = SYNC.liens || []; SYNC.message = { ok: false, texte: e.message }; }
     syncRendre();
   }
@@ -320,6 +387,7 @@
   async function syncEnvoyer() {
     const a = SYNC.apercu;
     if (SYNC.occupe || !a) return;
+    if (!etapeValidee(SYNC.dossier)) { SYNC.message = { ok: false, texte: 'Envoi bloqué : la validation du propriétaire en visio (étape 3) n\'est pas enregistrée.' }; syncRendre(); return; }
     const coches = [...document.querySelectorAll('#cm-sync-zone [data-cm-champ]:checked')].map(x => x.dataset.cmChamp);
     if (!coches.length) { SYNC.message = { ok: false, texte: 'Cochez au moins un champ à envoyer.' }; syncRendre(); return; }
     const lignes = a.champs.filter(c => coches.includes(c.cle)).map(c => `• ${c.libelle} : ${valeur(c, c.beds24) || 'vide'} → ${valeur(c, c.intranet)}`);
@@ -340,21 +408,22 @@
   }
 
   document.addEventListener('click', e => {
-    const t = e.target.closest && e.target.closest('#cm-sync-zone [data-cm-apercu], #cm-sync-zone [data-cm-envoyer], #cm-sync-zone [data-cm-ouvrir]');
+    const t = e.target.closest && e.target.closest('#cm-sync-zone [data-cm-apercu], #cm-sync-zone [data-cm-envoyer], #cm-sync-zone [data-cm-ouvrir], #cm-sync-zone [data-cm-e3]');
     if (!t) return;
     if (t.hasAttribute('data-cm-apercu')) syncApercu();
     else if (t.hasAttribute('data-cm-envoyer')) syncEnvoyer();
+    else if (t.hasAttribute('data-cm-e3')) etapeValider();
     else if (typeof g.openDos === 'function') g.openDos(Number(t.dataset.cmOuvrir));
   });
   document.addEventListener('change', e => {
     if (e.target && e.target.matches && e.target.matches('#cm-sync-zone [data-cm-champ]')) {
       const n = document.querySelectorAll('#cm-sync-zone [data-cm-champ]:checked').length;
       const b = document.querySelector('#cm-sync-zone [data-cm-envoyer]');
-      if (b) { b.textContent = libelleEnvoi(n); b.disabled = !n || SYNC.occupe; }
+      if (b) { b.textContent = libelleEnvoi(n); b.disabled = !n || SYNC.occupe || !etapeValidee(SYNC.dossier); }
       return;
     }
-    if (e.target && e.target.id === 'cm-sync-dos') { SYNC.dossier = e.target.value; SYNC.apercu = null; SYNC.message = null; syncRendre(); }
+    if (e.target && e.target.id === 'cm-sync-dos') { SYNC.dossier = e.target.value; SYNC.apercu = null; SYNC.message = null; syncRendre(); etapesCharger(SYNC.dossier).then(syncRendre); }
   });
 
-  g.MJChannel = { charger, _rendre: (zoneId, d) => { style(); rendre(document.getElementById(zoneId), d); }, _sync: SYNC, _syncRendre: syncRendre };
+  g.MJChannel = { charger, _rendre: (zoneId, d) => { style(); rendre(document.getElementById(zoneId), d); }, _sync: SYNC, _syncRendre: syncRendre, _ctx: c => { ctx = c; }, _etapesCharger: etapesCharger };
 })(window);
