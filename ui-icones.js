@@ -38,6 +38,7 @@
     epingle: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
     document: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
     fusee: '<path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2"/><path d="M9 15l-3-3c1-5 5-9 13-9 0 8-4 12-9 13z"/><circle cx="14.5" cy="9.5" r="1.5"/>',
+    horloge: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
     cle: '<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/>',
     poignee: '<path d="M11 17l2 2a1.5 1.5 0 0 0 2-2"/><path d="M14 14l2.5 2.5a1.5 1.5 0 0 0 2-2L15 11"/><path d="M3 12l4-4 3 1 3-2 8 8-2 2"/><path d="M7 8l-4 4 6 6 2-2"/>',
     telephone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
@@ -50,7 +51,7 @@
     '📈': 'courbe', '🧾': 'recu', '💶': 'euro', '📧': 'mail', '✉': 'mail', '📸': 'photo', '📷': 'photo', '🔄': 'cycle',
     '✅': 'coche', '🏠': 'maison', '🏡': 'maison', '💰': 'pieces', '⚙': 'reglages', '👤': 'profil', '🎓': 'diplome', '🚪': 'sortie',
     '⋯': 'plusmenu', '☰': 'menu', '🔔': 'cloche', '📝': 'crayon', '🔒': 'cadenas', '💾': 'telecharger', '👁': 'oeil',
-    '📍': 'epingle', '📄': 'document', '🚀': 'fusee', '🤝': 'poignee', '📞': 'telephone', '🟢': 'point', '🔍': 'loupe', '🔑': 'cle', '⏳': 'cycle', '💼': 'immeuble',
+    '📍': 'epingle', '📄': 'document', '🚀': 'fusee', '🤝': 'poignee', '📞': 'telephone', '🟢': 'point', '🔍': 'loupe', '🔑': 'cle', '⏱': 'horloge', '⏳': 'cycle', '💼': 'immeuble',
   };
   const svg = (n) => `<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[n]}</svg>`;
   const nettoie = (t) => (t || '').replace(/[️‍]/g, '').trim();

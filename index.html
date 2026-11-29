@@ -752,6 +752,7 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
     <button class="ni" onclick="sv('facturation',this)"><span class="ni-icon">🧾</span> Facturation</button>
     <button class="ni" onclick="sv('previsionnel',this)"><span class="ni-icon">📈</span> Prévisionnel <span class="sb-cadenas" title="Protégé par code">🔒</span></button>
     <a class="ni" href="cockpit.html" style="text-decoration:none" target="_blank" rel="noopener"><span class="ni-icon">💶</span> Finances du mois <span class="sb-ext" aria-label="(nouvel onglet)">↗</span></a>
+    <button class="ni" onclick="sv('temps',this)"><span class="ni-icon">⏱</span> Temps des co-hôtes</button>
   </div>
   <details class="sb-sect sb-plus">
     <summary class="sb-lbl">Outils</summary>
@@ -2379,6 +2380,18 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
   </div>
 </div>
 
+<div class="view" id="view-temps">
+  <div class="ph">
+    <div><h1>Temps des <em>co-hôtes</em></h1><p>Taux horaire réel · information interne, jamais visible par les co-hôtes</p></div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600">Mois <input type="month" id="tps-mois" onchange="tpsCharger()" style="width:auto"></label>
+  </div>
+  <div class="tcard"><div style="overflow-x:auto" tabindex="0"><table>
+    <thead><tr><th>Co-hôte</th><th>Logement</th><th style="text-align:right">Heures</th><th style="text-align:right">Part co-hôte</th><th style="text-align:right">Cotisations</th><th style="text-align:right">Taux horaire réel</th></tr></thead>
+    <tbody id="tps-corps"><tr><td colspan="6">Chargement…</td></tr></tbody>
+  </table></div></div>
+  <p style="font-size:13px;color:var(--ink3)">Calcul : part de la co-hôte saisie dans « Mes revenus » pour le mois, moins ses cotisations (21,2 % par défaut, réglable par co-hôte), divisée par les heures qu'elle a saisies. L'abonnement de 39,99 € est déduit sur la ligne « Total » si son abonnement est actif. Un taux n'apparaît que si des heures ET des revenus sont saisis.</p>
+</div>
+
 <div class="view" id="view-facturation">
   <div class="ph">
     <div><h1>Facturation <em>& commissions</em></h1><p>Factures propriétaires · Commission prestataires · Suivi des paiements</p></div>
@@ -3698,6 +3711,50 @@ function sv(id, btn) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (id === 'previsionnel') { pinUnlocked ? showPrev() : showPin(); }
   if (id === 'avis') avisCharger();
+  if (id === 'temps') tpsCharger();
+}
+
+
+// ══ TEMPS DES CO-HÔTES (interne Maison Jayla) ══
+async function tpsCharger() {
+  const champ = document.getElementById('tps-mois');
+  if (!champ.value) { const d = new Date(); champ.value = d.toISOString().slice(0, 7); }
+  const [annee, mois] = champ.value.split('-').map(Number);
+  const debut = `${champ.value}-01`, fin = new Date(annee, mois, 0).toISOString().slice(0, 10);
+  const corps = document.getElementById('tps-corps');
+  const [t, r, p, d] = await Promise.all([
+    sb.from('cohote_temps').select('cohote_id, dossier_id, minutes').gte('jour', debut).lte('jour', fin),
+    sb.from('cohote_revenus').select('cohote_id, dossier_id, commission_cohote').eq('mois', mois).eq('annee', annee),
+    sb.from('profiles').select('id, prenom, nom, email, taux_cotisations, abonnement_actif').eq('role', 'cohote'),
+    sb.from('dossiers').select('id, data'),
+  ]);
+  if (t.error || r.error || p.error) { corps.innerHTML = '<tr><td colspan="6">Impossible de charger les données pour le moment.</td></tr>'; return; }
+  const nomBien = id => { const x = (d.data || []).find(o => String(o.id) === String(id)); return ((x?.data?.adresse || '').split(',')[0] || (id ? 'Logement ' + id : 'Prospection / général')); };
+  const eur = n => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(n);
+  const hfmt = m => (m / 60).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' h';
+  let html = '';
+  for (const c of (p.data || [])) {
+    const lignes = {};
+    (t.data || []).filter(x => x.cohote_id === c.id).forEach(x => { const k = x.dossier_id || ''; (lignes[k] ||= { min: 0, ca: 0 }).min += x.minutes; });
+    (r.data || []).filter(x => x.cohote_id === c.id).forEach(x => { const k = String(x.dossier_id || ''); (lignes[k] ||= { min: 0, ca: 0 }).ca += Number(x.commission_cohote) || 0; });
+    const cles = Object.keys(lignes); if (!cles.length) continue;
+    const taux = Number(c.taux_cotisations ?? 21.2), nom = esc(`${c.prenom || ''} ${c.nom || ''}`.trim() || c.email || 'Co-hôte');
+    let totMin = 0, totCa = 0;
+    cles.forEach((k, i) => {
+      const l = lignes[k]; totMin += l.min; totCa += l.ca;
+      const net = l.ca * (1 - taux / 100);
+      html += `<tr><td>${i === 0 ? nom : ''}</td><td>${esc(nomBien(k))}</td><td style="text-align:right">${hfmt(l.min)}</td><td style="text-align:right">${eur(l.ca)}</td><td style="text-align:right">${i === 0 ? `<input type="number" min="0" max="60" step="0.1" value="${taux}" aria-label="Taux de cotisations de ${nom}" style="width:80px;text-align:right" onchange="tpsTaux('${c.id}', this.value)"> %` : ''}</td><td style="text-align:right;font-weight:600">${l.min && l.ca ? eur(net / (l.min / 60)) + ' /h' : '—'}</td></tr>`;
+    });
+    const netTot = totCa * (1 - taux / 100) - (c.abonnement_actif ? 39.99 : 0);
+    html += `<tr style="background:var(--surface2)"><td></td><td><b>Total</b></td><td style="text-align:right"><b>${hfmt(totMin)}</b></td><td style="text-align:right"><b>${eur(totCa)}</b></td><td></td><td style="text-align:right"><b>${totMin && totCa ? eur(netTot / (totMin / 60)) + ' /h' : '—'}</b></td></tr>`;
+  }
+  corps.innerHTML = html || '<tr><td colspan="6">Aucun temps ni revenu saisi par les co-hôtes pour ce mois.</td></tr>';
+}
+async function tpsTaux(id, v) {
+  const n = Math.min(60, Math.max(0, Number(v)));
+  const { error } = await sb.from('profiles').update({ taux_cotisations: n }).eq('id', id);
+  if (error) { alert('Taux non enregistré, réessaie.'); return; }
+  tpsCharger();
 }
 
 // ══ DATE ══
