@@ -227,6 +227,45 @@ body.ui26 .sb-cadenas { margin-left: auto; font-size: 11px; opacity: .7; }
 body.ui26 .sidebar .sb-foot { font-size: 12px !important; border-top: none !important; padding: 12px 22px 16px !important; }
 body.ui26 .sidebar { scrollbar-width: thin; scrollbar-color: #E2D8CC transparent; }
 
+
+/* ══ Téléphone : jamais de défilement horizontal (retour de Mélanie du 30/11) ══ */
+@media (max-width: 768px) {
+  body.ui26 { overflow-x: clip; }
+  body.ui26 .main { min-width: 0; max-width: 100vw; }
+  /* Chiffres clés : 2 colonnes qui tiennent dans l'écran */
+  body.ui26 .stats, body.ui26 .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  body.ui26 .sc, body.ui26 .kpi-card { min-width: 0; }
+  /* Grilles écrites directement dans les pages (3 à 5 colonnes) : 2 colonnes, ou 1 pour les grilles à 2 colonnes larges */
+  body.ui26 .main [style*="grid-template-columns:repeat(5"], body.ui26 .main [style*="grid-template-columns:repeat(4"], body.ui26 .main [style*="grid-template-columns:repeat(3"], body.ui26 .main [style*="grid-template-columns:1fr 1fr 1fr"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  body.ui26 .main [style*="grid-template-columns:1fr 1fr;gap:1.5rem"], body.ui26 .main [style*="grid-template-columns:1fr 1fr; gap:1.5rem"] { grid-template-columns: minmax(0, 1fr) !important; }
+  body.ui26 .main [style*="display:grid"] > * { min-width: 0; }
+  body.ui26 .sc-n, body.ui26 .kpi-num { overflow-wrap: anywhere; font-size: 24px !important; }
+  /* En-têtes de page, rangées de boutons et d'onglets : retour à la ligne au lieu de dépasser */
+  body.ui26 .ph, body.ui26 .ph > div { flex-wrap: wrap; min-width: 0; }
+  body.ui26 .main [style*="display:flex"], body.ui26 .main [style*="display: flex"] { flex-wrap: wrap; }
+  body.ui26 .main [style*="min-width:160px"], body.ui26 .main [style*="min-width:180px"], body.ui26 .main [style*="min-width:200px"] { min-width: 0 !important; }
+  body.ui26 .ft { white-space: normal; padding: 8px 10px; }
+  body.ui26 .main img, body.ui26 .main video, body.ui26 .main iframe { max-width: 100%; height: auto; }
+  body.ui26 .main input, body.ui26 .main select, body.ui26 .main textarea { max-width: 100%; }
+  body.ui26 #admin-cohotes-list table, body.ui26 #admin-assign-list table { min-width: 0 !important; }
+  body.ui26 #suivi-table { min-width: 0 !important; }
+
+  /* Tableaux : chaque ligne devient une carte (libellé à gauche, valeur à droite) */
+  body.ui26 table.ui-tc, body.ui26 table.ui-tc tbody, body.ui26 table.ui-tc tr, body.ui26 table.ui-tc td { display: block; width: 100% !important; }
+  body.ui26 table.ui-tc thead { display: none; }
+  body.ui26 table.ui-tc tr { background: var(--ui-card); border: 1px solid var(--ui-line); border-radius: 12px; padding: 8px 12px; margin: 0 0 8px; }
+  body.ui26 table.ui-tc tr:hover td { background: transparent !important; }
+  body.ui26 table.ui-tc td { border: none !important; padding: 5px 0 !important; display: flex; gap: 12px; justify-content: space-between; align-items: baseline; text-align: right !important; min-width: 0; overflow-wrap: anywhere; white-space: normal !important; }
+  body.ui26 table.ui-tc td::before { content: attr(data-label); flex: none; max-width: 45%; text-align: left; font-size: 12px; font-weight: 600; color: var(--ui-ink3); }
+  body.ui26 table.ui-tc td:not([data-label])::before, body.ui26 table.ui-tc td[data-label=""]::before { content: none; }
+  body.ui26 table.ui-tc td:not([data-label]), body.ui26 table.ui-tc td[data-label=""] { justify-content: flex-start; text-align: left !important; }
+  body.ui26 table.ui-tc td[colspan] { display: block; text-align: center !important; }
+  body.ui26 .cm-table, body.ui26 .tcard > div[style*="overflow-x"] { overflow-x: visible !important; }
+  /* Calendrier multi-biens : la frise de 31 jours ne tient pas sur un téléphone ; la liste des réservations du mois, juste dessous, la remplace */
+  body.ui26 #view-calendrier div:has(> #cal-grid) { display: none !important; }
+  body.ui26 #cal-title { min-width: 0 !important; }
+}
+
 /* ── Petits émojis restants dans les titres de cartes : atténués ── */
 body.ui26 .ui-emoji-off { display: none !important; }
 
