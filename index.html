@@ -5,65 +5,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://chart.googleapis.com https://lvfncstosaaqgtfozthw.supabase.co; connect-src 'self' https://lvfncstosaaqgtfozthw.supabase.co https://data.geopf.fr https://geo.api.gouv.fr https://api.emailjs.com; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Maison Jayla · Espace professionnel</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Montserrat:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script src="fin1.js"></script>
 <script src="avis-commun.js"></script>
 <script src="annonce-commun.js"></script>
 <script src="channel-manager.js"></script>
+<link rel="stylesheet" href="charte.css">
 <style>
-:root{ --or-logo:#9A7A4C;
+:root{ --or-logo:var(--mj-dore);
   /* ── Palette Quiet Luxury — Maison Jayla ── */
   /* Fonds */
-  --bg:        #F5EFE7;
-  --surface:   #FBF8F3;
+  --bg:        var(--mj-ivoire);
+  --surface:   var(--mj-ivoire-clair);
   --surface2:  #EDE8DF;
   --surface3:  #E0D4C8;
 
   /* Matières */
-  --travertin: #B9A99A;
-  --noyer:     #5A4A4E;
-  --bronze:    #7D6139;
+  --travertin: var(--mj-taupe);
+  --noyer:     var(--mj-texte-2);
+  --bronze:    var(--mj-dore);
   --bronze-bg: #F4EDE3;
   --bronze-bd: #DCC6A6;
 
   /* Jade — signature, utilisé avec parcimonie */
-  --jade:      #542C35;
-  --jade-mid:  #6B3A45;
-  --jade-bg:   #F3E8E6;
+  --jade:      var(--mj-bordeaux);
+  --jade-mid:  var(--mj-bordeaux-clair);
+  --jade-bg:   var(--mj-bordeaux-voile);
   --jade-bd:   #C9AEB2;
 
   /* Bordures & séparateurs */
-  --border:    #E3D9CE;
+  --border:    var(--mj-filet);
   --border2:   #C8BC08;
 
   /* Textes */
-  --ink:       #30282A;
-  --ink2:      #5A4A4E;
-  --ink3:      #6B5C5F;
-  --ink4:      #776A6D;
+  --ink:       var(--mj-texte);
+  --ink2:      var(--mj-texte-2);
+  --ink3:      var(--mj-texte-3);
+  --ink4:      var(--mj-texte-3);
 
   /* Accents */
-  --gold:      #7D6139;
+  --gold:      var(--mj-dore);
   --goldbg:    #F4EDE3;
   --goldbd:    #DCC6A6;
-  --goldlight: #C5A477;
-  --golddeep:  #6E5434;
+  --goldlight: var(--mj-champagne);
+  --golddeep:  #7D6139;
 
   /* Compatibilité tokens legacy */
-  --blanc:     #FBF8F3;
-  --ivoire:    #F5EFE7;
-  --or:        #7D6139;
+  --blanc:     var(--mj-ivoire-clair);
+  --ivoire:    var(--mj-ivoire);
+  --or:        var(--mj-dore);
   --sauge:     #C9AEB2;
   --beige:     #E0D4C8;
-  --taupe:     #B9A99A;
-  --g:         #542C35;
-  --g2:        #6B3A45;
-  --gbg:       #F3E8E6;
+  --taupe:     var(--mj-taupe);
+  --g:         var(--mj-bordeaux);
+  --g2:        var(--mj-bordeaux-clair);
+  --gbg:       var(--mj-bordeaux-voile);
   --gbd:       #C9AEB2;
-  --charbon:   #542C35;
-  --charbon2:  #3E1F27;
+  --charbon:   var(--mj-bordeaux);
+  --charbon2:  #43222A;
   --sable:     #E0D4C8;
 
   /* Statuts */
@@ -71,12 +72,12 @@
   --blue:   #1A3A6A;--bluebg:#EAF0FA;--bluebd:#A8C0E0;
   --pur:    #4A1A6A;--purbg:#F0EAF8;--purbd:#C0A0D8;
   --ora:    #8A4010;--orabg:#FAF0E0;--orabd:#E0C090;
-  --green:  #542C35;--greenbg:#F3E8E6;--greenbd:#C9AEB2;
+  --green:  var(--mj-bordeaux);--greenbg:var(--mj-bordeaux-voile);--greenbd:#C9AEB2;
 
   --sw:248px;--th:60px;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
-body{background:var(--bg);color:var(--ink);font-family:'Manrope',sans-serif;font-size:14px;line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased;}
+body{background:var(--bg);color:var(--ink);font-family:var(--mj-font-texte);font-size:14px;line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased;}
 
 /* TOPBAR */
 .topbar{position:fixed;top:0;left:0;right:0;z-index:300;height:var(--th);background:var(--surface);display:flex;align-items:center;gap:14px;padding:0 1.5rem;border-bottom:1px solid var(--border);box-shadow:0 1px 0 rgba(0,0,0,0.04);}
@@ -84,28 +85,28 @@ body{background:var(--bg);color:var(--ink);font-family:'Manrope',sans-serif;font
 .notif-wrap{position:relative;display:flex;align-items:center}
 .notif-btn{position:relative;background:none;border:1px solid var(--border);border-radius:8px;width:40px;height:40px;font-size:18px;cursor:pointer;line-height:1}
 .notif-btn:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
-.notif-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#B3261E;color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center;font-family:'Manrope',sans-serif}
-.notif-panel{position:absolute;top:48px;right:0;width:min(380px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.14);z-index:400;font-family:'Manrope',sans-serif}
+.notif-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#B3261E;color:#fff;font-size:12px;font-weight:700;line-height:20px;text-align:center;font-family:var(--mj-font-texte)}
+.notif-panel{position:absolute;top:48px;right:0;width:min(380px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.14);z-index:400;font-family:var(--mj-font-texte)}
 .notif-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border);font-size:15px;color:var(--ink)}
 .notif-lien{background:none;border:0;color:var(--jade);font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;font-family:inherit}
 .notif-item{padding:12px 14px;border-bottom:1px solid var(--border);font-size:14px;line-height:1.45;color:var(--ink)}
-.notif-item.non-lu{background:#F3E8E6}
+.notif-item.non-lu{background:var(--mj-bordeaux-voile)}
 .notif-item.urgent{border-left:4px solid #B3261E}
 .notif-item .t{font-weight:700;margin-bottom:2px}
 .notif-item .d{font-size:12px;color:var(--ink3);margin-top:4px}
 .notif-vide{padding:18px 14px;font-size:14px;color:var(--ink3)}
 /* Porte d'entrée unique */
-.portail-titre{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:34px;color:var(--jade);margin:18px 0 4px}
+.portail-titre{font-family:var(--mj-font-titre);font-weight:400;font-size:34px;color:var(--jade);margin:18px 0 4px}
 .portail-desc{font-size:16px;color:var(--ink2);margin:0 0 20px}
-.portail-btn{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin:0 0 12px;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--ink);text-align:left;text-decoration:none;cursor:pointer;font-family:'Manrope',sans-serif;font-size:16px;transition:border-color .15s,box-shadow .15s}
+.portail-btn{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin:0 0 12px;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--ink);text-align:left;text-decoration:none;cursor:pointer;font-family:var(--mj-font-texte);font-size:16px;transition:border-color .15s,box-shadow .15s}
 .portail-btn:hover,.portail-btn:focus-visible{border-color:var(--jade);box-shadow:0 0 0 3px rgba(84,44,53,.12);outline:none}
 .portail-btn .pi{font-size:26px;flex:none}
 .portail-btn strong{display:block;font-size:16px;color:var(--jade)}
 .portail-btn small{display:block;font-size:14px;color:var(--ink2);margin-top:2px}
-.portail-retour{background:none;border:0;padding:8px 0;margin:6px 0 4px;color:var(--jade);font-size:15px;font-weight:600;cursor:pointer;font-family:'Manrope',sans-serif}
+.portail-retour{background:none;border:0;padding:8px 0;margin:6px 0 4px;color:var(--jade);font-size:15px;font-weight:600;cursor:pointer;font-family:var(--mj-font-texte)}
 @media (max-width:700px){.notif-panel{position:fixed;top:64px;left:12px;right:12px;width:auto}}
-.brand-mark{width:34px;height:34px;background:var(--jade);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:600;color:#fff;letter-spacing:-0.5px;}
-.brand-name{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--ink);letter-spacing:0.06em;}
+.brand-mark{width:34px;height:34px;background:var(--jade);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--mj-font-titre);font-size:14px;font-weight:600;color:#fff;letter-spacing:-0.5px;}
+.brand-name{font-family:var(--mj-font-titre);font-size:18px;color:var(--ink);letter-spacing:0.06em;}
 .brand-name em{font-style:italic;color:var(--jade);}
 .topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px;}
 .topbar-date{font-size:12px;color:var(--ink4);font-family:'JetBrains Mono',monospace;}
@@ -115,7 +116,7 @@ body{background:var(--bg);color:var(--ink);font-family:'Manrope',sans-serif;font
 .sidebar{position:fixed;top:var(--th);left:0;bottom:0;width:var(--sw);background:var(--surface2);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:200;overflow-y:auto;}
 .sb-sect{padding:1rem 0 0.25rem;}
 .sb-lbl{font-size:12px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:var(--travertin);padding:0 1.25rem;margin-bottom:4px;}
-.ni{display:flex;align-items:center;gap:9px;padding:8px 1.25rem;font-size:12px;color:var(--ink2);cursor:pointer;border:none;background:none;width:100%;text-align:left;border-left:2px solid transparent;border-radius:0;transition:all 0.15s;font-family:'Manrope',sans-serif;letter-spacing:0.01em;}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 1.25rem;font-size:12px;color:var(--ink2);cursor:pointer;border:none;background:none;width:100%;text-align:left;border-left:2px solid transparent;border-radius:0;transition:all 0.15s;font-family:var(--mj-font-texte);letter-spacing:0.01em;}
 .ni:hover{background:rgba(84,44,53,0.06);color:var(--jade);}
 .ni.active{color:var(--jade);background:rgba(84,44,53,0.08);border-left-color:var(--jade);font-weight:600;}
 .ni-icon{font-size:15px;flex-shrink:0;}
@@ -132,14 +133,14 @@ body{background:var(--bg);color:var(--ink);font-family:'Manrope',sans-serif;font
 
 /* PAGE HEADER */
 .ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.75rem;gap:16px;flex-wrap:wrap;}
-.ph h1{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;line-height:1.15;color:var(--ink);}
+.ph h1{font-family:var(--mj-font-titre);font-size:28px;font-weight:300;line-height:1.15;color:var(--ink);}
 .ph h1 em{font-style:italic;color:var(--jade);}
 .ph p{font-size:12px;color:var(--ink3);margin-top:5px;font-weight:300;}
 
 /* STATS */
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:1.75rem;}
 .sc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.25rem;box-shadow:0 1px 3px rgba(42,31,21,0.05);transition:box-shadow 0.2s;}
-.sc-n{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:400;line-height:1;}
+.sc-n{font-family:var(--mj-font-titre);font-size:28px;font-weight:400;line-height:1;}
 .sc-l{font-size:12px;color:var(--ink3);margin-top:4px;}
 .sc.cg .sc-n{color:var(--jade);}
 .sc.co .sc-n{color:var(--ora);}
@@ -156,7 +157,7 @@ body{background:var(--bg);color:var(--ink);font-family:'Manrope',sans-serif;font
 .tn-dot.act{background:var(--surface);border-color:var(--jade);color:var(--jade);}
 .tn-lbl{font-size:12px;color:var(--ink3);text-align:center;}
 .tn-lbl.done,.tn-lbl.act{color:var(--jade);font-weight:500;}
-.tn-n{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--jade);margin-top:2px;}
+.tn-n{font-family:var(--mj-font-titre);font-size:18px;color:var(--jade);margin-top:2px;}
 .tn-line{flex:1;height:2px;background:var(--border);margin-top:-20px;}
 .tn-line.done{background:var(--jade);}
 
@@ -187,10 +188,10 @@ tr:hover td{background:var(--jade-bg);cursor:pointer;}
 .b-pause{background:var(--surface2);color:var(--ink3);}.b-pause::before{background:var(--ink3);}
 .b-ok{background:var(--jade-bg);color:var(--jade);}.b-ok::before{background:var(--jade);}
 .b-ko{background:var(--redbg);color:var(--red);}.b-ko::before{background:var(--red);}
-.b-warn{background:var(--goldbg);color:#8B6F3A;}.b-warn::before{background:var(--or);}
+.b-warn{background:var(--goldbg);color:#7D6139;}.b-warn::before{background:var(--or);}
 
 /* BUTTONS */
-.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:6px;font-family:'Manrope',sans-serif;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all 0.15s;letter-spacing:0.01em;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:6px;font-family:var(--mj-font-texte);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all 0.15s;letter-spacing:0.01em;}
 .btn-primary{background:var(--jade);color:#fff;border:none;box-shadow:0 1px 3px rgba(84,44,53,0.2);}.btn-primary:hover{background:var(--jade-mid);box-shadow:0 2px 6px rgba(84,44,53,0.25);}
 .btn-ghost{background:var(--surface);border:1px solid var(--border);color:var(--ink2);}.btn-ghost:hover{border-color:var(--jade-bd);color:var(--jade);background:var(--jade-bg);}
 .btn-blue{background:var(--bluebg);border:1px solid var(--bluebd);color:var(--blue);}
@@ -205,7 +206,7 @@ tr:hover td{background:var(--jade-bg);cursor:pointer;}
 .fr4{grid-template-columns:1fr 1fr 1fr 1fr;}
 .fl{display:block;font-size:12px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:5px;}
 .fl .req{color:var(--g2);}
-input[type=text],input[type=email],input[type=tel],input[type=number],input[type=date],input[type=password],select,textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--ink);font-family:'Manrope',sans-serif;font-size:13px;outline:none;transition:border-color 0.2s,box-shadow 0.2s;appearance:none;}
+input[type=text],input[type=email],input[type=tel],input[type=number],input[type=date],input[type=password],select,textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--ink);font-family:var(--mj-font-texte);font-size:13px;outline:none;transition:border-color 0.2s,box-shadow 0.2s;appearance:none;}
 input:focus,select:focus,textarea:focus{border-color:var(--jade);box-shadow:0 0 0 3px rgba(84,44,53,0.08);}
 textarea{resize:vertical;min-height:75px;line-height:1.6;}
 select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238A8278' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:2rem;cursor:pointer;}
@@ -217,7 +218,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .info-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.25rem;transition:all 0.2s;cursor:pointer;}
 .info-card:hover{border-color:var(--gbd);}
 .ic-top{display:flex;align-items:center;gap:10px;margin-bottom:0.75rem;}
-.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:15px;flex-shrink:0;}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mj-font-titre);font-size:15px;flex-shrink:0;}
 .av-g{background:var(--gbg);color:var(--g);}
 .av-o{background:var(--orabg);color:var(--ora);}
 .ic-name{font-weight:500;font-size:14px;}
@@ -248,7 +249,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .pbox{background:var(--ink);border-radius:10px;overflow:hidden;margin-top:1rem;}
 .pb-hd{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-bottom:1px solid rgba(255,255,255,0.08);}
 .pb-title{font-size:12px;color:rgba(255,255,255,0.4);letter-spacing:0.1em;text-transform:uppercase;}
-.pb-copy{font-size:12px;font-weight:500;padding:4px 12px;border-radius:6px;border:1px solid rgba(255,255,255,0.15);background:none;color:rgba(255,255,255,0.6);cursor:pointer;font-family:'Manrope',sans-serif;transition:all 0.15s;}
+.pb-copy{font-size:12px;font-weight:500;padding:4px 12px;border-radius:6px;border:1px solid rgba(255,255,255,0.15);background:none;color:rgba(255,255,255,0.6);cursor:pointer;font-family:var(--mj-font-texte);transition:all 0.15s;}
 .pb-copy:hover{background:rgba(255,255,255,0.1);color:#fff;}
 .pb-copy.done{border-color:var(--gold);color:var(--goldlight);}
 .pb-text{font-family:'JetBrains Mono',monospace;font-size:12px;color:rgba(255,255,255,0.75);padding:1rem 1.25rem;line-height:1.75;white-space:pre-wrap;max-height:380px;overflow-y:auto;}
@@ -292,7 +293,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .modal{background:var(--surface);border-radius:12px;width:100%;max-width:700px;max-height:92vh;overflow-y:auto;box-shadow:0 24px 64px rgba(42,31,21,0.18);animation:mIn 0.22s ease;}
 @keyframes mIn{from{opacity:0;transform:scale(0.96);}to{opacity:1;transform:scale(1);}}
 .modal-hd{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1;}
-.modal-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;}
+.modal-title{font-family:var(--mj-font-titre);font-size:20px;font-weight:400;}
 .modal-close{width:28px;height:28px;border-radius:7px;border:1px solid var(--border);background:none;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink3);}
 .modal-close:hover{background:var(--bg);}
 .modal-body{padding:1.5rem;}
@@ -300,7 +301,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 
 /* DOSSIER FICHE */
 .fiche-tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:1.5rem;overflow-x:auto;}
-.ft{padding:8px 16px;font-size:12px;font-weight:500;color:var(--ink3);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;font-family:'Manrope',sans-serif;transition:all 0.15s;}
+.ft{padding:8px 16px;font-size:12px;font-weight:500;color:var(--ink3);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;font-family:var(--mj-font-texte);transition:all 0.15s;}
 .ft:hover{color:var(--ink);}
 .ft.active{color:var(--jade);border-bottom-color:var(--or);}
 .ftab{display:none;}
@@ -309,7 +310,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 /* SIMULATION */
 .simu-box{background:var(--ink);border-radius:10px;padding:1.1rem 1.25rem;margin-top:1rem;}
 .simu-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center;}
-.simu-num{font-family:'Cormorant Garamond',serif;font-size:22px;line-height:1;}
+.simu-num{font-family:var(--mj-font-titre);font-size:22px;line-height:1;}
 .simu-lbl{font-size:12px;color:rgba(255,255,255,0.4);margin-top:3px;}
 .simu-detail{font-size:12px;color:rgba(255,255,255,0.3);margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);}
 
@@ -319,7 +320,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--border);background:transparent;transition:all 0.15s;}
 .pin-dot.filled{background:var(--jade);border-color:var(--jade);}
 .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:220px;}
-.pin-btn{padding:14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-size:18px;font-weight:500;cursor:pointer;text-align:center;font-family:'Cormorant Garamond',serif;transition:all 0.15s;}
+.pin-btn{padding:14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-size:18px;font-weight:500;cursor:pointer;text-align:center;font-family:var(--mj-font-titre);transition:all 0.15s;}
 .pin-btn:hover{background:var(--gbg);border-color:var(--jade);color:var(--jade);}
 .pin-btn.del{font-size:14px;color:var(--ink3);}
 .chart-bar{height:8px;border-radius:4px;background:var(--jade);transition:width 0.4s;}
@@ -327,7 +328,7 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .chart-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;}
 .prev-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.5rem;}
 .kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem 1.1rem;}
-.kpi-num{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:400;line-height:1;}
+.kpi-num{font-family:var(--mj-font-titre);font-size:26px;font-weight:400;line-height:1;}
 .kpi-lbl{font-size:12px;color:var(--ink3);margin-top:4px;}
 .kpi-sub{font-size:12px;margin-top:6px;padding-top:6px;border-top:1px solid var(--border);}
 
@@ -394,9 +395,9 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 /* Topbar textes (fond clair) */
 .topbar .topbar-date{color:var(--ink3) !important;}
 .topbar .user-dot-label{color:var(--ink2) !important;}
-h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
-.tcard-title{font-family:'Manrope',sans-serif !important;}
-.fl{font-family:'Manrope',sans-serif !important;}
+h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
+.tcard-title{font-family:var(--mj-font-texte) !important;}
+.fl{font-family:var(--mj-font-texte) !important;}
 
 /* Spin */
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -404,7 +405,7 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
 /* Messages IA */
 .msg-template-btn {
   padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:var(--surface);
-  font-size:12px;color:var(--ink2);cursor:pointer;font-family:'Manrope',sans-serif;
+  font-size:12px;color:var(--ink2);cursor:pointer;font-family:var(--mj-font-texte);
   transition:all 0.15s;white-space:nowrap;
 }
 .msg-template-btn:hover { border-color:var(--jade);color:var(--jade);background:var(--jade-bg); }
@@ -413,10 +414,10 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
 /* ══ ÉCRAN DE CONNEXION ══ */
 #login-screen { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; background: var(--jade); padding: 20px; }
 .login-card { background: var(--surface); border-radius: 6px; padding: 40px 32px; width: 100%; max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
-.login-logo { font-family: 'Cormorant Garamond', serif; font-size: 32px; color: var(--jade); text-align: center; letter-spacing: 0.02em; }
+.login-logo { font-family: var(--mj-font-titre); font-size: 32px; color: var(--jade); text-align: center; letter-spacing: 0.02em; }
 .login-logo em { font-style: italic; color: var(--or-logo); }
 .login-sub { text-align: center; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink3); margin-top: 4px; }
-.login-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--noyer); text-align: center; margin: 26px 0 4px; font-weight: 500; }
+.login-title { font-family: var(--mj-font-titre); font-size: 22px; color: var(--noyer); text-align: center; margin: 26px 0 4px; font-weight: 500; }
 .login-desc { text-align: center; font-size: 12.5px; color: var(--ink3); margin-bottom: 22px; }
 .login-group { margin-bottom: 14px; }
 .login-group label { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--jade); margin-bottom: 6px; }
@@ -436,7 +437,7 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
   display:flex;align-items:center;justify-content:center;
   flex-direction:column;gap:24px;
 }
-.pin-logo { font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--jade);letter-spacing:0.08em; }
+.pin-logo { font-family:var(--mj-font-titre);font-size:32px;color:var(--jade);letter-spacing:0.08em; }
 .pin-logo em { font-style:italic;color:var(--or-logo); }
 .pin-subtitle { font-size:12px;color:var(--ink3);letter-spacing:0.1em;text-transform:uppercase; }
 .pin-dots { display:flex;gap:10px; }
@@ -447,7 +448,7 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
   aspect-ratio:1;border-radius:8px;border:1px solid var(--border);background:var(--surface);
   font-size:20px;font-weight:300;color:var(--ink);cursor:pointer;
   display:flex;align-items:center;justify-content:center;
-  transition:all 0.15s;font-family:'Cormorant Garamond',serif;
+  transition:all 0.15s;font-family:var(--mj-font-titre);
 }
 .pin-key:hover { background:var(--jade-bg);border-color:var(--jade);color:var(--jade); }
 .pin-key.del { font-size:16px;color:var(--ink3); }
@@ -485,13 +486,13 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
 .kb-add { width: 100%; padding: 8px; border: 1.5px dashed var(--border); border-radius: 8px; background: none; color: var(--ink3); font-size: 12px; cursor: pointer; transition: all 0.15s; margin-top: 4px; }
 .kb-add:hover { border-color: var(--jade); color: var(--jade); background: var(--jade-bg); }
 /* Couleurs colonnes */
-.kb-prospect .kb-col-hd { background: #F5EFE7; } .kb-prospect .kb-col-title { color: #5A4A4E; }
+.kb-prospect .kb-col-hd { background: var(--mj-ivoire); } .kb-prospect .kb-col-title { color: var(--mj-texte-2); }
 .kb-rdv     .kb-col-hd { background: #E6F1FB; } .kb-rdv     .kb-col-title { color: #185FA5; }
 .kb-offre   .kb-col-hd { background: #FFF3CD; } .kb-offre   .kb-col-title { color: #856404; }
-.kb-signe   .kb-col-hd { background: #F3E8E6; } .kb-signe   .kb-col-title { color: #542C35; }
-.kb-online  .kb-col-hd { background: var(--goldbg); } .kb-online  .kb-col-title { color: #6E5434; }
+.kb-signe   .kb-col-hd { background: var(--mj-bordeaux-voile); } .kb-signe   .kb-col-title { color: var(--mj-bordeaux); }
+.kb-online  .kb-col-hd { background: var(--goldbg); } .kb-online  .kb-col-title { color: #7D6139; }
 /* Bouton simulateur rapide dans fiche */
-.btn-sim-rapide { background: var(--jade-bg); border: 1px solid var(--jade-bd); color: var(--jade); padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.15s; font-family: 'Manrope', sans-serif; }
+.btn-sim-rapide { background: var(--jade-bg); border: 1px solid var(--jade-bd); color: var(--jade); padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.15s; font-family: var(--mj-font-texte); }
 .btn-sim-rapide:hover { background: var(--jade); color: white; }
 
 
@@ -520,12 +521,12 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
   padding: 4px 2px;
   border: none;
   background: none;
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--mj-font-texte);
   position: relative;
   -webkit-tap-highlight-color: transparent;
 }
 .m-tab-icon { font-size: 20px; line-height: 1; }
-.m-tab-label { font-size: 12px; color: #6B5C5F; font-weight: 400; }
+.m-tab-label { font-size: 12px; color: var(--mj-texte-3); font-weight: 400; }
 .m-tab.active .m-tab-label { color: var(--jade); font-weight: 600; }
 .m-tab-dot {
   width: 4px; height: 4px; border-radius: 50%;
@@ -584,7 +585,7 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
   border-radius: 10px;
   cursor: pointer;
   border: none; background: none;
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--mj-font-texte);
   -webkit-tap-highlight-color: transparent;
   transition: background 0.1s;
 }
@@ -678,7 +679,7 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
 
 <div id="login-screen">
   <div class="login-card">
-    <div class="login-logo">Maison <em>Jayla</em></div>
+    <div class="login-logo mj-marque">Maison Jayla</div>
     <!-- Porte d'entrée unique : chacun choisit son espace -->
     <div id="portail">
       <h1 class="portail-titre">Bienvenue</h1>
@@ -705,7 +706,7 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
 
 <div id="app-body" style="display:none">
 <div class="topbar">
-  <span class="brand-name">Maison <em>Jayla</em></span>
+  <span class="brand-name mj-marque">Maison Jayla</span>
   <div class="topbar-right">
     <div class="notif-wrap">
       <button id="notif-btn" class="notif-btn" onclick="notifBasculer()" title="Notifications" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">🔔<span id="notif-badge" class="notif-badge" style="display:none">0</span></button>
@@ -714,7 +715,7 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
         <div id="notif-liste" class="notif-liste"><div class="notif-vide">Chargement…</div></div>
       </div>
     </div>
-    <button id="demo-btn" onclick="toggleDemo()" style="display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--ink2);font-size:12px;font-weight:600;cursor:pointer;font-family:'Manrope',sans-serif;transition:all 0.2s;letter-spacing:0.04em">
+    <button id="demo-btn" onclick="toggleDemo()" style="display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--ink2);font-size:12px;font-weight:600;cursor:pointer;font-family:'Montserrat',sans-serif;transition:all 0.2s;letter-spacing:0.04em">
       <span id="demo-icon">👁</span> <span id="demo-label">Mode démo</span>
     </button>
     <span id="save-status" style="font-size:12px;font-weight:500;letter-spacing:0.03em;transition:color 0.3s;color:var(--ink3)">⏳ Chargement…</span>
@@ -722,7 +723,7 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
     <button onclick="doLogout()" title="Déconnexion" style="margin-left:10px;padding:5px 10px;background:none;border:1px solid var(--surface3);border-radius:3px;color:var(--ink3);font-family:inherit;font-size:12px;cursor:pointer">Déconnexion</button>
     <span class="topbar-date" id="today-date"></span>
     <div class="user-dot">M</div>
-    <span style="font-size:12px;color:var(--ink2);font-family:'Manrope',sans-serif;font-weight:500">Mélanie</span>
+    <span style="font-size:12px;color:var(--ink2);font-family:'Montserrat',sans-serif;font-weight:500">Mélanie</span>
   </div>
 </div>
 
@@ -1118,7 +1119,7 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
   <!-- Barre de filtres -->
   <div style="display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap;align-items:center">
     <input type="text" id="kanban-search" placeholder="🔍 Rechercher un prospect..." oninput="renderKanban()"
-      style="padding:8px 14px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--blanc);flex:1;min-width:200px;font-family:'Manrope',sans-serif">
+      style="padding:8px 14px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--blanc);flex:1;min-width:200px;font-family:'Montserrat',sans-serif">
     <select id="kanban-filter-offre" onchange="renderKanban()" style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:12px;background:var(--blanc)">
       <option value="">Toutes les offres</option>
       <option value="16">Essentiel 16%</option>
@@ -1138,7 +1139,7 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
 
 <div class="view active" id="view-dashboard">
   <div class="ph">
-    <div><h1>Bonjour <em>Mélanie</em> 👋</h1><p>Vue d'ensemble · Maison Jayla</p></div>
+    <div><h1>Bonjour <em>Mélanie</em></h1><p>Vue d'ensemble · Maison Jayla</p></div>
     <button class="btn btn-primary" onclick="sv('nouveau',document.querySelector('[onclick*=nouveau]'))">+ Nouveau dossier</button>
   </div>
 
@@ -2692,7 +2693,7 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:300;}
         <button class="modal-close" onclick="closeModal('modal-facture-pdf')">✕</button>
       </div>
     </div>
-    <div class="modal-body" id="fact-pdf-content" style="font-family:'Manrope',sans-serif"></div>
+    <div class="modal-body" id="fact-pdf-content" style="font-family:'Montserrat',sans-serif"></div>
   </div>
 </div>
 <div class="modal-ov" id="modal-rapport-menage">
@@ -3561,7 +3562,7 @@ function showToast(msg) {
   if (!el) {
     el = document.createElement('div');
     el.id = '_mj_toast';
-    el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#3E1F27;color:#fff;padding:12px 20px;border-radius:8px;font-size:13px;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.25);opacity:0;transition:opacity .2s;max-width:90vw;text-align:center;pointer-events:none';
+    el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#43222A;color:#fff;padding:12px 20px;border-radius:8px;font-size:13px;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.25);opacity:0;transition:opacity .2s;max-width:90vw;text-align:center;pointer-events:none';
     document.body.appendChild(el);
   }
   el.textContent = msg;
@@ -4150,22 +4151,22 @@ function genRapportVisite() {
   const noteMoy = notes.length ? (notes.reduce((a, n) => a + n.val, 0) / notes.length).toFixed(1) : null;
 
   const doc = `<style>
-    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Manrope:wght@300;400;500;600&family=JetBrains+Mono:wght@400&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400&display=swap');
     *{box-sizing:border-box;margin:0;padding:0;}
-    body{font-family:'Manrope',sans-serif;color:#542C35;background:white;font-size:13px;line-height:1.65;}
+    body{font-family:'Montserrat',sans-serif;color:#542C35;background:white;font-size:13px;line-height:1.65;}
     .page{padding:44px 52px;min-height:297mm;position:relative;}
     h1{font-family:'Cormorant Garamond',serif;font-weight:400;}
     h2{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:400;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid #542C35;}
-    h3{font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#8A8278;margin-bottom:8px;}
+    h3{font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#6E4E55;margin-bottom:8px;}
     .section{margin-bottom:24px;}
-    .divider{height:1px;background:#E8E2D8;margin:20px 0;}
+    .divider{height:1px;background:#E3D9CE;margin:20px 0;}
     .stars{color:#C89820;font-size:14px;}
     .tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;}
     table{width:100%;border-collapse:collapse;}
-    th{text-align:left;padding:7px 10px;font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#8A8278;background:#FBF8F3;border-bottom:1px solid #E8E2D8;}
-    td{padding:8px 10px;border-bottom:1px solid #F0EDE6;font-size:12px;color:#4A4640;vertical-align:top;}
+    th{text-align:left;padding:7px 10px;font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#6E4E55;background:#FBF8F3;border-bottom:1px solid #E3D9CE;}
+    td{padding:8px 10px;border-bottom:1px solid #F0EDE6;font-size:12px;color:#5E3D45;vertical-align:top;}
     tr:last-child td{border-bottom:none;}
-    .sign-box{border:1px solid #E8E2D8;border-radius:8px;padding:16px;height:80px;display:flex;align-items:flex-end;}
+    .sign-box{border:1px solid #E3D9CE;border-radius:8px;padding:16px;height:80px;display:flex;align-items:flex-end;}
     @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
   </style>
 
@@ -4175,12 +4176,12 @@ function genRapportVisite() {
     <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:32px;padding-bottom:20px;border-bottom:2px solid #542C35">
       <div>
         <div style="font-family:'Cormorant Garamond',serif;font-size:22px;margin-bottom:2px">Maison <em style="font-style:italic;color:#6B3A45">Jayla</em></div>
-        <div style="font-size:11px;color:#8A8278">Conciergerie premium · Location courte durée · France & International</div>
+        <div style="font-size:11px;color:#6E4E55">Conciergerie premium · Location courte durée · France & International</div>
       </div>
       <div style="text-align:right">
         <div style="font-size:18px;font-weight:500;color:#542C35;font-family:'Cormorant Garamond',serif">Rapport de visite</div>
-        <div style="font-size:11px;color:#8A8278;margin-top:3px">${today}</div>
-        <div style="font-size:11px;color:#8A8278">Rédigé par : <strong>${visCollab}</strong></div>
+        <div style="font-size:11px;color:#6E4E55;margin-top:3px">${today}</div>
+        <div style="font-size:11px;color:#6E4E55">Rédigé par : <strong>${visCollab}</strong></div>
       </div>
     </div>
 
@@ -4189,20 +4190,20 @@ function genRapportVisite() {
       <h2>Bien visité</h2>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
         <div style="background:#FBF8F3;border-radius:8px;padding:14px">
-          <div style="font-size:10px;color:#8A8278;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px">Propriétaire</div>
+          <div style="font-size:10px;color:#6E4E55;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px">Propriétaire</div>
           <div style="font-weight:500">${dos.prenom} ${dos.nom}</div>
-          <div style="font-size:11px;color:#8A8278">${dos.email || ''}</div>
-          <div style="font-size:11px;color:#8A8278">${dos.tel || ''}</div>
+          <div style="font-size:11px;color:#6E4E55">${dos.email || ''}</div>
+          <div style="font-size:11px;color:#6E4E55">${dos.tel || ''}</div>
         </div>
         <div style="background:#FBF8F3;border-radius:8px;padding:14px">
-          <div style="font-size:10px;color:#8A8278;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px">Adresse</div>
+          <div style="font-size:10px;color:#6E4E55;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px">Adresse</div>
           <div style="font-weight:500">${dos.adresse || '—'}</div>
-          <div style="font-size:11px;color:#8A8278">${dos.type || ''}${dos.surface ? ' · ' + dos.surface + ' m²' : ''}</div>
+          <div style="font-size:11px;color:#6E4E55">${dos.type || ''}${dos.surface ? ' · ' + dos.surface + ' m²' : ''}</div>
         </div>
         <div style="background:#FBF8F3;border-radius:8px;padding:14px">
-          <div style="font-size:10px;color:#8A8278;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px">Visite réalisée</div>
+          <div style="font-size:10px;color:#6E4E55;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px">Visite réalisée</div>
           <div style="font-weight:500">${visDate ? new Date(visDate).toLocaleDateString('fr-FR') : '—'} ${visHeure ? 'à ' + visHeure : ''}</div>
-          <div style="font-size:11px;color:#8A8278">Par : ${visCollab}</div>
+          <div style="font-size:11px;color:#6E4E55">Par : ${visCollab}</div>
         </div>
       </div>
     </div>
@@ -4214,14 +4215,14 @@ function genRapportVisite() {
       <div style="display:grid;grid-template-columns:repeat(${notes.length},1fr);gap:10px;margin-bottom:12px">
         ${notes.map(n => `
           <div style="text-align:center;background:#FBF8F3;border-radius:8px;padding:14px">
-            <div style="font-size:22px;font-weight:700;color:${n.val >= 4 ? '#6B3A45' : n.val >= 3 ? '#8B6914' : '#8B1A1A'}">${n.val}/5</div>
-            <div style="font-size:10px;color:#8A8278;margin-top:4px">${n.label}</div>
+            <div style="font-size:22px;font-weight:700;color:${n.val >= 4 ? '#6B3A45' : n.val >= 3 ? '#7D6139' : '#8B1A1A'}">${n.val}/5</div>
+            <div style="font-size:10px;color:#6E4E55;margin-top:4px">${n.label}</div>
             <div class="stars" style="margin-top:4px">${'★'.repeat(n.val)}${'☆'.repeat(5 - n.val)}</div>
           </div>`).join('')}
       </div>
       ${noteMoy ? `<div style="background:${parseFloat(noteMoy) >= 4 ? '#F3E8E6' : parseFloat(noteMoy) >= 3 ? '#FDF5E0' : '#FDE8E8'};border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center">
         <span style="font-weight:500">Note moyenne de potentiel</span>
-        <span style="font-size:22px;font-weight:700;color:${parseFloat(noteMoy) >= 4 ? '#542C35' : parseFloat(noteMoy) >= 3 ? '#8B6914' : '#8B1A1A'}">${noteMoy} / 5</span>
+        <span style="font-size:22px;font-weight:700;color:${parseFloat(noteMoy) >= 4 ? '#542C35' : parseFloat(noteMoy) >= 3 ? '#7D6139' : '#8B1A1A'}">${noteMoy} / 5</span>
       </div>` : ''}
     </div>` : ''}
 
@@ -4230,7 +4231,7 @@ function genRapportVisite() {
     <div class="section">
       <h2>Équipements du bien</h2>
       <div style="display:flex;flex-wrap:wrap;gap:6px">
-        ${equipList.map(e => `<span style="padding:4px 10px;background:#F5EDD6;border-radius:20px;font-size:11px;color:#241D1F;border:1px solid #DDD0B0">${e}</span>`).join('')}
+        ${equipList.map(e => `<span style="padding:4px 10px;background:#F5EDD6;border-radius:20px;font-size:11px;color:#43222A;border:1px solid #DDD0B0">${e}</span>`).join('')}
       </div>
     </div>` : ''}
 
@@ -4241,7 +4242,7 @@ function genRapportVisite() {
       <div style="display:flex;flex-wrap:wrap;gap:6px">
         ${fortsAll.map(f => `<span style="padding:4px 10px;background:#F3E8E6;border-radius:20px;font-size:11px;color:#542C35;border:1px solid #DCC8CA">✓ ${f}</span>`).join('')}
       </div>
-      ${dos.fortComment ? `<div style="margin-top:10px;font-size:12px;color:#4A4640;white-space:pre-wrap">${dos.fortComment}</div>` : ''}
+      ${dos.fortComment ? `<div style="margin-top:10px;font-size:12px;color:#5E3D45;white-space:pre-wrap">${dos.fortComment}</div>` : ''}
     </div>` : ''}
 
     <!-- Compte-rendu -->
@@ -4261,12 +4262,12 @@ function genRapportVisite() {
     ${recos.length || recoCustom ? `
     <div class="section">
       <h2>Nos recommandations</h2>
-      <p style="color:#4A4640;margin-bottom:12px;font-size:13px">Sur la base de notre visite, voici les actions que nous recommandons avant la mise en location :</p>
-      ${recos.map((r, i) => `<div style="display:flex;align-items:flex-start;gap:10px;padding:9px 14px;background:#FBF8F3;border-radius:8px;margin-bottom:6px;border-left:3px solid #B8923A">
-        <span style="background:#B8923A;color:#fff;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">${i + 1}</span>
+      <p style="color:#5E3D45;margin-bottom:12px;font-size:13px">Sur la base de notre visite, voici les actions que nous recommandons avant la mise en location :</p>
+      ${recos.map((r, i) => `<div style="display:flex;align-items:flex-start;gap:10px;padding:9px 14px;background:#FBF8F3;border-radius:8px;margin-bottom:6px;border-left:3px solid #7D6139">
+        <span style="background:#7D6139;color:#fff;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">${i + 1}</span>
         <span style="font-size:13px">${r}</span>
       </div>`).join('')}
-      ${recoCustom ? `<div style="margin-top:8px;background:#FDF5DC;border-radius:8px;padding:14px;border-left:3px solid #B8923A"><div style="font-size:10px;font-weight:600;color:#8B6A1A;margin-bottom:6px">RECOMMANDATIONS PERSONNALISÉES</div><div style="white-space:pre-wrap;font-size:13px">${recoCustom}</div></div>` : ''}
+      ${recoCustom ? `<div style="margin-top:8px;background:#FDF5DC;border-radius:8px;padding:14px;border-left:3px solid #7D6139"><div style="font-size:10px;font-weight:600;color:#8B6A1A;margin-bottom:6px">RECOMMANDATIONS PERSONNALISÉES</div><div style="white-space:pre-wrap;font-size:13px">${recoCustom}</div></div>` : ''}
     </div>` : ''}
   </div>
 
@@ -4276,21 +4277,21 @@ function genRapportVisite() {
     ${s ? `
     <div class="section">
       <h2>Estimation financière</h2>
-      <p style="color:#4A4640;margin-bottom:14px;font-size:13px">Sur la base d'un tarif estimé à <strong>${s.emin}€/nuit</strong> et d'un taux d'occupation de <strong>${s.taux}%</strong> :</p>
+      <p style="color:#5E3D45;margin-bottom:14px;font-size:13px">Sur la base d'un tarif estimé à <strong>${s.emin}€/nuit</strong> et d'un taux d'occupation de <strong>${s.taux}%</strong> :</p>
 
       <!-- KPIs -->
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px">
         <div style="text-align:center;background:#FBF8F3;border-radius:8px;padding:14px">
           <div style="font-size:22px;font-weight:700;color:#542C35">${s.nuits}</div>
-          <div style="font-size:10px;color:#8A8278;margin-top:3px">nuits/an</div>
+          <div style="font-size:10px;color:#6E4E55;margin-top:3px">nuits/an</div>
         </div>
         <div style="text-align:center;background:#FBF8F3;border-radius:8px;padding:14px">
-          <div style="font-size:22px;font-weight:700;color:#8B6914">${s.brutLocatif.toLocaleString('fr-FR')}€</div>
-          <div style="font-size:10px;color:#8A8278;margin-top:3px">revenu locatif brut</div>
+          <div style="font-size:22px;font-weight:700;color:#7D6139">${s.brutLocatif.toLocaleString('fr-FR')}€</div>
+          <div style="font-size:10px;color:#6E4E55;margin-top:3px">revenu locatif brut</div>
         </div>
         <div style="text-align:center;background:#FBF8F3;border-radius:8px;padding:14px">
           <div style="font-size:22px;font-weight:700;color:#1A3A6B">${s.proprio.toLocaleString('fr-FR')}€</div>
-          <div style="font-size:10px;color:#8A8278;margin-top:3px">propriétaire net</div>
+          <div style="font-size:10px;color:#6E4E55;margin-top:3px">propriétaire net</div>
         </div>
         <div style="text-align:center;background:#F3E8E6;border-radius:8px;padding:14px">
           <div style="font-size:22px;font-weight:700;color:#542C35">${s.commNette.toLocaleString('fr-FR')}€</div>
@@ -4305,16 +4306,16 @@ function genRapportVisite() {
           <tr><td><strong>Revenu locatif brut</strong></td><td>${s.prix}€ × ${s.nuits} nuits</td><td style="text-align:right;font-weight:600">${s.brutLocatif.toLocaleString('fr-FR')}€</td></tr>
           <tr><td style="color:#8B1A1A">− Frais Airbnb (${s.cair}%)</td><td></td><td style="text-align:right;color:#8B1A1A">−${s.fraisAirbnb.toLocaleString('fr-FR')}€</td></tr>
           <tr style="background:#F8F6F1"><td><strong>Revenu net perçu</strong></td><td></td><td style="text-align:right;font-weight:600">${s.apresAirbnb.toLocaleString('fr-FR')}€</td></tr>
-          <tr><td style="color:#8B1A1A">− Commission Maison Jayla HT (${s.comm}%)</td><td style="font-size:11px;color:#8A8278">sur le revenu net perçu · + TVA 20% = ${(s.comm*1.2).toFixed(1)}% TTC</td><td style="text-align:right;color:#8B1A1A">−${s.maComm.toLocaleString('fr-FR')}€ HT</td></tr>
-          <tr style="background:#FDF5E0"><td style="color:#8A8278;font-size:11px">↳ dont TVA collectée (20%)</td><td></td><td style="text-align:right;color:#8B6914;font-size:11px">${Math.round(s.maComm*0.2).toLocaleString('fr-FR')}€ reversés à l'État</td></tr>
-          <tr><td style="color:#4A4640">Ménage (règlement à part, hors commission)</td><td style="font-size:11px;color:#8A8278">+${s.menage.encaisse.toLocaleString('fr-FR')}€ voyageurs − ${s.menage.frais.toLocaleString('fr-FR')}€ frais − ${s.menage.cout.toLocaleString('fr-FR')}€ prestataire</td><td style="text-align:right">${s.menage.solde.toLocaleString('fr-FR')}€</td></tr>
-          <tr style="background:#F3E8E6"><td><strong>Propriétaire reçoit</strong></td><td style="font-size:11px;color:#8A8278">ménage inclus, avant ses charges</td><td style="text-align:right;font-weight:700;color:#542C35">${s.proprio.toLocaleString('fr-FR')}€</td></tr>
-          <tr style="background:#FDE8E8"><td style="color:#8A8278">− Charges Maison Jayla (channel manager + autres)</td><td></td><td style="text-align:right;color:#8B1A1A">−${s.chargesMJ.toLocaleString('fr-FR')}€</td></tr>
-          <tr style="background:#F3E8E6"><td><strong>Commission nette Maison Jayla HT</strong></td><td style="font-size:11px;color:#8A8278">après déduction des charges</td><td style="text-align:right;font-weight:700;font-size:15px;color:#542C35">${s.commNette.toLocaleString('fr-FR')}€ HT/an</td></tr>
-          <tr style="background:#F5F5F0"><td style="font-size:11px;color:#8A8278">Commission brute TTC propriétaire</td><td></td><td style="text-align:right;font-size:12px;color:#8A8278">${Math.round(s.maComm*1.2).toLocaleString('fr-FR')}€ TTC/an</td></tr>
+          <tr><td style="color:#8B1A1A">− Commission Maison Jayla HT (${s.comm}%)</td><td style="font-size:11px;color:#6E4E55">sur le revenu net perçu · + TVA 20% = ${(s.comm*1.2).toFixed(1)}% TTC</td><td style="text-align:right;color:#8B1A1A">−${s.maComm.toLocaleString('fr-FR')}€ HT</td></tr>
+          <tr style="background:#FDF5E0"><td style="color:#6E4E55;font-size:11px">↳ dont TVA collectée (20%)</td><td></td><td style="text-align:right;color:#7D6139;font-size:11px">${Math.round(s.maComm*0.2).toLocaleString('fr-FR')}€ reversés à l'État</td></tr>
+          <tr><td style="color:#5E3D45">Ménage (règlement à part, hors commission)</td><td style="font-size:11px;color:#6E4E55">+${s.menage.encaisse.toLocaleString('fr-FR')}€ voyageurs − ${s.menage.frais.toLocaleString('fr-FR')}€ frais − ${s.menage.cout.toLocaleString('fr-FR')}€ prestataire</td><td style="text-align:right">${s.menage.solde.toLocaleString('fr-FR')}€</td></tr>
+          <tr style="background:#F3E8E6"><td><strong>Propriétaire reçoit</strong></td><td style="font-size:11px;color:#6E4E55">ménage inclus, avant ses charges</td><td style="text-align:right;font-weight:700;color:#542C35">${s.proprio.toLocaleString('fr-FR')}€</td></tr>
+          <tr style="background:#FDE8E8"><td style="color:#6E4E55">− Charges Maison Jayla (channel manager + autres)</td><td></td><td style="text-align:right;color:#8B1A1A">−${s.chargesMJ.toLocaleString('fr-FR')}€</td></tr>
+          <tr style="background:#F3E8E6"><td><strong>Commission nette Maison Jayla HT</strong></td><td style="font-size:11px;color:#6E4E55">après déduction des charges</td><td style="text-align:right;font-weight:700;font-size:15px;color:#542C35">${s.commNette.toLocaleString('fr-FR')}€ HT/an</td></tr>
+          <tr style="background:#F5F5F0"><td style="font-size:11px;color:#6E4E55">Commission brute TTC propriétaire</td><td></td><td style="text-align:right;font-size:12px;color:#6E4E55">${Math.round(s.maComm*1.2).toLocaleString('fr-FR')}€ TTC/an</td></tr>
         </tbody>
       </table>
-      <div style="font-size:11px;color:#8A8278;margin-top:8px;padding:8px;background:#FBF8F3;border-radius:6px">Estimation indicative. Commissions exprimées en HT — TVA 20% applicable en sus (SASU). Basée sur ${s.nuits} nuits/an (${s.taux}% d'occupation · ~${s.nbSejours} séjours). Les charges réelles peuvent varier.</div>
+      <div style="font-size:11px;color:#6E4E55;margin-top:8px;padding:8px;background:#FBF8F3;border-radius:6px">Estimation indicative. Commissions exprimées en HT — TVA 20% applicable en sus (SASU). Basée sur ${s.nuits} nuits/an (${s.taux}% d'occupation · ~${s.nbSejours} séjours). Les charges réelles peuvent varier.</div>
     </div>` : ''}
   </div>
 
@@ -4324,7 +4325,7 @@ function genRapportVisite() {
     ${totalDevis > 0 ? `
     <div class="section">
       <h2>Devis des prestations Maison Jayla</h2>
-      <p style="color:#4A4640;margin-bottom:14px;font-size:13px">Prestations recommandées avant mise en location, établies sur la base de notre visite :</p>
+      <p style="color:#5E3D45;margin-bottom:14px;font-size:13px">Prestations recommandées avant mise en location, établies sur la base de notre visite :</p>
       <table>
         <thead><tr><th>Prestation</th><th style="text-align:right">Montant estimé HT</th></tr></thead>
         <tbody>
@@ -4336,11 +4337,11 @@ function genRapportVisite() {
           <tr style="background:#F3E8E6"><td><strong>Total estimé HT</strong></td><td style="text-align:right;font-weight:700;font-size:16px;color:#542C35">${totalDevis.toLocaleString('fr-FR')}€</td></tr>
         </tbody>
       </table>
-      <div style="font-size:11px;color:#8A8278;margin-top:8px">Ce devis est indicatif et sera confirmé après étude détaillée. TVA applicable selon régime fiscal. Valable 30 jours.</div>
+      <div style="font-size:11px;color:#6E4E55;margin-top:8px">Ce devis est indicatif et sera confirmé après étude détaillée. TVA applicable selon régime fiscal. Valable 30 jours.</div>
     </div>` : ''}
 
     <!-- Mention légale -->
-    <div style="background:#FBF8F3;border-radius:8px;padding:16px;margin-bottom:24px;font-size:12px;color:#4A4640;line-height:1.6">
+    <div style="background:#FBF8F3;border-radius:8px;padding:16px;margin-bottom:24px;font-size:12px;color:#5E3D45;line-height:1.6">
       <strong>Maison Jayla</strong> — Conciergerie & services en location courte durée. Ce document constitue un rapport de visite indicatif et non un engagement contractuel. Toute prestation fera l'objet d'un contrat de mandat ou devis signé séparément.
     </div>
 
@@ -4349,34 +4350,34 @@ function genRapportVisite() {
       <h2>Signatures</h2>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:16px">
         <div>
-          <div style="font-size:11px;color:#8A8278;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.08em">Le propriétaire</div>
-          <div style="font-size:12px;color:#4A4640;margin-bottom:12px">${dos.prenom} ${dos.nom}</div>
+          <div style="font-size:11px;color:#6E4E55;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.08em">Le propriétaire</div>
+          <div style="font-size:12px;color:#5E3D45;margin-bottom:12px">${dos.prenom} ${dos.nom}</div>
           <div class="sign-box">
-            <span style="font-size:10px;color:#C0B8AC">Signature</span>
+            <span style="font-size:10px;color:#B9A99A">Signature</span>
           </div>
-          <div style="font-size:11px;color:#8A8278;margin-top:8px">Date : _____ / _____ / _______</div>
-          <div style="margin-top:10px;font-size:12px;color:#4A4640">Lu et approuvé — Bon pour accord</div>
+          <div style="font-size:11px;color:#6E4E55;margin-top:8px">Date : _____ / _____ / _______</div>
+          <div style="margin-top:10px;font-size:12px;color:#5E3D45">Lu et approuvé — Bon pour accord</div>
         </div>
         <div>
-          <div style="font-size:11px;color:#8A8278;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.08em">Maison Jayla</div>
-          <div style="font-size:12px;color:#4A4640;margin-bottom:12px">${visCollab} · Représentant(e) Maison Jayla</div>
+          <div style="font-size:11px;color:#6E4E55;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.08em">Maison Jayla</div>
+          <div style="font-size:12px;color:#5E3D45;margin-bottom:12px">${visCollab} · Représentant(e) Maison Jayla</div>
           <div class="sign-box">
-            <span style="font-size:10px;color:#C0B8AC">Signature</span>
+            <span style="font-size:10px;color:#B9A99A">Signature</span>
           </div>
-          <div style="font-size:11px;color:#8A8278;margin-top:8px">Date : _____ / _____ / _______</div>
+          <div style="font-size:11px;color:#6E4E55;margin-top:8px">Date : _____ / _____ / _______</div>
         </div>
       </div>
     </div>
 
     <!-- Footer -->
-    <div style="position:absolute;bottom:32px;left:52px;right:52px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #E8E2D8;padding-top:12px">
-      <div style="font-size:10px;color:#8A8278">Maison Jayla · contact@maison-jayla.com · www.maison-jayla.com</div>
-      <div style="font-size:10px;color:#8A8278">Rapport de visite · ${dos.prenom} ${dos.nom} · ${visDate ? new Date(visDate).toLocaleDateString('fr-FR') : today}</div>
+    <div style="position:absolute;bottom:32px;left:52px;right:52px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #E3D9CE;padding-top:12px">
+      <div style="font-size:10px;color:#6E4E55">Maison Jayla · contact@maison-jayla.com · www.maison-jayla.com</div>
+      <div style="font-size:10px;color:#6E4E55">Rapport de visite · ${dos.prenom} ${dos.nom} · ${visDate ? new Date(visDate).toLocaleDateString('fr-FR') : today}</div>
     </div>
   </div>`;
 
   const win = window.open('', '_blank', 'width=900,height=750');
-  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Rapport de visite — ${dos.prenom} ${dos.nom}</title></head><body>${doc}<script>window.onload=function(){window.print();}<\/script></body></html>`);
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Rapport de visite — ${dos.prenom} ${dos.nom}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap"><style>body{font-family:'Montserrat',Arial,sans-serif;color:#43222A}h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;color:#542C35;font-weight:500}</style></head><body>${doc}<script>window.onload=function(){(document.fonts?document.fonts.ready:Promise.resolve()).then(function(){window.print();});}<\/script></body></html>`);
   win.document.close();
 }
 
@@ -4522,9 +4523,9 @@ function openDos(id) {
   if (badgeEl) {
     if (dos.offreChoisie) {
       const OFFRE_CFG = {
-        essentiel: { label: 'Essentiel', color: '#5A4A4E', bg: '#F5EFE7', border: '#B9A99A', comm: dos['comm-essentiel'] || dos.comm || '16' },
+        essentiel: { label: 'Essentiel', color: '#5E3D45', bg: '#F5EFE7', border: '#B9A99A', comm: dos['comm-essentiel'] || dos.comm || '16' },
         confort:   { label: 'Confort ⭐', color: '#542C35', bg: '#F3E8E6', border: '#C9AEB2', comm: dos['comm-confort'] || dos.comm || '22' },
-        premium:   { label: 'Premium ✨', color: '#6E5434', bg: '#F4EDE3', border: '#DCC6A6', comm: dos['comm-premium'] || dos.comm || '25' }
+        premium:   { label: 'Premium ✨', color: '#7D6139', bg: '#F4EDE3', border: '#DCC6A6', comm: dos['comm-premium'] || dos.comm || '25' }
       };
       const cfg = OFFRE_CFG[dos.offreChoisie];
       if (cfg) {
@@ -4895,24 +4896,24 @@ function genProposition() {
 
   const simHTML = s ? `
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0;text-align:center">
-      <div style="background:#F5F5F0;border-radius:8px;padding:14px 10px"><div style="font-size:22px;font-weight:700;color:#542C35">${s.nuits}</div><div style="font-size:11px;color:#8A8278;margin-top:3px">nuits/an</div></div>
-      <div style="background:#F5F5F0;border-radius:8px;padding:14px 10px"><div style="font-size:22px;font-weight:700;color:#8B6914">${s.brut.toLocaleString('fr-FR')}€</div><div style="font-size:11px;color:#8A8278;margin-top:3px">revenu brut</div></div>
-      <div style="background:#F5F5F0;border-radius:8px;padding:14px 10px"><div style="font-size:22px;font-weight:700;color:#1A3A6B">${s.net.toLocaleString('fr-FR')}€</div><div style="font-size:11px;color:#8A8278;margin-top:3px">vous recevez</div></div>
+      <div style="background:#F5F5F0;border-radius:8px;padding:14px 10px"><div style="font-size:22px;font-weight:700;color:#542C35">${s.nuits}</div><div style="font-size:11px;color:#6E4E55;margin-top:3px">nuits/an</div></div>
+      <div style="background:#F5F5F0;border-radius:8px;padding:14px 10px"><div style="font-size:22px;font-weight:700;color:#7D6139">${s.brut.toLocaleString('fr-FR')}€</div><div style="font-size:11px;color:#6E4E55;margin-top:3px">revenu brut</div></div>
+      <div style="background:#F5F5F0;border-radius:8px;padding:14px 10px"><div style="font-size:22px;font-weight:700;color:#1A3A6B">${s.net.toLocaleString('fr-FR')}€</div><div style="font-size:11px;color:#6E4E55;margin-top:3px">vous recevez</div></div>
       <div style="background:#F3E8E6;border-radius:8px;padding:14px 10px"><div style="font-size:22px;font-weight:700;color:#542C35">${s.maC.toLocaleString('fr-FR')}€</div><div style="font-size:11px;color:#6B3A45;margin-top:3px">commission MJ</div></div>
     </div>
-    <div style="font-size:11px;color:#8A8278;padding:8px;background:#FBF8F3;border-radius:6px">Basé sur ${s.emin || s.pmin}–${s.emax || s.pmax}€/nuit · ${s.t}% occupation · Commission Maison Jayla ${s.c}%</div>` : '<p style="color:#8A8278;font-style:italic">Estimation à compléter.</p>';
+    <div style="font-size:11px;color:#6E4E55;padding:8px;background:#FBF8F3;border-radius:6px">Basé sur ${s.emin || s.pmin}–${s.emax || s.pmax}€/nuit · ${s.t}% occupation · Commission Maison Jayla ${s.c}%</div>` : '<p style="color:#6E4E55;font-style:italic">Estimation à compléter.</p>';
 
   const doc = `<style>
-    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Manrope:wght@300;400;500;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap');
     *{box-sizing:border-box;margin:0;padding:0;}
-    body{font-family:'Manrope',sans-serif;color:#542C35;background:white;font-size:13px;line-height:1.6;}
+    body{font-family:'Montserrat',sans-serif;color:#542C35;background:white;font-size:13px;line-height:1.6;}
     .pp{padding:48px 56px;min-height:100vh;position:relative;}
     h1{font-family:'Cormorant Garamond',serif;font-weight:400;}
-    h2{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:400;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #E8E2D8;}
-    .div{height:1px;background:#E8E2D8;margin:20px 0;}
+    h2{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:400;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #E3D9CE;}
+    .div{height:1px;background:#E3D9CE;margin:20px 0;}
     ul{padding-left:18px;}ul li{margin-bottom:4px;}
   </style>
-  <div class="pp" style="background:#542C35;color:#F5F2EC;display:flex;flex-direction:column;justify-content:space-between;">
+  <div class="pp" style="background:#542C35;color:#FBF8F3;display:flex;flex-direction:column;justify-content:space-between;">
     <div>
       <div style="font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:3rem">Maison Jayla</div>
       <div style="font-size:11px;color:rgba(255,255,255,0.3);margin-bottom:0.5rem">PROPOSITION COMMERCIALE</div>
@@ -4931,11 +4932,11 @@ function genProposition() {
   </div>
   <div class="pp" style="page-break-before:always">
     <h2>Qui sommes-nous ?</h2>
-    <p style="font-size:14px;color:#4A4640;margin-bottom:1.5rem;max-width:560px">Maison Jayla est une conciergerie premium spécialisée dans la location courte durée, fondée sur une expertise terrain, une approche personnalisée et une dimension internationale. Notre mission : maximiser vos revenus tout en vous libérant de toutes les contraintes opérationnelles.</p>
+    <p style="font-size:14px;color:#5E3D45;margin-bottom:1.5rem;max-width:560px">Maison Jayla est une conciergerie premium spécialisée dans la location courte durée, fondée sur une expertise terrain, une approche personnalisée et une dimension internationale. Notre mission : maximiser vos revenus tout en vous libérant de toutes les contraintes opérationnelles.</p>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:1.5rem">
-      <div style="background:#F3E8E6;border-radius:10px;padding:18px"><div style="font-size:24px;margin-bottom:8px">🎯</div><div style="font-weight:500;margin-bottom:4px">Expertise locale</div><div style="font-size:12px;color:#4A4640">Connaissance approfondie du marché et des spécificités Airbnb</div></div>
-      <div style="background:#E8EFF9;border-radius:10px;padding:18px"><div style="font-size:24px;margin-bottom:8px">⭐</div><div style="font-weight:500;margin-bottom:4px">Service premium</div><div style="font-size:12px;color:#4A4640">De la photo à la gestion voyageur, un suivi complet et personnalisé</div></div>
-      <div style="background:#FDF5E0;border-radius:10px;padding:18px"><div style="font-size:24px;margin-bottom:8px">🌍</div><div style="font-weight:500;margin-bottom:4px">Dimension internationale</div><div style="font-size:12px;color:#4A4640">Présence en France et à l'international — Dubaï et au-delà</div></div>
+      <div style="background:#F3E8E6;border-radius:10px;padding:18px"><div style="font-size:24px;margin-bottom:8px">🎯</div><div style="font-weight:500;margin-bottom:4px">Expertise locale</div><div style="font-size:12px;color:#5E3D45">Connaissance approfondie du marché et des spécificités Airbnb</div></div>
+      <div style="background:#E8EFF9;border-radius:10px;padding:18px"><div style="font-size:24px;margin-bottom:8px">⭐</div><div style="font-weight:500;margin-bottom:4px">Service premium</div><div style="font-size:12px;color:#5E3D45">De la photo à la gestion voyageur, un suivi complet et personnalisé</div></div>
+      <div style="background:#FDF5E0;border-radius:10px;padding:18px"><div style="font-size:24px;margin-bottom:8px">🌍</div><div style="font-weight:500;margin-bottom:4px">Dimension internationale</div><div style="font-size:12px;color:#5E3D45">Présence en France et à l'international — Dubaï et au-delà</div></div>
     </div>
     <h2>Nos engagements</h2>
     ${['Transparence totale — Accès en temps réel à vos revenus et réservations','Réactivité — Réponse aux voyageurs sous 1h, gestion des imprévus 7j/7','Qualité constante — Chaque séjour préparé avec le même niveau d\'exigence','Votre bien protégé — Sélection rigoureuse des voyageurs, état des lieux systématique','Commission au résultat — Nous ne gagnons que si vous gagnez. Aucun frais fixe.'].map(e => `<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 14px;background:#FBF8F3;border-radius:8px;border-left:3px solid #6B3A45;margin-bottom:8px"><span>✅</span><span><strong>${e.split(' — ')[0]}</strong> — ${e.split(' — ')[1]}</span></div>`).join('')}
@@ -4943,8 +4944,8 @@ function genProposition() {
   <div class="pp" style="page-break-before:always">
     <h2>Récapitulatif de visite — ${dos.adresse || '—'}</h2>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.5rem">
-      <div style="background:#FBF8F3;border-radius:10px;padding:16px"><div style="font-size:11px;color:#8A8278;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Type de bien</div><div style="font-weight:500">${dos.type || '—'}${dos.surface ? ' · ' + dos.surface + ' m²' : ''}</div></div>
-      <div style="background:#FBF8F3;border-radius:10px;padding:16px"><div style="font-size:11px;color:#8A8278;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Date de visite</div><div style="font-weight:500">${dos.visite?.date || '—'}</div></div>
+      <div style="background:#FBF8F3;border-radius:10px;padding:16px"><div style="font-size:11px;color:#6E4E55;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Type de bien</div><div style="font-weight:500">${dos.type || '—'}${dos.surface ? ' · ' + dos.surface + ' m²' : ''}</div></div>
+      <div style="background:#FBF8F3;border-radius:10px;padding:16px"><div style="font-size:11px;color:#6E4E55;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Date de visite</div><div style="font-weight:500">${dos.visite?.date || '—'}</div></div>
     </div>
     ${dos.visite?.cr ? `<div style="background:#FBF8F3;border-radius:8px;padding:14px;border-left:3px solid #6B3A45;margin-bottom:1.5rem"><div style="font-size:11px;font-weight:500;color:#542C35;margin-bottom:6px">COMPTE-RENDU DE VISITE</div><div style="white-space:pre-wrap">${dos.visite.cr}</div></div>` : ''}
     <h2>Estimation de revenus</h2>
@@ -4953,8 +4954,8 @@ function genProposition() {
   ${dos.recos?.length || dos.recoCustom ? `
   <div class="pp" style="page-break-before:always">
     <h2>Nos recommandations</h2>
-    <p style="color:#4A4640;margin-bottom:1.5rem">Suite à notre visite du ${today}, voici nos recommandations pour optimiser votre bien :</p>
-    ${(dos.recos || []).map(r => `<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 14px;background:#FBF8F3;border-radius:8px;border:1px solid #E8E2D8;margin-bottom:8px"><span>→</span><span>${r}</span></div>`).join('')}
+    <p style="color:#5E3D45;margin-bottom:1.5rem">Suite à notre visite du ${today}, voici nos recommandations pour optimiser votre bien :</p>
+    ${(dos.recos || []).map(r => `<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 14px;background:#FBF8F3;border-radius:8px;border:1px solid #E3D9CE;margin-bottom:8px"><span>→</span><span>${r}</span></div>`).join('')}
     ${dos.recoCustom ? `<div style="background:#F3E8E6;border-radius:8px;padding:14px;border-left:3px solid #6B3A45;margin-top:8px"><div style="font-size:11px;font-weight:500;color:#542C35;margin-bottom:6px">PERSONNALISÉES</div>${dos.recoCustom.split('\n').filter(l => l.trim()).map(l => `<div style="margin-bottom:4px">→ ${l}</div>`).join('')}</div>` : ''}
   </div>` : ''}
   <div class="pp" style="page-break-before:always">
@@ -4963,32 +4964,32 @@ function genProposition() {
     <div style="background:${offre==='premium'?'#FDF5E0':offre==='confort'?'#F3E8E6':'#E8EFF9'};border:2px solid ${offre==='premium'?'#C89820':offre==='confort'?'#6B3A45':'#3A6BC4'};border-radius:12px;padding:20px 24px;margin-bottom:1.5rem">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
         <div>
-          <div style="font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:${offre==='premium'?'#8B6914':offre==='confort'?'#542C35':'#1A3A6B'};margin-bottom:3px">Offre sélectionnée</div>
+          <div style="font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:${offre==='premium'?'#7D6139':offre==='confort'?'#542C35':'#1A3A6B'};margin-bottom:3px">Offre sélectionnée</div>
           <div style="font-family:'Cormorant Garamond',serif;font-size:26px">${offreNom}</div>
         </div>
         <div style="text-align:right">
-          <div style="font-size:11px;color:#8A8278;margin-bottom:3px">Commission Maison Jayla</div>
-          <div style="font-size:32px;font-weight:700;color:${offre==='premium'?'#8B6914':offre==='confort'?'#542C35':'#1A3A6B'}">${offreComm}% HT</div>
-          <div style="font-size:11px;color:#8A8278;margin-top:2px">soit ${(parseFloat(offreComm)*1.2).toFixed(1)}% TTC · TVA 20%</div>
+          <div style="font-size:11px;color:#6E4E55;margin-bottom:3px">Commission Maison Jayla</div>
+          <div style="font-size:32px;font-weight:700;color:${offre==='premium'?'#7D6139':offre==='confort'?'#542C35':'#1A3A6B'}">${offreComm}% HT</div>
+          <div style="font-size:11px;color:#6E4E55;margin-top:2px">soit ${(parseFloat(offreComm)*1.2).toFixed(1)}% TTC · TVA 20%</div>
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        ${(offreInclus[offre]||[]).map(item => `<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#542C35"><span style="color:${offre==='premium'?'#8B6914':offre==='confort'?'#6B3A45':'#3A6BC4'};font-weight:700">✓</span>${item}</div>`).join('')}
+        ${(offreInclus[offre]||[]).map(item => `<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#542C35"><span style="color:${offre==='premium'?'#7D6139':offre==='confort'?'#6B3A45':'#3A6BC4'};font-weight:700">✓</span>${item}</div>`).join('')}
       </div>
     </div>
-    <div style="font-size:11px;color:#8A8278;padding:8px;background:#FBF8F3;border-radius:6px;margin-bottom:1rem">Tarifs exprimés en HT (hors taxes). TVA au taux normal de 20% applicable en sus, conformément à la réglementation SASU. Aucun frais fixe — la commission est prélevée uniquement sur les revenus générés, après déduction des frais Airbnb (3%). Vous ne payez que si votre bien génère des revenus.</div>
+    <div style="font-size:11px;color:#6E4E55;padding:8px;background:#FBF8F3;border-radius:6px;margin-bottom:1rem">Tarifs exprimés en HT (hors taxes). TVA au taux normal de 20% applicable en sus, conformément à la réglementation SASU. Aucun frais fixe — la commission est prélevée uniquement sur les revenus générés, après déduction des frais Airbnb (3%). Vous ne payez que si votre bien génère des revenus.</div>
     ${dos.offreNotes ? `<div style="background:#FBF8F3;border-radius:8px;padding:12px 16px;border-left:3px solid #6B3A45"><div style="font-size:11px;font-weight:600;color:#542C35;margin-bottom:4px">CONDITIONS PARTICULIÈRES</div><div style="font-size:12px;white-space:pre-wrap">${dos.offreNotes}</div></div>` : ''}
     ` : `
-    ${svcsG.length ? `<div style="margin-bottom:1.5rem"><div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#6B3A45;margin-bottom:10px">Gestion locative complète</div>${svcsG.map(s => `<div style="display:flex;align-items:center;gap:10px;padding:9px 14px;background:#FBF8F3;border-radius:8px;border:1px solid #E8E2D8;margin-bottom:6px"><span style="color:#6B3A45">✓</span><span>${s}</span></div>`).join('')}<div style="margin-top:12px;background:#F3E8E6;border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center"><span style="font-weight:500">Commission Maison Jayla</span><span style="font-size:20px;font-weight:700;color:#542C35">${dos.comm || '—'}%</span></div></div>` : ''}
+    ${svcsG.length ? `<div style="margin-bottom:1.5rem"><div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#6B3A45;margin-bottom:10px">Gestion locative complète</div>${svcsG.map(s => `<div style="display:flex;align-items:center;gap:10px;padding:9px 14px;background:#FBF8F3;border-radius:8px;border:1px solid #E3D9CE;margin-bottom:6px"><span style="color:#6B3A45">✓</span><span>${s}</span></div>`).join('')}<div style="margin-top:12px;background:#F3E8E6;border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center"><span style="font-weight:500">Commission Maison Jayla</span><span style="font-size:20px;font-weight:700;color:#542C35">${dos.comm || '—'}%</span></div></div>` : ''}
     `}
-    ${svcsA.length ? `<div><div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#4A1A6B;margin-bottom:10px">Prestations avant commercialisation</div>${svcsA.map(s => `<div style="display:flex;align-items:center;gap:10px;padding:9px 14px;background:#F0E8F9;border-radius:8px;border:1px solid #C8A8F0;margin-bottom:6px"><span style="color:#7C28A0">✓</span><span>${s}</span></div>`).join('')}<div style="font-size:11px;color:#8A8278;margin-top:8px">Ces prestations font l'objet d'un devis personnalisé.</div></div>` : ''}
+    ${svcsA.length ? `<div><div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#4A1A6B;margin-bottom:10px">Prestations avant commercialisation</div>${svcsA.map(s => `<div style="display:flex;align-items:center;gap:10px;padding:9px 14px;background:#F0E8F9;border-radius:8px;border:1px solid #C8A8F0;margin-bottom:6px"><span style="color:#7C28A0">✓</span><span>${s}</span></div>`).join('')}<div style="font-size:11px;color:#6E4E55;margin-top:8px">Ces prestations font l'objet d'un devis personnalisé.</div></div>` : ''}
   </div>
   <div class="pp" style="page-break-before:always;display:flex;flex-direction:column;justify-content:space-between;">
     <div>
       <h2>Prochaines étapes</h2>
-      ${[['Validation de la proposition','Vous confirmez votre accord sur les services et les conditions'],['Signature du mandat de gestion','Formalisation par un contrat de mandat clair et protecteur'],[svcsA.length ? 'Prestations avant mise en location' : 'Préparation du bien',svcsA.length ? 'Réalisation des prestations de décoration / rénovation' : 'Photos, équipements, création de l\'annonce'],['🚀 Mise en ligne & premières réservations','Votre bien est en ligne — nous gérons tout, vous encaissez.']].map((step, i) => `<div style="display:flex;gap:16px;padding-bottom:20px"><div style="width:36px;height:36px;border-radius:50%;background:${i === 3 ? '#542C35' : '#6B3A45'};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0">${i + 1}</div><div><div style="font-weight:500;margin-bottom:4px">${step[0]}</div><div style="font-size:12px;color:#8A8278">${step[1]}</div></div></div>`).join('')}
+      ${[['Validation de la proposition','Vous confirmez votre accord sur les services et les conditions'],['Signature du mandat de gestion','Formalisation par un contrat de mandat clair et protecteur'],[svcsA.length ? 'Prestations avant mise en location' : 'Préparation du bien',svcsA.length ? 'Réalisation des prestations de décoration / rénovation' : 'Photos, équipements, création de l\'annonce'],['🚀 Mise en ligne & premières réservations','Votre bien est en ligne — nous gérons tout, vous encaissez.']].map((step, i) => `<div style="display:flex;gap:16px;padding-bottom:20px"><div style="width:36px;height:36px;border-radius:50%;background:${i === 3 ? '#542C35' : '#6B3A45'};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0">${i + 1}</div><div><div style="font-weight:500;margin-bottom:4px">${step[0]}</div><div style="font-size:12px;color:#6E4E55">${step[1]}</div></div></div>`).join('')}
     </div>
-    <div style="background:#542C35;border-radius:14px;padding:28px;color:#F5F2EC">
+    <div style="background:#542C35;border-radius:14px;padding:28px;color:#FBF8F3">
       <div style="font-size:13px;color:rgba(255,255,255,0.35);margin-bottom:12px">VOTRE CONTACT</div>
       <div style="font-size:18px;font-weight:500;margin-bottom:4px">Mélanie · Maison Jayla</div>
       <div style="font-size:13px;color:rgba(255,255,255,0.45)">Conciergerie premium · France & International</div>
@@ -5000,7 +5001,7 @@ function genProposition() {
   </div>`;
 
   const win = window.open('', '_blank', 'width=900,height=700');
-  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Proposition Maison Jayla — ${dos.prenom} ${dos.nom}</title></head><body>${doc}<script>window.onload=function(){window.print();}<\/script></body></html>`);
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Proposition Maison Jayla — ${dos.prenom} ${dos.nom}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap"><style>body{font-family:'Montserrat',Arial,sans-serif;color:#43222A}h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;color:#542C35;font-weight:500}</style></head><body>${doc}<script>window.onload=function(){(document.fonts?document.fonts.ready:Promise.resolve()).then(function(){window.print();});}<\/script></body></html>`);
   win.document.close();
 }
 
@@ -5141,9 +5142,9 @@ function dosLabel(dos) {
 function offreBadgeHTML(dos, compact=false) {
   if (!dos.offreChoisie) return '';
   const OFFRE = {
-    essentiel: { label: 'Essentiel', color: '#5A4A4E', bg: '#F5EFE7', border: '#B9A99A' },
+    essentiel: { label: 'Essentiel', color: '#5E3D45', bg: '#F5EFE7', border: '#B9A99A' },
     confort:   { label: 'Confort',   color: '#542C35', bg: '#F3E8E6', border: '#C9AEB2' },
-    premium:   { label: 'Premium',   color: '#6E5434', bg: '#F4EDE3', border: '#DCC6A6' }
+    premium:   { label: 'Premium',   color: '#7D6139', bg: '#F4EDE3', border: '#DCC6A6' }
   };
   const cfg = OFFRE[dos.offreChoisie]; if (!cfg) return '';
   const comm = dos['comm-'+dos.offreChoisie] || dos.comm || {essentiel:'16',confort:'22',premium:'25'}[dos.offreChoisie];
@@ -5314,12 +5315,12 @@ function genReglPDF() {
   const allItems = Object.entries(rgItemsData).flatMap(([key, items]) => items.map((lbl,i) => ({ lbl, id:'rg-'+key+'-'+i })));
   const rows = allItems.map(it => { const v=rg[it.id]||'faire'; return `<tr><td>${it.lbl}</td><td style="text-align:center">${v==='fait'?'✅':v==='cours'?'⏳':'❌'}</td></tr>`; }).join('');
   const win = window.open('','_blank');
-  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Récapitulatif réglementaire</title><style>body{font-family:sans-serif;padding:40px;color:#241D1F;}table{width:100%;border-collapse:collapse;margin-top:16px;}th{text-align:left;padding:8px;background:#F5EDD6;border-bottom:2px solid #DDD0B0;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;}td{padding:9px 8px;border-bottom:1px solid #F0E8D0;font-size:13px;}</style></head><body>
-  <h2 style="font-family:serif">Récapitulatif réglementaire · Maison Jayla</h2>
-  <p style="color:#8A7A5A;font-size:13px">${dos.prenom} ${dos.nom} · ${dos.adresse||'—'} · ${today}</p>
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Récapitulatif réglementaire</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap"><style>body{font-family:'Montserrat',Arial,sans-serif;color:#43222A}h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;color:#542C35;font-weight:500}</style><style>body{font-family:'Montserrat',Arial,sans-serif;padding:40px;color:#43222A;}table{width:100%;border-collapse:collapse;margin-top:16px;}th{text-align:left;padding:8px;background:#F5EDD6;border-bottom:2px solid #DDD0B0;font-size:11px;text-transform:uppercase;letter-spacing:0.1em;}td{padding:9px 8px;border-bottom:1px solid #F0E8D0;font-size:13px;}</style></head><body>
+  <h2>Récapitulatif réglementaire · Maison Jayla</h2>
+  <p style="color:#7D6139;font-size:13px">${dos.prenom} ${dos.nom} · ${dos.adresse||'—'} · ${today}</p>
   <table><thead><tr><th>Obligation</th><th>Statut</th></tr></thead><tbody>${rows}</tbody></table>
   ${rg.notes?`<div style="margin-top:20px;padding:14px;background:#F5EDD6;border-radius:8px"><strong>Notes :</strong> ${rg.notes}</div>`:''}
-  <script>window.onload=function(){window.print();}<\/script></body></html>`);
+  <script>window.onload=function(){(document.fonts?document.fonts.ready:Promise.resolve()).then(function(){window.print();});}<\/script></body></html>`);
   win.document.close();
 }
 
@@ -5454,7 +5455,7 @@ openDos = function(id) {
 };
 
 // ══ CALENDRIER iCal ══
-const CAL_COLORS = ['#B8923A','#4A7C9A','#7A4A9A','#4A9A7C','#9A4A4A','#7A9A4A','#9A7A4A','#4A4A9A'];
+const CAL_COLORS = ['#7D6139','#4A7C9A','#7A4A9A','#4A9A7C','#9A4A4A','#7A9A4A','#9A7A4A','#4A4A9A'];
 let calYear = new Date().getFullYear();
 let calMonth = new Date().getMonth();
 let calReservations = {};
@@ -5584,7 +5585,7 @@ function renderCal() {
   const NAME_W = 170;
 
   // THEAD
-  let thead = `<tr><th style="width:${NAME_W}px;min-width:${NAME_W}px;position:sticky;left:0;z-index:3;background:white;padding:10px 14px;text-align:left;font-size:12px;font-weight:700;color:#241D1F;border-bottom:2px solid var(--border);border-right:2px solid var(--border)">Bien</th>`;
+  let thead = `<tr><th style="width:${NAME_W}px;min-width:${NAME_W}px;position:sticky;left:0;z-index:3;background:white;padding:10px 14px;text-align:left;font-size:12px;font-weight:700;color:#43222A;border-bottom:2px solid var(--border);border-right:2px solid var(--border)">Bien</th>`;
   for (let d = 1; d <= daysInMonth; d++) {
     const date = new Date(calYear, calMonth, d); date.setHours(0,0,0,0);
     const isToday = date.getTime() === today.getTime();
@@ -5592,7 +5593,7 @@ function renderCal() {
     const isPast = date < today;
     thead += `<th style="width:${COL_W}px;min-width:${COL_W}px;padding:8px 2px;text-align:center;border-bottom:2px solid ${isToday?'var(--gold)':'var(--border)'};border-right:1px solid var(--border);background:${isToday?'var(--goldbg)':isPast?'white':'white'}">
       <div style="font-size:12px;color:${isWeekend&&!isToday?'#c0392b':'var(--ink3)'};font-weight:500">${JOURS_COURT[date.getDay()]}</div>
-      <div style="font-size:14px;font-weight:${isToday?'800':'400'};color:${isToday?'var(--gold)':isPast?'#8A7A5A':'#241D1F'};margin-top:1px">${d}</div>
+      <div style="font-size:14px;font-weight:${isToday?'800':'400'};color:${isToday?'var(--gold)':isPast?'#7D6139':'#43222A'};margin-top:1px">${d}</div>
     </th>`;
   }
   thead += '</tr>';
@@ -5807,7 +5808,7 @@ function openReservModal(dosId, uidEnc) {
           <!-- Montant -->
           <div style="margin-bottom:12px">
             <label style="font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink3);display:block;margin-bottom:5px">Montant réservation (€)</label>
-            <input type="number" id="reser-montant" value="${montant}" placeholder="Loyer brut voyageur (hors ménage)" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font-size:14px;background:var(--surface2);font-family:'Manrope',sans-serif">
+            <input type="number" id="reser-montant" value="${montant}" placeholder="Loyer brut voyageur (hors ménage)" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font-size:14px;background:var(--surface2);font-family:'Montserrat',sans-serif">
             <div style="font-size:12px;color:var(--ink3);margin-top:3px">Saisie manuelle — non disponible via iCal</div>
           </div>
 
@@ -5823,7 +5824,7 @@ function openReservModal(dosId, uidEnc) {
           <!-- Notes -->
           <div style="margin-bottom:16px">
             <label style="font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink3);display:block;margin-bottom:5px">Notes internes</label>
-            <textarea id="reser-notes" placeholder="Check-in tardif, voyageur fidèle, incident signalé..." style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px;min-height:60px;background:var(--surface2);font-family:'Manrope',sans-serif;resize:vertical">${(dos.calNotes||{})[uid]||''}</textarea>
+            <textarea id="reser-notes" placeholder="Check-in tardif, voyageur fidèle, incident signalé..." style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px;min-height:60px;background:var(--surface2);font-family:'Montserrat',sans-serif;resize:vertical">${(dos.calNotes||{})[uid]||''}</textarea>
           </div>
 
           <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="saveReservModal(${dosId},'${uidEnc}')">💾 Enregistrer</button>
@@ -6138,29 +6139,29 @@ function apercuFacture(id) {
   const idx = factures.indexOf(f);
   document.getElementById('pdf-modal-title').textContent = 'Facture ' + f.num;
   document.getElementById('fact-pdf-content').innerHTML = `
-    <div style="padding:20px;max-width:600px;margin:0 auto;font-family:'Manrope',sans-serif">
+    <div style="padding:20px;max-width:600px;margin:0 auto;font-family:'Montserrat',sans-serif">
       <!-- En-tête -->
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:32px">
         <div>
           <div style="font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;color:#542C35">Maison <em style="font-style:italic">Jayla</em></div>
-          <div style="font-size:12px;color:#6B5C5F;letter-spacing:0.12em;text-transform:uppercase;margin-top:4px">Conciergerie Premium</div>
-          <div style="font-size:12px;color:#5A4A4E;margin-top:8px;line-height:1.7">
+          <div style="font-size:12px;color:#6E4E55;letter-spacing:0.12em;text-transform:uppercase;margin-top:4px">Conciergerie Premium</div>
+          <div style="font-size:12px;color:#5E3D45;margin-top:8px;line-height:1.7">
             contact@maison-jayla.com<br>www.maison-jayla.com<br>MAISON J LTD · Companies House n° 17471574
           </div>
         </div>
         <div style="text-align:right">
           <div style="font-size:20px;font-weight:600;color:#542C35">FACTURE</div>
-          <div style="font-family:'JetBrains Mono',monospace;font-size:14px;color:#5A4A4E;margin-top:4px">${f.num}</div>
-          <div style="font-size:12px;color:#6B5C5F;margin-top:8px">Émise le : ${new Date(f.dateEmission).toLocaleDateString('fr-FR')}</div>
-          <div style="font-size:12px;color:#6B5C5F">Échéance : ${new Date(f.dateEcheance).toLocaleDateString('fr-FR')}</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:14px;color:#5E3D45;margin-top:4px">${f.num}</div>
+          <div style="font-size:12px;color:#6E4E55;margin-top:8px">Émise le : ${new Date(f.dateEmission).toLocaleDateString('fr-FR')}</div>
+          <div style="font-size:12px;color:#6E4E55">Échéance : ${new Date(f.dateEcheance).toLocaleDateString('fr-FR')}</div>
         </div>
       </div>
       <!-- Client -->
       <div style="background:#F5EFE7;border-radius:6px;padding:16px;margin-bottom:24px">
-        <div style="font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#6B5C5F;margin-bottom:8px">Facturé à</div>
-        <div style="font-size:15px;font-weight:500;color:#30282A">${demoNom(f.proprietaireNom,'',idx)}</div>
-        <div style="font-size:13px;color:#5A4A4E;margin-top:4px">${demoAdresse(f.bien,idx)}</div>
-        ${f.proprietaireEmail?`<div style="font-size:12px;color:#6B5C5F;margin-top:4px">${demoStr(f.proprietaireEmail,'e••••@•••.fr')}</div>`:''}
+        <div style="font-size:12px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#6E4E55;margin-bottom:8px">Facturé à</div>
+        <div style="font-size:15px;font-weight:500;color:#43222A">${demoNom(f.proprietaireNom,'',idx)}</div>
+        <div style="font-size:13px;color:#5E3D45;margin-top:4px">${demoAdresse(f.bien,idx)}</div>
+        ${f.proprietaireEmail?`<div style="font-size:12px;color:#6E4E55;margin-top:4px">${demoStr(f.proprietaireEmail,'e••••@•••.fr')}</div>`:''}
       </div>
       <!-- Détail -->
       <table style="width:100%;border-collapse:collapse;margin-bottom:24px">
@@ -6172,8 +6173,8 @@ function apercuFacture(id) {
           <tr style="border-bottom:1px solid #E3D9CE">
             <td style="padding:12px 14px;font-size:13px">
               <div style="font-weight:500">Commission de gestion Airbnb — ${MOIS[f.mois]} ${f.annee}</div>
-              <div style="font-size:12px;color:#6B5C5F;margin-top:3px">Bien : ${demoAdresse(f.bien,idx)} · Offre ${f.offre} (${f.taux}%)</div>
-              ${f.notes?`<div style="font-size:12px;color:#6B5C5F;margin-top:3px;white-space:pre-line">${f.notes}</div>`:''}
+              <div style="font-size:12px;color:#6E4E55;margin-top:3px">Bien : ${demoAdresse(f.bien,idx)} · Offre ${f.offre} (${f.taux}%)</div>
+              ${f.notes?`<div style="font-size:12px;color:#6E4E55;margin-top:3px;white-space:pre-line">${f.notes}</div>`:''}
             </td>
             <td style="padding:12px 14px;text-align:right;font-weight:500;font-size:14px">${demoChiffre(f.montantHT).toLocaleString('fr-FR')} €</td>
           </tr>
@@ -6182,10 +6183,10 @@ function apercuFacture(id) {
       <!-- Totaux -->
       <div style="display:flex;justify-content:flex-end;margin-bottom:32px">
         <div style="width:260px">
-          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #E3D9CE;font-size:13px;color:#5A4A4E">
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #E3D9CE;font-size:13px;color:#5E3D45">
             <span>Sous-total HT</span><span>${demoChiffre(f.montantHT).toLocaleString('fr-FR')} €</span>
           </div>
-          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #E3D9CE;font-size:13px;color:#5A4A4E">
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #E3D9CE;font-size:13px;color:#5E3D45">
             <span>TVA (20%)</span><span>${demoChiffre(f.tva).toLocaleString('fr-FR')} €</span>
           </div>
           <div style="display:flex;justify-content:space-between;padding:12px 0;font-size:16px;font-weight:700;color:#542C35">
@@ -6194,7 +6195,7 @@ function apercuFacture(id) {
         </div>
       </div>
       <!-- Pied -->
-      <div style="border-top:1px solid #E3D9CE;padding-top:16px;font-size:12px;color:#6B5C5F;line-height:1.7">
+      <div style="border-top:1px solid #E3D9CE;padding-top:16px;font-size:12px;color:#6E4E55;line-height:1.7">
         Virement bancaire sous ${new Date(f.dateEcheance)>new Date()?Math.ceil((new Date(f.dateEcheance)-new Date())/86400000)+' jours':'30 jours'}. 
         MAISON J LTD (Maison Jayla) — contact@maison-jayla.com · Tout retard de paiement entraîne des pénalités de 3× le taux légal.
       </div>
@@ -6906,25 +6907,25 @@ function genererPDFSimulation() {
 <head>
 <meta charset="UTF-8">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Manrope:wght@300;400;500;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Montserrat:wght@300;400;500;600;700&display=swap');
   *{margin:0;padding:0;box-sizing:border-box;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;color-adjust:exact !important}
   @page{size:A4;margin:0}
   @media print{body{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}}
-  body{font-family:'Manrope',sans-serif;color:#30282A;background:white;font-size:12px}
+  body{font-family:'Montserrat',sans-serif;color:#43222A;background:white;font-size:12px}
   .page{width:210mm;min-height:297mm;padding:12mm 14mm;margin:0 auto}
   .header{background:#542C35;padding:16px 20px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-  .logo{font-family:'Cormorant Garamond',serif;font-size:28px;color:white;letter-spacing:0.06em}
-  .logo em{color:#9A7A4C;font-style:italic}
+  .logo{font-family:'Cormorant Garamond',serif;font-size:22px;color:#F5EFE7;letter-spacing:0.3em;text-transform:uppercase}
+  .logo em{color:inherit;font-style:normal}
   .header-right{text-align:right;font-size:11px;color:rgba(255,255,255,0.6)}
   .header-right strong{color:white;display:block;font-size:13px;margin-bottom:2px}
   .title-block{margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #E3D9CE}
   h1{font-family:'Cormorant Garamond',serif;font-size:26px;color:#542C35;font-weight:300}
-  h1 em{color:#9A7A4C}
-  .meta{font-size:11px;color:#8A7B7E;margin-top:4px}
+  h1 em{color:#7D6139}
+  .meta{font-size:11px;color:#6E4E55;margin-top:4px}
   .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
   .kpi{background:#F5EFE7;border-radius:8px;padding:12px;text-align:center}
   .kpi-val{font-family:'Cormorant Garamond',serif;font-size:22px;color:#542C35;font-weight:300}
-  .kpi-label{font-size:9px;color:#8A7B7E;text-transform:uppercase;letter-spacing:0.1em;margin-top:3px}
+  .kpi-label{font-size:9px;color:#6E4E55;text-transform:uppercase;letter-spacing:0.1em;margin-top:3px}
   table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:11px}
   th{background:#542C35;color:white;padding:7px 8px;text-align:center}
   th:first-child{text-align:left;border-radius:4px 0 0 0}
@@ -6938,9 +6939,9 @@ function genererPDFSimulation() {
   .sc-optimiste{background:#FDF5E9;border:1px solid #DCC6A6}
   .sc-val{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300}
   .sc-label{font-size:9px;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px}
-  .footer{margin-top:auto;padding-top:12px;border-top:1px solid #E3D9CE;display:flex;justify-content:space-between;font-size:10px;color:#8A7B7E}
+  .footer{margin-top:auto;padding-top:12px;border-top:1px solid #E3D9CE;display:flex;justify-content:space-between;font-size:10px;color:#6E4E55}
   .badge{display:inline-block;padding:2px 6px;border-radius:10px;font-size:9px;font-weight:600;color:white}
-  .note{background:#F3E8E6;border:1px solid #DCC8CA;border-radius:6px;padding:10px 12px;font-size:10px;color:#5A4A4E;margin-bottom:16px;line-height:1.6}
+  .note{background:#F3E8E6;border:1px solid #DCC8CA;border-radius:6px;padding:10px 12px;font-size:10px;color:#5E3D45;margin-bottom:16px;line-height:1.6}
   tr.total-row{background:#542C35;color:white;font-weight:600}
   tr.total-row td{color:white;border:none}
 </style>
@@ -6948,7 +6949,7 @@ function genererPDFSimulation() {
 <body>
 <div class="page">
   <div class="header">
-    <div class="logo">Maison <em>Jayla</em></div>
+    <div class="logo">Maison Jayla</div>
     <div class="header-right">
       <strong>Simulation de revenus locatifs</strong>
       Préparé le ${d.date} · Confidentiel
@@ -6987,8 +6988,8 @@ function genererPDFSimulation() {
         <td style="text-align:center">${r.nuits}</td>
         <td style="text-align:center">${r.prix}€</td>
         <td style="text-align:center">${r.ca.toLocaleString('fr-FR')}€</td>
-        <td style="text-align:center;color:#8A8177">-${r.commAirbnb.toLocaleString('fr-FR')}€</td>
-        <td style="text-align:center;color:#9A7A4C">-${r.commMJ.toLocaleString('fr-FR')}€</td>
+        <td style="text-align:center;color:#6E4E55">-${r.commAirbnb.toLocaleString('fr-FR')}€</td>
+        <td style="text-align:center;color:#7D6139">-${r.commMJ.toLocaleString('fr-FR')}€</td>
         <td style="text-align:right;font-weight:600;color:#542C35">${r.netProprio.toLocaleString('fr-FR')}€</td>
       </tr>`).join('')}
     </tbody>
@@ -7008,11 +7009,11 @@ function genererPDFSimulation() {
 
   <div class="sc-grid">
     <div class="sc-card sc-prudent">
-      <div class="sc-label" style="color:#8A7B7E">😐 Scénario prudent</div>
+      <div class="sc-label" style="color:#6E4E55">😐 Scénario prudent</div>
       <div class="sc-val">${d.prudent.ca.toLocaleString('fr-FR')}€</div>
-      <div style="font-size:9px;color:#8A7B7E;margin-top:2px">CA annuel (taux -20%)</div>
+      <div style="font-size:9px;color:#6E4E55;margin-top:2px">CA annuel (taux -20%)</div>
       <div class="sc-val" style="font-size:16px;margin-top:8px">${d.prudent.net.toLocaleString('fr-FR')}€</div>
-      <div style="font-size:9px;color:#8A7B7E">Net propriétaire</div>
+      <div style="font-size:9px;color:#6E4E55">Net propriétaire</div>
     </div>
     <div class="sc-card sc-realiste">
       <div class="sc-label" style="color:#542C35">✅ Scénario réaliste</div>
@@ -7022,31 +7023,31 @@ function genererPDFSimulation() {
       <div style="font-size:9px;color:#542C35">Net propriétaire</div>
     </div>
     <div class="sc-card sc-optimiste">
-      <div class="sc-label" style="color:#6E5434">🚀 Scénario optimiste</div>
-      <div class="sc-val" style="color:#9A7A4C">${d.optimist.ca.toLocaleString('fr-FR')}€</div>
-      <div style="font-size:9px;color:#6E5434;margin-top:2px">CA annuel (taux +15%)</div>
-      <div class="sc-val" style="font-size:16px;margin-top:8px;color:#9A7A4C">${d.optimist.net.toLocaleString('fr-FR')}€</div>
-      <div style="font-size:9px;color:#6E5434">Net propriétaire</div>
+      <div class="sc-label" style="color:#7D6139">🚀 Scénario optimiste</div>
+      <div class="sc-val" style="color:#7D6139">${d.optimist.ca.toLocaleString('fr-FR')}€</div>
+      <div style="font-size:9px;color:#7D6139;margin-top:2px">CA annuel (taux +15%)</div>
+      <div class="sc-val" style="font-size:16px;margin-top:8px;color:#7D6139">${d.optimist.net.toLocaleString('fr-FR')}€</div>
+      <div style="font-size:9px;color:#7D6139">Net propriétaire</div>
     </div>
   </div>
 
-    <div style="margin:16px 0;padding:14px 18px;background:#F7F4EF;border-radius:8px">
+    <div style="margin:16px 0;padding:14px 18px;background:#FBF8F3;border-radius:8px">
     <div style="font-size:13px;font-weight:600;color:#542C35;margin-bottom:10px">Du chiffre d'affaires à votre revenu net</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px">
       <tr><td style="padding:5px 0">Chiffre d'affaires brut (loyers voyageurs)</td><td style="text-align:right;font-weight:600">${d.totalCA.toLocaleString('fr-FR')}€</td></tr>
-      ${d.tauxPF > 0 ? `<tr><td style="padding:5px 0;color:#8A8177">− Frais de plateforme (${String(d.tauxPF).replace('.',',')}%)</td><td style="text-align:right;color:#8A8177">-${Math.round(d.totalCA*d.tauxPF/100).toLocaleString('fr-FR')}€</td></tr>` : ''}
-      ${d.tauxPF > 0 ? `<tr><td style="padding:5px 0;border-top:1px solid #E0D8C8">= Revenu encaissé</td><td style="text-align:right;border-top:1px solid #E0D8C8">${(d.totalCA-Math.round(d.totalCA*d.tauxPF/100)).toLocaleString('fr-FR')}€</td></tr>` : ''}
-      <tr><td style="padding:5px 0;color:#9A7A4C">− Honoraires Maison Jayla (${d.tauxMJ}% HT)</td><td style="text-align:right;color:#9A7A4C">-${(d.totalCA-Math.round(d.totalCA*d.tauxPF/100)-d.totalNet).toLocaleString('fr-FR')}€</td></tr>
+      ${d.tauxPF > 0 ? `<tr><td style="padding:5px 0;color:#6E4E55">− Frais de plateforme (${String(d.tauxPF).replace('.',',')}%)</td><td style="text-align:right;color:#6E4E55">-${Math.round(d.totalCA*d.tauxPF/100).toLocaleString('fr-FR')}€</td></tr>` : ''}
+      ${d.tauxPF > 0 ? `<tr><td style="padding:5px 0;border-top:1px solid #E3D9CE">= Revenu encaissé</td><td style="text-align:right;border-top:1px solid #E3D9CE">${(d.totalCA-Math.round(d.totalCA*d.tauxPF/100)).toLocaleString('fr-FR')}€</td></tr>` : ''}
+      <tr><td style="padding:5px 0;color:#7D6139">− Honoraires Maison Jayla (${d.tauxMJ}% HT)</td><td style="text-align:right;color:#7D6139">-${(d.totalCA-Math.round(d.totalCA*d.tauxPF/100)-d.totalNet).toLocaleString('fr-FR')}€</td></tr>
       <tr><td style="padding:7px 0;border-top:2px solid #542C35;font-weight:700;color:#542C35">= Votre revenu net</td><td style="text-align:right;border-top:2px solid #542C35;font-weight:700;font-size:15px;color:#542C35">${d.totalNet.toLocaleString('fr-FR')}€</td></tr>
     </table>
-    <div style="font-size:9.5px;color:#8A8177;margin-top:8px;line-height:1.5">Hors charges propriétaire (taxe de séjour, charges courantes, assurance, fiscalité). Les frais de ménage sont refacturés au voyageur.</div>
+    <div style="font-size:9.5px;color:#6E4E55;margin-top:8px;line-height:1.5">Hors charges propriétaire (taxe de séjour, charges courantes, assurance, fiscalité). Les frais de ménage sont refacturés au voyageur.</div>
   </div>
 
 ${(document.getElementById('pdf-show-confiance')?.checked && d.confiance) ? `
-  <div style="margin:16px 0;padding:12px 16px;background:#F7F4EF;border:1px solid #E0D8C8;border-radius:8px">
+  <div style="margin:16px 0;padding:12px 16px;background:#FBF8F3;border:1px solid #E3D9CE;border-radius:8px">
     <div style="font-size:13px;font-weight:600;color:#542C35;margin-bottom:4px">${d.confiance.icone} Indice de confiance de l'estimation</div>
-    <div style="font-size:12px;color:#5A4A4E">${d.confiance.texte}</div>
-    ${d.geoDetail && d.geoDetail.length ? '<div style="font-size:11px;color:#8A8278;margin-top:6px">Ajustements localisation : ' + d.geoDetail.join(' · ') + '</div>' : ''}
+    <div style="font-size:12px;color:#5E3D45">${d.confiance.texte}</div>
+    ${d.geoDetail && d.geoDetail.length ? '<div style="font-size:11px;color:#6E4E55;margin-top:6px">Ajustements localisation : ' + d.geoDetail.join(' · ') + '</div>' : ''}
   </div>` : ''}
 
   <div class="note">
@@ -8573,7 +8574,7 @@ async function voirRapportMenage(id) {
   body.innerHTML = `
     <p style="margin:0 0 .75rem"><span class="badge ${r.statut === 'valide' ? 'b-ok' : 'b-inter'}">${esc(ST[r.statut] || r.statut)}</span>
       ${r.prestataire_nom ? ' · par ' + esc(r.prestataire_nom) : ''}${r.soumis_le ? ' · le ' + new Date(r.soumis_le).toLocaleString('fr-FR', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : ''}</p>
-    ${r.commentaire ? `<p style="border-left:2px solid var(--gold,#9A7A4C);padding-left:8px;margin:0 0 .75rem">${esc(r.commentaire)}</p>` : ''}
+    ${r.commentaire ? `<p style="border-left:2px solid var(--gold,#7D6139);padding-left:8px;margin:0 0 .75rem">${esc(r.commentaire)}</p>` : ''}
     ${sig ? `<div style="margin-bottom:.9rem"><b>Signalements</b><ul style="margin:.25rem 0 0 1.1rem;padding:0">${sig}</ul>
       <p style="font-size:12px;color:var(--ink3);margin:.25rem 0 0">Un ticket sera créé pour chacun à la validation.</p></div>` : ''}
     ${pieces}`;
@@ -8758,16 +8759,16 @@ async function validerNouveauMdp() {
 <div id="reset-screen" style="display:none;position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center;background:#542C35;padding:20px">
   <div style="background:#FBF8F3;border-radius:6px;padding:36px 30px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
     <div style="font-family:'Cormorant Garamond',serif;font-size:30px;color:#542C35;text-align:center">Maison <em style="color:#7D6139">Jayla</em></div>
-    <h2 style="font-family:'Cormorant Garamond',serif;font-size:21px;color:#5A4A4E;text-align:center;margin:22px 0 4px;font-weight:500">Nouveau mot de passe</h2>
-    <p style="text-align:center;font-size:12.5px;color:#8A8177;margin-bottom:20px">Choisissez un mot de passe d'au moins 8 caractères</p>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-size:21px;color:#5E3D45;text-align:center;margin:22px 0 4px;font-weight:500">Nouveau mot de passe</h2>
+    <p style="text-align:center;font-size:12.5px;color:#6E4E55;margin-bottom:20px">Choisissez un mot de passe d'au moins 8 caractères</p>
     <div id="reset-error" style="display:none;background:#FBEAE8;border-left:3px solid #C0392B;color:#9B2C22;padding:10px 12px;border-radius:3px;font-size:12.5px;margin-bottom:14px"></div>
     <div style="margin-bottom:14px">
       <label style="display:block;font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#542C35;margin-bottom:6px">Nouveau mot de passe</label>
-      <input type="password" id="reset-pass1" placeholder="••••••••" style="width:100%;padding:11px 13px;font-size:14px;font-family:inherit;border:1px solid #E0D4C8;border-radius:3px;background:#F5EFE7;color:#5A4A4E">
+      <input type="password" id="reset-pass1" placeholder="••••••••" style="width:100%;padding:11px 13px;font-size:14px;font-family:inherit;border:1px solid #E0D4C8;border-radius:3px;background:#F5EFE7;color:#5E3D45">
     </div>
     <div style="margin-bottom:14px">
       <label style="display:block;font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#542C35;margin-bottom:6px">Confirmer</label>
-      <input type="password" id="reset-pass2" placeholder="••••••••" style="width:100%;padding:11px 13px;font-size:14px;font-family:inherit;border:1px solid #E0D4C8;border-radius:3px;background:#F5EFE7;color:#5A4A4E">
+      <input type="password" id="reset-pass2" placeholder="••••••••" style="width:100%;padding:11px 13px;font-size:14px;font-family:inherit;border:1px solid #E0D4C8;border-radius:3px;background:#F5EFE7;color:#5E3D45">
     </div>
     <button id="reset-btn" onclick="validerNouveauMdp()" style="width:100%;padding:13px;margin-top:8px;cursor:pointer;background:#542C35;color:#F5EFE7;border:none;border-radius:3px;font-family:inherit;font-size:13px;font-weight:600;letter-spacing:0.06em">Enregistrer →</button>
   </div>

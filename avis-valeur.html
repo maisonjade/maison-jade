@@ -7,13 +7,14 @@
 <title>Estimation de revenus locatifs offerte · Maison Jayla</title>
 <meta name="description" content="Découvrez en deux minutes combien votre bien peut vous rapporter en location courte durée. Estimation offerte et sans engagement par Maison Jayla.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@300;400;500;600;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<link rel="stylesheet" href="charte.css">
 <style>
-:root{ --or-logo:#9A7A4C;
-  --ivoire:#F5EFE7; --surface:#FFFFFF; --ligne:#E4DCCF; --encre:#1D1B19; --doux:#6E655B;
-  --jade:#542C35; --jade-clair:#F3E8E6; --or:#7D6139; --or-clair:#F4ECDD; --erreur:#9B2F2F;
-  --titre:"Cormorant Garamond", Georgia, serif; --texte:"Manrope","Segoe UI",Helvetica,Arial,sans-serif;
+:root{ --or-logo:var(--mj-dore);
+  --ivoire:var(--mj-ivoire); --surface:#FFFFFF; --ligne:#E3D9CE; --encre:#43222A; --doux:#6E4E55;
+  --jade:var(--mj-bordeaux); --jade-clair:var(--mj-bordeaux-voile); --or:var(--mj-dore); --or-clair:#F4ECDD; --erreur:#9B2F2F;
+  --titre:"Cormorant Garamond", Georgia, serif; --texte:"Montserrat","Segoe UI",Helvetica,Arial,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -70,7 +71,7 @@ input:focus,select:focus{outline:none;border-color:var(--jade);background:#fff;b
 .compteur input{border:none;background:none;text-align:center;padding:0;box-shadow:none!important}
 .actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:28px}
 .btn{font:inherit;font-size:15px;font-weight:700;letter-spacing:.04em;border:none;border-radius:3px;padding:15px 26px;cursor:pointer;background:var(--jade);color:var(--ivoire);transition:background .15s}
-.btn:hover{background:#3E1F27}
+.btn:hover{background:#43222A}
 .btn:disabled{opacity:.6;cursor:wait}
 .btn.or{background:var(--or);color:#fff}
 .btn.or:hover{background:#a5813f}

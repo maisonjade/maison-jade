@@ -30,7 +30,7 @@
     const s = document.createElement('style');
     s.id = 'cm-style';
     s.textContent = `
-.cm{--cm-card:#FFFDFA;--cm-line:#EAE1D6;--cm-ink:#2A2224;--cm-ink3:#6E6064;--cm-acc:#542C35;--cm-acc-bg:#F4EAE8;--cm-gold:#7D6139;--cm-ok:#2D6A4F;--cm-ok-bg:#E8F5EE;--cm-warn:#8A6D1F;--cm-warn-bg:#FBF3DD;--cm-off:#6E6064;--cm-off-bg:#EFEAE4;display:flex;flex-direction:column;gap:16px;color:var(--cm-ink)}
+.cm{--cm-card:#FBF8F3;--cm-line:#EAE1D6;--cm-ink:#43222A;--cm-ink3:#6E4E55;--cm-acc:#542C35;--cm-acc-bg:#F3E8E6;--cm-gold:#7D6139;--cm-ok:#2D6A4F;--cm-ok-bg:#E8F5EE;--cm-warn:#7D6139;--cm-warn-bg:#FBF3DD;--cm-off:#6E4E55;--cm-off-bg:#F3E8E6;display:flex;flex-direction:column;gap:16px;color:var(--cm-ink)}
 .cm-bandeau{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--cm-card);border:1px solid var(--cm-line);border-radius:12px;padding:12px 16px}
 .cm-bandeau .cm-sync{font-size:13px;color:var(--cm-ink3)}
 .cm-bandeau .cm-sync b{color:var(--cm-ink)}

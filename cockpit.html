@@ -5,37 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://lvfncstosaaqgtfozthw.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Maison Jayla · Finances du mois</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Montserrat:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="fin1.js"></script>
+<link rel="stylesheet" href="charte.css">
 <style>
-:root{ --or-logo:#9A7A4C;
+:root{ --or-logo:var(--mj-dore);
   /* Palette Quiet Luxury — Maison Jayla (reprise d'index.html) */
-  --bg:#F5EFE7; --surface:#FBF8F3; --surface2:#EDE8DF; --surface3:#E0D4C8;
-  --travertin:#B9A99A; --noyer:#5A4A4E;
-  --bronze:#7D6139; --bronze-bg:#F4EDE3; --bronze-bd:#DCC6A6;
-  --jade:#542C35; --jade-mid:#6B3A45; --jade-bg:#F3E8E6; --jade-bd:#C9AEB2;
-  --border:#E3D9CE;
-  --ink:#30282A; --ink2:#5A4A4E; --ink3:#6B5C5F; --ink4:#776A6D;
-  --gold:#7D6139; --goldbg:#F4EDE3; --goldbd:#DCC6A6;
+  --bg:var(--mj-ivoire); --surface:var(--mj-ivoire-clair); --surface2:#EDE8DF; --surface3:#E0D4C8;
+  --travertin:var(--mj-taupe); --noyer:var(--mj-texte-2);
+  --bronze:var(--mj-dore); --bronze-bg:#F4EDE3; --bronze-bd:#DCC6A6;
+  --jade:var(--mj-bordeaux); --jade-mid:var(--mj-bordeaux-clair); --jade-bg:var(--mj-bordeaux-voile); --jade-bd:#C9AEB2;
+  --border:var(--mj-filet);
+  --ink:var(--mj-texte); --ink2:var(--mj-texte-2); --ink3:var(--mj-texte-3); --ink4:var(--mj-texte-3);
+  --gold:var(--mj-dore); --goldbg:#F4EDE3; --goldbd:#DCC6A6;
   /* Couleurs sémantiques (badges / statuts) */
   --green:#2D6A4F; --green-bg:#E8F5EE;
   --red:#8B2020;   --red-bg:#FDF0F0;
   --blue:#185FA5;  --blue-bg:#E6F1FB;
-  --amber:#8A6D1F; --amber-bg:#FBF3DD;
+  --amber:var(--mj-dore); --amber-bg:#FBF3DD;
   --radius:8px;
 }
 *{box-sizing:border-box;}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Manrope',sans-serif;font-size:14px;line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--mj-font-texte);font-size:14px;line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased;}
 a{color:var(--bronze);}
 
 /* ══ ÉCRAN DE CONNEXION (repris d'index.html) ══ */
 #login-screen{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:var(--jade);padding:20px;}
 .login-card{background:var(--surface);border-radius:6px;padding:40px 32px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,0.3);}
-.login-logo{font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--jade);text-align:center;letter-spacing:0.02em;}
+.login-logo{font-family:var(--mj-font-titre);font-size:32px;color:var(--jade);text-align:center;letter-spacing:0.02em;}
 .login-logo em{font-style:italic;color:var(--or-logo);}
 .login-sub{text-align:center;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:var(--ink3);margin-top:4px;}
-.login-title{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--noyer);text-align:center;margin:26px 0 4px;font-weight:500;}
+.login-title{font-family:var(--mj-font-titre);font-size:22px;color:var(--noyer);text-align:center;margin:26px 0 4px;font-weight:500;}
 .login-desc{text-align:center;font-size:12.5px;color:var(--ink3);margin-bottom:22px;}
 .login-group{margin-bottom:14px;}
 .login-group label{display:block;font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--jade);margin-bottom:6px;}
@@ -51,8 +52,8 @@ a{color:var(--bronze);}
 
 /* ══ TOPBAR ══ */
 .topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:var(--jade);color:var(--bg);}
-.brand-name{font-family:'Cormorant Garamond',serif;font-size:22px;letter-spacing:0.02em;}
-.brand-name em{font-style:italic;color:var(--goldlight,#C5A477);}
+.brand-name{font-family:var(--mj-font-titre);font-size:22px;letter-spacing:0.02em;}
+.brand-name em{font-style:italic;color:var(--goldlight,var(--mj-champagne));}
 .topbar-sub{font-size:12px;letter-spacing:0.18em;text-transform:uppercase;opacity:0.7;margin-left:2px;}
 .topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
 .tb-user{font-size:12px;opacity:0.85;}
@@ -61,15 +62,15 @@ a{color:var(--bronze);}
 
 /* ══ LAYOUT COCKPIT ══ */
 .wrap{max-width:1200px;margin:0 auto;padding:20px 20px 60px;}
-.page-title{font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--jade);margin:8px 0 2px;font-weight:600;}
+.page-title{font-family:var(--mj-font-titre);font-size:30px;color:var(--jade);margin:8px 0 2px;font-weight:600;}
 .page-sub{font-size:12.5px;color:var(--ink3);margin-bottom:20px;}
-.section-title{font-family:'Cormorant Garamond',serif;font-size:21px;color:var(--noyer);margin:28px 0 12px;font-weight:600;border-bottom:1px solid var(--border);padding-bottom:6px;}
+.section-title{font-family:var(--mj-font-titre);font-size:21px;color:var(--noyer);margin:28px 0 12px;font-weight:600;border-bottom:1px solid var(--border);padding-bottom:6px;}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;}
 .grid{display:grid;gap:14px;}
 .grid-kpi{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));}
 .kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;}
 .kpi-label{font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink3);}
-.kpi-value{font-family:'Cormorant Garamond',serif;font-size:30px;color:var(--jade);font-weight:600;line-height:1.1;margin-top:6px;}
+.kpi-value{font-family:var(--mj-font-titre);font-size:30px;color:var(--jade);font-weight:600;line-height:1.1;margin-top:6px;}
 .kpi-value.mono{font-family:'JetBrains Mono',monospace;font-size:22px;}
 .kpi-note{font-size:12px;color:var(--ink3);margin-top:4px;}
 .badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;letter-spacing:0.03em;}
@@ -90,7 +91,7 @@ a{color:var(--bronze);}
 .filter-grp select:focus{outline:2px solid var(--bronze);outline-offset:1px;}
 
 /* Sous-titres & tableaux */
-.sub{font-family:'Manrope',sans-serif;font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink2);margin:22px 0 8px;}
+.sub{font-family:var(--mj-font-texte);font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink2);margin:22px 0 8px;}
 .twrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);}
 table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px;}
 thead th{text-align:left;padding:10px 12px;background:var(--jade-bg);color:var(--jade);font-size:12px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;border-bottom:1px solid var(--border);vertical-align:bottom;}
@@ -118,7 +119,7 @@ code{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--surf
 <!-- ══ CONNEXION (accès réservé admin) ══ -->
 <div id="login-screen">
   <div class="login-card">
-    <div class="login-logo">Maison <em>Jayla</em></div>
+    <div class="login-logo mj-marque">Maison Jayla</div>
     <div class="login-sub">Finances du mois</div>
     <h2 class="login-title">Connexion</h2>
     <p class="login-desc">Accès réservé à l'administration</p>
@@ -138,7 +139,7 @@ code{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--surf
 <div id="app-body" style="display:none">
   <div class="topbar">
     <div>
-      <span class="brand-name">Maison <em>Jayla</em></span>
+      <span class="brand-name mj-marque">Maison Jayla</span>
       <span class="topbar-sub">Cockpit</span>
     </div>
     <div class="topbar-right">

@@ -47,21 +47,21 @@ Jamais inventer d'info. Ton chaleureux et premium. Zéro faute.`;
     dlg = document.createElement('dialog');
     dlg.id = 'annonce-dialog';
     dlg.setAttribute('aria-labelledby', 'annonce-titre');
-    dlg.style.cssText = 'max-width:640px;width:calc(100% - 32px);border:1px solid var(--border,#E3D9CE);border-radius:10px;padding:0;background:var(--surface,#FBF8F3);color:var(--ink,#30282A)';
+    dlg.style.cssText = 'max-width:640px;width:calc(100% - 32px);border:1px solid var(--border,#E3D9CE);border-radius:10px;padding:0;background:var(--surface,#FBF8F3);color:var(--ink,#43222A)';
     dlg.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--border,#E3D9CE)">
         <strong id="annonce-titre" style="font-size:16px">Annonce</strong>
         <button type="button" data-a="fermer" aria-label="Fermer" style="font-size:18px;background:none;border:1px solid var(--border,#E3D9CE);border-radius:6px;width:34px;height:34px;cursor:pointer;color:inherit">✕</button>
       </div>
       <div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
-        <p style="margin:0;font-size:13px;color:var(--ink3,#6E6266)">Le texte est préparé à partir de la fiche du logement. Copie-le dans une conversation Claude : l'annonce est rédigée en quelques secondes. Relis-la avant de la publier.</p>
+        <p style="margin:0;font-size:13px;color:var(--ink3,#6E4E55)">Le texte est préparé à partir de la fiche du logement. Copie-le dans une conversation Claude : l'annonce est rédigée en quelques secondes. Relis-la avant de la publier.</p>
         <div role="group" aria-label="Langue de l'annonce" data-zone="langues" style="display:flex;gap:6px;flex-wrap:wrap"></div>
-        <textarea readonly data-zone="texte" aria-label="Texte à copier dans Claude" style="width:100%;min-height:260px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--border,#E3D9CE);border-radius:6px;background:#fff;color:#30282A;box-sizing:border-box"></textarea>
+        <textarea readonly data-zone="texte" aria-label="Texte à copier dans Claude" style="width:100%;min-height:260px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--border,#E3D9CE);border-radius:6px;background:#fff;color:#43222A;box-sizing:border-box"></textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
           <a data-a="claude" href="https://claude.ai/new" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="text-decoration:none">Ouvrir Claude</a>
           <button type="button" data-a="copier" class="btn btn-primary btn-sm">📋 Copier le texte</button>
         </div>
-        <p data-zone="note" style="margin:0;font-size:12px;color:var(--ink3,#6E6266)" hidden></p>
+        <p data-zone="note" style="margin:0;font-size:12px;color:var(--ink3,#6E4E55)" hidden></p>
       </div>`;
     document.body.appendChild(dlg);
     dlg.addEventListener('click', async e => {

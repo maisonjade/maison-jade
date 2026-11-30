@@ -6,13 +6,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Simulateur d'honoraires — Maison Jayla</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="charte.css">
 <style>
 /* Mise en page : 3 réglages à gauche, un résultat en grand à droite (bordeaux plein), puis progression, repère, inclus.
    Thème unique, charte Maison Jayla. La partie Maison Jayla (.mj-only) n'apparaît qu'en vue admin. */
 :root{
-  --bordeaux:#542C35; --bordeaux-fonce:#3E1F27; --ivoire:#F5EFE7; --papier:#FFFDF9;
-  --or:#C5A477; --or-fonce:#8F7145; --encre:#2E1B20; --gris:#6F5F62; --trait:#E2D6C8;
-  --titre:"Cormorant Garamond",Georgia,serif; --texte:"Montserrat",system-ui,sans-serif;
+  --bordeaux:var(--mj-bordeaux); --bordeaux-fonce:var(--mj-bordeaux-profond); --ivoire:var(--mj-ivoire); --papier:var(--mj-ivoire-clair);
+  --or:var(--mj-champagne); --or-fonce:var(--mj-dore); --encre:var(--mj-texte); --gris:var(--mj-texte-3); --trait:var(--mj-filet);
+  --titre:var(--mj-font-titre); --texte:var(--mj-font-texte);
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -44,7 +45,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 
 /* Résultat */
 .resultat{background:var(--bordeaux);color:var(--ivoire);border-radius:12px;padding:28px;display:flex;flex-direction:column;justify-content:center;gap:18px}
-.resultat .etiquette{color:var(--or)}
+.resultat .etiquette{color:var(--mj-dore-sur-bordeaux)}
 .grand{font-family:var(--titre);font-weight:600;font-size:84px;line-height:.95;font-variant-numeric:tabular-nums;margin-top:4px}
 .grand small{font-family:var(--texte);font-size:15px;font-weight:400;opacity:.85;display:block;margin-top:10px;line-height:1.4}
 .paire{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid rgba(245,239,231,.25);padding-top:18px}

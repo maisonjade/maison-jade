@@ -127,9 +127,9 @@
       const x = f[k]; if (!x) return '';
       return `<tr><td style="padding:7px 8px"><strong>${esc(x.nom)}</strong> · ${esc(x.pct)} % TTC</td>
         <td style="padding:7px 8px;text-align:right">${eur(x.moyen.net_percu)}</td>
-        <td style="padding:7px 8px;text-align:right;color:#9A7A4C">−${eur(x.moyen.commission)}</td>
+        <td style="padding:7px 8px;text-align:right;color:#7D6139">−${eur(x.moyen.commission)}</td>
         <td style="padding:7px 8px;text-align:right;font-weight:700;color:#542C35">${eur(x.moyen.net_proprio)}</td>
-        <td style="padding:7px 8px;text-align:right;color:#6E655B">${eur(x.bas.net_proprio)} – ${eur(x.haut.net_proprio)}</td></tr>`;
+        <td style="padding:7px 8px;text-align:right;color:#6E4E55">${eur(x.bas.net_proprio)} – ${eur(x.haut.net_proprio)}</td></tr>`;
     }).join('');
     const mois = (a.detail_mensuel || []).map(x => `<td style="padding:4px 3px;text-align:center;font-size:11px">${esc(MOIS[x.mois - 1])}<br><strong>${esc(x.occupation)}%</strong><br>${esc(x.prix)}€</td>`).join('');
     const cTel = tel(a.contact_tel);
@@ -139,25 +139,25 @@
         ${cTel ? `<a class="btn btn-ghost btn-sm" href="tel:${esc(cTel)}">📞 Appeler</a>` : ''}
         ${a.contact_email ? `<a class="btn btn-ghost btn-sm" href="mailto:${esc(a.contact_email)}">✉️ Email</a>` : ''}
         ${cTel ? `<a class="btn btn-ghost btn-sm" href="https://wa.me/${esc(telWa(a.contact_tel))}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}
-      </div>` : '<div style="color:#6E655B">Aucun contact renseigné</div>';
+      </div>` : '<div style="color:#6E4E55">Aucun contact renseigné</div>';
     return `
       <div style="display:grid;gap:16px">
-        <div><div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9A7A4C;font-weight:700">Contact</div>${contact}</div>
+        <div><div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#7D6139;font-weight:700">Contact</div>${contact}</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
-          <div style="background:#F5EFE7;border-radius:8px;padding:12px"><div style="font-size:11px;color:#6E655B">Brut annuel estimé</div><div style="font-size:20px;font-weight:700;color:#542C35">${eur(a.revenu_brut_moyen)}</div><div style="font-size:11px;color:#6E655B">${eur(a.revenu_brut_bas)} – ${eur(a.revenu_brut_haut)}</div></div>
-          <div style="background:#F5EFE7;border-radius:8px;padding:12px"><div style="font-size:11px;color:#6E655B">Prix moyen / nuit</div><div style="font-size:20px;font-weight:700;color:#542C35">${eur(a.prix_nuit_moyen)}</div><div style="font-size:11px;color:#6E655B">grille : ${eur(m.prix_grille)}</div></div>
-          <div style="background:#F5EFE7;border-radius:8px;padding:12px"><div style="font-size:11px;color:#6E655B">Occupation</div><div style="font-size:20px;font-weight:700;color:#542C35">${esc(a.taux_occupation ?? '—')} %</div><div style="font-size:11px;color:#6E655B">${esc(geo.courbe || '')}</div></div>
-          <div style="background:#F5EFE7;border-radius:8px;padding:12px"><div style="font-size:11px;color:#6E655B">Indice de confiance</div><div style="font-size:20px">${badgeConfiance(a.indice_confiance)}</div><div style="font-size:11px;color:#6E655B">${esc(a.version_moteur || '')}</div></div>
+          <div style="background:#F5EFE7;border-radius:8px;padding:12px"><div style="font-size:11px;color:#6E4E55">Brut annuel estimé</div><div style="font-size:20px;font-weight:700;color:#542C35">${eur(a.revenu_brut_moyen)}</div><div style="font-size:11px;color:#6E4E55">${eur(a.revenu_brut_bas)} – ${eur(a.revenu_brut_haut)}</div></div>
+          <div style="background:#F5EFE7;border-radius:8px;padding:12px"><div style="font-size:11px;color:#6E4E55">Prix moyen / nuit</div><div style="font-size:20px;font-weight:700;color:#542C35">${eur(a.prix_nuit_moyen)}</div><div style="font-size:11px;color:#6E4E55">grille : ${eur(m.prix_grille)}</div></div>
+          <div style="background:#F5EFE7;border-radius:8px;padding:12px"><div style="font-size:11px;color:#6E4E55">Occupation</div><div style="font-size:20px;font-weight:700;color:#542C35">${esc(a.taux_occupation ?? '—')} %</div><div style="font-size:11px;color:#6E4E55">${esc(geo.courbe || '')}</div></div>
+          <div style="background:#F5EFE7;border-radius:8px;padding:12px"><div style="font-size:11px;color:#6E4E55">Indice de confiance</div><div style="font-size:20px">${badgeConfiance(a.indice_confiance)}</div><div style="font-size:11px;color:#6E4E55">${esc(a.version_moteur || '')}</div></div>
         </div>
-        <div><div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9A7A4C;font-weight:700;margin-bottom:6px">Le bien</div>
+        <div><div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#7D6139;font-weight:700;margin-bottom:6px">Le bien</div>
           ${esc(TYPES[a.type_bien] || a.type_bien)} · ${esc(a.couchages)} couchages · ${esc(a.chambres)} ch. · ${esc(a.salles_de_bain)} sdb${a.surface_m2 ? ' · ' + esc(a.surface_m2) + ' m²' : ''}<br>
-          ${esc(a.adresse || [a.code_postal, a.ville].filter(Boolean).join(' '))}<br><span style="color:#6E655B">Atouts : ${esc(eqs)}</span></div>
-        <div><div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9A7A4C;font-weight:700;margin-bottom:6px">Calcul par formule (FIN-1, frais plateforme ${esc(a.frais_plateforme_pct)} %)</div>
-          <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="color:#6E655B;font-size:11px;text-align:right"><th style="text-align:left;padding:6px 8px">Formule</th><th style="padding:6px 8px">Net perçu</th><th style="padding:6px 8px">Commission</th><th style="padding:6px 8px">Net propriétaire</th><th style="padding:6px 8px">Fourchette</th></tr></thead><tbody>${lignesF}</tbody></table></div></div>
+          ${esc(a.adresse || [a.code_postal, a.ville].filter(Boolean).join(' '))}<br><span style="color:#6E4E55">Atouts : ${esc(eqs)}</span></div>
+        <div><div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#7D6139;font-weight:700;margin-bottom:6px">Calcul par formule (FIN-1, frais plateforme ${esc(a.frais_plateforme_pct)} %)</div>
+          <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="color:#6E4E55;font-size:11px;text-align:right"><th style="text-align:left;padding:6px 8px">Formule</th><th style="padding:6px 8px">Net perçu</th><th style="padding:6px 8px">Commission</th><th style="padding:6px 8px">Net propriétaire</th><th style="padding:6px 8px">Fourchette</th></tr></thead><tbody>${lignesF}</tbody></table></div></div>
         <div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%"><tr>${mois}</tr></table></div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;font-size:13px">
-          <div><strong>Localisation</strong><div style="color:#6E655B">${esc(geo.secteur || 'Non localisé')}</div><ul style="margin:4px 0;padding-left:18px">${ajust}</ul></div>
-          <div><strong>Données de marché</strong>${m.zone ? `<div style="color:#6E655B">Zone : ${esc(m.zone)}</div>` : ''}<div style="color:#6E655B">${esc(m.commentaire || m.erreur || '')}</div>${sources ? `<ul style="margin:4px 0;padding-left:18px">${sources}</ul>` : ''}${m.recherche_le ? `<div style="font-size:11px;color:#6E655B">Recherche du ${esc(date(m.recherche_le))}${m.depuis_cache ? ' (cache)' : ''}</div>` : ''}</div>
+          <div><strong>Localisation</strong><div style="color:#6E4E55">${esc(geo.secteur || 'Non localisé')}</div><ul style="margin:4px 0;padding-left:18px">${ajust}</ul></div>
+          <div><strong>Données de marché</strong>${m.zone ? `<div style="color:#6E4E55">Zone : ${esc(m.zone)}</div>` : ''}<div style="color:#6E4E55">${esc(m.commentaire || m.erreur || '')}</div>${sources ? `<ul style="margin:4px 0;padding-left:18px">${sources}</ul>` : ''}${m.recherche_le ? `<div style="font-size:11px;color:#6E4E55">Recherche du ${esc(date(m.recherche_le))}${m.depuis_cache ? ' (cache)' : ''}</div>` : ''}</div>
         </div>
         ${alertes ? `<div style="background:#F7EDD9;border-radius:8px;padding:10px 12px;font-size:13px;color:#7a5410"><strong>À vérifier</strong><ul style="margin:4px 0;padding-left:18px">${alertes}</ul></div>` : ''}
       </div>`;
@@ -170,17 +170,17 @@
     const mois = (a.detail_mensuel || []).map(x => `<tr><td>${esc(MOIS[x.mois - 1])}</td><td>${esc(x.occupation)} %</td><td>${esc(x.nuits)}</td><td>${eur(x.prix)}</td><td>${eur(x.ca)}</td></tr>`).join('');
     const lieu = esc(a.ville || a.code_postal || '');
     const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Estimation de revenus · Maison Jayla</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Manrope:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Montserrat:wght@300;400;500;600;700&display=swap">
 <style>*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:16mm}
-body{font-family:Manrope,Arial,sans-serif;color:#1D1B19;font-size:12px;margin:0}
-.ent{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #9A7A4C;padding-bottom:12px;margin-bottom:22px}
+body{font-family:Montserrat,Arial,sans-serif;color:#43222A;font-size:12px;margin:0}
+.ent{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #7D6139;padding-bottom:12px;margin-bottom:22px}
 .logo{font-family:'Cormorant Garamond',serif;font-size:22px;letter-spacing:.3em;text-transform:uppercase;color:#542C35}
 h1{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:30px;color:#542C35;margin:0 0 4px}
 h2{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:19px;color:#542C35;margin:24px 0 8px}
-.d{color:#6E655B;font-size:11px}.bloc{background:#F5EFE7;border-radius:4px;padding:16px 18px;display:flex;gap:30px;flex-wrap:wrap}
-.k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#6E655B}.v{font-family:'Cormorant Garamond',serif;font-size:28px;color:#542C35}
-table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;border-bottom:1px solid #E4DCCF;text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#6E655B}
-.n{font-weight:700;color:#542C35}.pied{margin-top:26px;border-top:1px solid #E4DCCF;padding-top:10px;font-size:10px;color:#6E655B}</style></head><body>
+.d{color:#6E4E55;font-size:11px}.bloc{background:#F5EFE7;border-radius:4px;padding:16px 18px;display:flex;gap:30px;flex-wrap:wrap}
+.k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#6E4E55}.v{font-family:'Cormorant Garamond',serif;font-size:28px;color:#542C35}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;border-bottom:1px solid #E3D9CE;text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#6E4E55}
+.n{font-weight:700;color:#542C35}.pied{margin-top:26px;border-top:1px solid #E3D9CE;padding-top:10px;font-size:10px;color:#6E4E55}</style></head><body>
 <div class="ent"><div class="logo">Maison Jayla</div><div class="d">Estimation du ${esc(date(a.updated_at || a.created_at))}</div></div>
 <h1>Estimation de revenus locatifs</h1>
 <div class="d">${esc(TYPES[a.type_bien] || a.type_bien)} · ${esc(a.couchages)} couchages · ${lieu}${a.contact_nom ? ' · Préparée pour ' + esc(a.contact_nom) : ''}</div>

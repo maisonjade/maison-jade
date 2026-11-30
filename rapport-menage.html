@@ -7,11 +7,12 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://lvfncstosaaqgtfozthw.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Rapport ménage · Maison Jayla</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="charte.css">
 <style>
-:root{--bg:#F5EFE7;--surface:#FBF8F3;--line:#E3D9CE;--fg:#30282A;--muted:#6E6266;--accent:#542C35;--gold:#7D6139;--ok:#2F6B4A;--ok-bg:#E3F0E8;--bad:#9B2F2F;--bad-bg:#F6E3E3;
-  --f-d:"Cormorant Garamond",Georgia,serif;--f-b:"Manrope","Segoe UI",Helvetica,Arial,sans-serif}
+:root{--bg:var(--mj-ivoire);--surface:var(--mj-ivoire-clair);--line:var(--mj-filet);--fg:var(--mj-texte);--muted:var(--mj-texte-3);--accent:var(--mj-bordeaux);--gold:var(--mj-dore);--ok:#2F6B4A;--ok-bg:#E3F0E8;--bad:#9B2F2F;--bad-bg:#F6E3E3;
+  --f-d:"Cormorant Garamond",Georgia,serif;--f-b:"Montserrat","Segoe UI",Helvetica,Arial,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--f-b);padding-bottom:env(safe-area-inset-bottom,0)}
 #contenu{display:flex;flex-direction:column;gap:16px}
@@ -32,7 +33,7 @@ h1{font:600 30px/1.1 var(--f-d);color:var(--accent);margin:4px 0 0}
 .thumbs .wait{width:56px;height:56px;border-radius:4px;background:var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted)}
 .thumbs .ko{background:var(--bad-bg);color:var(--bad)}
 label.btn,button.btn{font:700 14px var(--f-b);border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:8px;padding:11px 12px;text-align:center;cursor:pointer;display:block;width:100%;min-height:44px}
-button.btn.primary{background:var(--accent);color:#FBF8F3}
+button.btn.primary{background:var(--accent);color:var(--mj-ivoire-clair)}
 button.btn[disabled]{opacity:.5}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 input[type=text],select,textarea{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--fg);min-height:44px}
