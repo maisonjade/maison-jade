@@ -27,8 +27,9 @@
   --mj-font-titre: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   --mj-font-texte: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
 
-  /* Photos d'ambiance (dossier images/ambiance). Si un fichier manque, le fond bordeaux reste seul. */
+  /* Photos d'ambiance (dossier images/ambiance). Photos affichées nettes, sans voile ; si un fichier manque, l'aplat bordeaux reste seul. */
   --mj-photo-connexion: url("images/ambiance/connexion.jpg");
+  --mj-photo-connexion-tel: url("images/ambiance/connexion-tel.jpg");
   --mj-photo-accueil: url("images/ambiance/accueil.jpg");
   --mj-photo-accueil-cohote: url("images/ambiance/accueil-cohote.jpg");
 }
