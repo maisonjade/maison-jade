@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://lvfncstosaaqgtfozthw.supabase.co https://data.geopf.fr https://geo.api.gouv.fr; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://lvfncstosaaqgtfozthw.supabase.co; connect-src 'self' https://lvfncstosaaqgtfozthw.supabase.co https://data.geopf.fr https://geo.api.gouv.fr; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Maison Jayla · Espace Co-Hôte</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -11,6 +11,7 @@
 <script src="avis-commun.js"></script>
 <script src="academie.js"></script>
 <script src="channel-manager.js"></script>
+<script src="photos-logements.js"></script>
 <script src="annonce-commun.js"></script>
 <link rel="stylesheet" href="charte.css">
 <style>
@@ -28,7 +29,7 @@ h1,h2,h3,h4 { font-family: var(--mj-font-titre); font-weight: 400; }
 
 /* ── LOGIN ── */
 #login-screen {
-  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center;
   background: linear-gradient(135deg, var(--jade) 0%, var(--jade-mid) 100%);
   padding: 2rem;
 }
@@ -128,6 +129,8 @@ h1,h2,h3,h4 { font-family: var(--mj-font-titre); font-weight: 400; }
 .bien-card { background: var(--blanc); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
 .bien-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(84,44,53,0.08); }
 .bien-card-header { background: var(--jade); padding: 16px 20px; }
+.bien-card-photo { position: relative; aspect-ratio: 16 / 9; background: var(--jade-bg); overflow: hidden; }
+.bien-card-photo img { position: absolute; inset: 0; width: 100%; height: 100% !important; object-fit: cover; object-position: center 65%; display: block; }
 .bien-card-title { font-family: var(--mj-font-titre); font-size: 18px; color: white; }
 .bien-card-adresse { font-size: 12px; color: rgba(255,255,255,0.55); margin-top: 3px; }
 .bien-card-body { padding: 16px 20px; }
@@ -543,7 +546,7 @@ tr:hover td { background: var(--ivoire); }
 
     <!-- DASHBOARD -->
     <div class="view active" id="view-dashboard">
-      <div class="ph">
+      <div class="ph ph-ambiance ph-cohote">
         <div>
           <h1>Bonjour <em id="dash-prenom">—</em></h1>
           <p id="dash-sub">Tableau de bord · Maison Jayla Co-Hôte</p>
@@ -2102,6 +2105,7 @@ function renderBiensList() {
   }
   el.className = 'biens-grid';
   el.innerHTML = mesBiens.map(b => bienCardHTML(b)).join('');
+  mjPhotos.hydrater(el);
 }
 
 function bienCardHTML(b) {
@@ -2111,6 +2115,7 @@ function bienCardHTML(b) {
   const comm = partCohote(b);
   const off = tauxOffre(b);
   return `<div class="bien-card">
+    ${d.couverture ? `<div class="bien-card-photo"><img data-mj-photo="${esc(d.couverture)}" alt="${esc(d.surnom || type || 'Logement')}" loading="lazy"></div>` : ''}
     <div class="bien-card-header">
       <div class="bien-card-title">${esc(d.prenom || '')} ${esc(d.nom || '')}</div>
       <div class="bien-card-adresse">${esc(adresse)}</div>
@@ -2150,6 +2155,7 @@ function renderDashBiens() {
   }
   el.className = 'biens-grid';
   el.innerHTML = mesBiens.slice(0,3).map(b => bienCardHTML(b)).join('');
+  mjPhotos.hydrater(el);
 }
 
 // ── DASHBOARD KPIs ──

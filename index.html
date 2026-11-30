@@ -12,6 +12,7 @@
 <script src="avis-commun.js"></script>
 <script src="annonce-commun.js"></script>
 <script src="channel-manager.js"></script>
+<script src="photos-logements.js"></script>
 <link rel="stylesheet" href="charte.css">
 <style>
 :root{ --or-logo:var(--mj-dore);
@@ -276,9 +277,15 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .photo-drop:hover,.photo-drop.drag{border-color:var(--gold);background:var(--goldbg);}
 .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:1rem;}
 .photo-thumb{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:4/3;background:var(--surface2);border:1px solid var(--border);}
-.photo-thumb img{width:100%;height:100%;object-fit:cover;}
+.photo-thumb img{width:100%;height:100% !important;object-fit:cover;}
 .del-ph{position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,0.6);border:none;color:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.15s;}
 .photo-thumb:hover .del-ph{opacity:1;}
+.photo-thumb.est-couv{outline:2px solid var(--jade);outline-offset:2px;}
+.photo-couv-btn{background:none;border:0;padding:0;color:var(--jade);font:inherit;font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;text-transform:none;letter-spacing:0;}
+.photo-msg{margin-top:12px;font-size:13px;color:var(--ink3);}
+.mj-couv{display:inline-block;width:56px;height:42px;border-radius:6px;overflow:hidden;background:var(--jade-bg);flex:none;vertical-align:middle;}
+.mj-couv img{width:100%;height:100% !important;object-fit:cover;display:block;}
+.dos-avec-couv{display:flex;align-items:center;gap:12px;}
 .photo-lbl{font-size:12px;color:var(--ink3);text-align:center;padding:4px;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;}
 
 /* RECO */
@@ -1138,7 +1145,7 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
 
 
 <div class="view active" id="view-dashboard">
-  <div class="ph">
+  <div class="ph ph-ambiance">
     <div><h1>Bonjour <em>Mélanie</em></h1><p>Vue d'ensemble · Maison Jayla</p></div>
     <button class="btn btn-primary" onclick="sv('nouveau',document.querySelector('[onclick*=nouveau]'))">+ Nouveau dossier</button>
   </div>
@@ -1486,21 +1493,22 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
 <!-- ══ PHOTOS ══ -->
 <div class="view" id="view-photos">
   <div class="ph"><div><h1>Galerie <em>photos</em></h1><p>Gérez les photos de chaque bien</p></div></div>
-  <div class="callout ct-tip"><span>📸</span><div>Ordre recommandé : 1. Pièce de vie (couverture) · 2. Chambre · 3. Cuisine · 4. SDB · 5. Extérieur · 6+ Détails</div></div>
+  <div class="callout ct-tip"><div>Les photos sont enregistrées avec le dossier et visibles par la co-hôte et le propriétaire du logement. La couverture apparaît dans la liste des dossiers et sur les cartes. Ordre recommandé : 1. Pièce de vie (couverture) · 2. Chambre · 3. Cuisine · 4. SDB · 5. Extérieur · 6+ Détails</div></div>
   <div class="scard">
-    <div class="scard-hd"><span style="font-size:16px">🏠</span><span class="scard-title">Sélectionner un dossier</span></div>
+    <div class="scard-hd"><span class="scard-title">Sélectionner un dossier</span></div>
     <div class="scard-body"><select id="photo-dos-select" onchange="loadPhotos()"><option value="">— Choisir un dossier —</option></select></div>
   </div>
   <div id="photo-section" style="display:none">
     <div class="scard">
-      <div class="scard-hd"><span style="font-size:16px">⬆️</span><span class="scard-title">Ajouter des photos</span><span style="margin-left:auto;font-size:12px;color:var(--ink3)" id="photo-count">0 photo(s)</span></div>
+      <div class="scard-hd"><span class="scard-title">Ajouter des photos</span><span style="margin-left:auto;font-size:12px;color:var(--ink3)" id="photo-count">0 photo(s)</span></div>
       <div class="scard-body">
         <div class="photo-drop" id="photo-drop" onclick="document.getElementById('photo-input').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
-          <div style="font-size:36px;margin-bottom:0.75rem;opacity:0.4">📷</div>
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="var(--jade)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:0.6rem" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
           <div style="font-weight:500;margin-bottom:4px">Glisser-déposer vos photos ici</div>
           <div style="font-size:12px;color:var(--ink3)">ou cliquer pour sélectionner · JPG, PNG, WEBP</div>
         </div>
         <input type="file" id="photo-input" accept="image/*" multiple style="display:none" onchange="handleFiles(this.files)">
+        <div id="photo-msg" class="photo-msg" style="display:none"></div>
         <div class="photo-grid" id="photo-grid"></div>
       </div>
     </div>
@@ -5092,29 +5100,67 @@ function renderPrev() {
 function filterDossiers(etape) { sv('dossiers', document.querySelector('[onclick*=dossiers]')); }
 
 // ══ PHOTOS ══
-let photoStore = {};
-function loadPhotos() {
+// Les photos sont enregistrées dans le stockage Supabase (bucket « photos-logements », voir photos-logements.js).
+// Avant, elles restaient dans la mémoire du navigateur et disparaissaient au rechargement.
+let photosCourantes = [];
+function dosParId(id) { return D.dossiers.find(d => String(d.id) === String(id)); }
+async function loadPhotos() {
   const id = document.getElementById('photo-dos-select').value;
   const sec = document.getElementById('photo-section');
   if (!id) { sec.style.display = 'none'; return; }
   sec.style.display = 'block';
-  if (!photoStore[id]) photoStore[id] = [];
+  photosCourantes = [];
+  photoMessage('Chargement des photos…');
+  try { photosCourantes = await mjPhotos.lister(id); photoMessage(''); }
+  catch (e) { console.warn(e); photoMessage("Le stockage des photos n'est pas encore activé : il le sera à la mise en ligne de cette version."); }
   renderPhotos(id);
 }
-function handleFiles(files) {
+function photoMessage(t) { const m = document.getElementById('photo-msg'); if (m) { m.textContent = t; m.style.display = t ? 'block' : 'none'; } }
+async function handleFiles(files) {
   const id = document.getElementById('photo-dos-select').value; if (!id) return;
-  if (!photoStore[id]) photoStore[id] = [];
-  Array.from(files).forEach(f => { const r = new FileReader(); r.onload = e => { photoStore[id].push({ src: e.target.result, name: f.name }); renderPhotos(id); }; r.readAsDataURL(f); });
+  const liste = Array.from(files).filter(f => /^image\//.test(f.type));
+  let faits = 0, echecs = 0;
+  for (const f of liste) {
+    photoMessage(`Envoi ${faits + echecs + 1} sur ${liste.length}…`);
+    try { await mjPhotos.envoyer(id, f); faits++; } catch (e) { console.warn(e); echecs++; }
+  }
+  document.getElementById('photo-input').value = '';
+  try { photosCourantes = await mjPhotos.lister(id); } catch (e) {}
+  const dos = dosParId(id);
+  if (dos && !dos.couverture && photosCourantes[0]) await definirCouverture(id, photosCourantes[0], true);
+  photoMessage(echecs ? `${faits} photo(s) enregistrée(s), ${echecs} en échec. Réessayez pour celles-ci.` : '');
+  renderPhotos(id);
 }
 function handleDrop(ev) { ev.preventDefault(); document.getElementById('photo-drop').classList.remove('drag'); handleFiles(ev.dataTransfer.files); }
 function renderPhotos(id) {
   const g = document.getElementById('photo-grid');
   const c = document.getElementById('photo-count');
-  const p = photoStore[id] || [];
-  c.textContent = p.length + ' photo(s)';
-  g.innerHTML = p.map((ph, i) => `<div><div class="photo-thumb"><img src="${ph.src}" alt="${ph.name}"><button class="del-ph" onclick="delPhoto('${id}',${i})">✕</button></div><div class="photo-lbl">${i === 0 ? '⭐ Couverture' : 'Photo ' + (i + 1)}</div></div>`).join('');
+  const dos = dosParId(id), couv = dos?.couverture;
+  c.textContent = photosCourantes.length + ' photo(s)';
+  g.innerHTML = photosCourantes.map((ch, i) => {
+    const estCouv = ch === couv;
+    return `<div><div class="photo-thumb${estCouv ? ' est-couv' : ''}"><img data-mj-photo="${ch}" alt="Photo ${i + 1}"><button class="del-ph" title="Supprimer" aria-label="Supprimer la photo ${i + 1}" onclick="delPhoto('${id}',${i})">✕</button></div>
+      <div class="photo-lbl">${estCouv ? 'Couverture' : `<button class="photo-couv-btn" onclick="definirCouverture('${id}',photosCourantes[${i}])">Choisir en couverture</button>`}</div></div>`;
+  }).join('');
+  mjPhotos.hydrater(g);
 }
-function delPhoto(id, i) { photoStore[id].splice(i, 1); renderPhotos(id); }
+async function definirCouverture(id, chemin, silencieux) {
+  const dos = dosParId(id); if (!dos) return;
+  dos.couverture = chemin || '';
+  try { localStorage.setItem('mj_v3', JSON.stringify(D)); } catch (e) {}
+  await saveDosToSupabase(dos);
+  if (!silencieux) { renderPhotos(id); showToast('Photo de couverture enregistrée'); }
+  refreshAll();
+}
+async function delPhoto(id, i) {
+  const chemin = photosCourantes[i]; if (!chemin) return;
+  if (!confirm('Supprimer définitivement cette photo ?')) return;
+  try { await mjPhotos.supprimer(chemin); } catch (e) { console.warn(e); showToast("La photo n'a pas pu être supprimée."); return; }
+  photosCourantes.splice(i, 1);
+  const dos = dosParId(id);
+  if (dos && dos.couverture === chemin) await definirCouverture(id, photosCourantes[0] || '', true);
+  renderPhotos(id);
+}
 
 // ══ REFRESH ALL ══
 
@@ -5187,7 +5233,7 @@ function refreshAll() {
   dt.innerHTML = D.dossiers.length ? D.dossiers.slice(0, 8).map(dos => {
     const s = doSimu('', dos.pmin, dos.pmax, dos.emin, dos.emax, dos.taux, dos.comm, dos.cair);
     return `<tr onclick="openDos(${dos.id})">
-      <td><div class="tm">${dosLabel(dos)}</div><div class="ts">${dos.surnom ? dos.codeMJ || '' : ''}</div></td>
+      <td><div class="dos-avec-couv">${mjPhotos.vignette(dos)}<div><div class="tm">${dosLabel(dos)}</div><div class="ts">${dos.surnom ? dos.codeMJ || '' : ''}</div></div></div></td>
       <td><div class="tm">${dos.type || '—'} ${dos.surface ? '· ' + dos.surface + ' m²' : ''}</div><div class="ts">${dos.ville || (dos.adresse || '').split(',').pop().trim() || ''}</div></td>
       <td><div style="display:flex;flex-direction:column;gap:4px"><span class="badge ${etapeBadge[dos.etape]}">${etapeLbl[dos.etape]}</span>${offreBadgeHTML(dos,true)}</div></td>
       <td>${dos.emin ? dos.emin + '–' + (dos.emax || '?') + '€' : dos.pmin ? dos.pmin + '–' + (dos.pmax || '?') + '€' : '—'}</td>
@@ -5196,6 +5242,7 @@ function refreshAll() {
       <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openDos(${dos.id})">Ouvrir</button></td>
     </tr>`;
   }).join('') : '<tr><td colspan="7"><div class="empty"><div class="icon">📁</div><p>Aucun dossier.</p></div></td></tr>';
+  mjPhotos.hydrater(dt);
 
   // Dossiers table
   const dt2 = document.getElementById('dos-table');
@@ -5203,7 +5250,7 @@ function refreshAll() {
     const s = doSimu('', dos.pmin, dos.pmax, dos.emin, dos.emax, dos.taux, dos.comm, dos.cair);
     const assurB = dos.pno === 'oui' ? '<span class="badge b-ok">✅ PNO</span>' : dos.pno === 'non' ? '<span class="badge b-ko">❌ Sans PNO</span>' : '<span class="badge b-pause">—</span>';
     return `<tr onclick="openDos(${dos.id})">
-      <td><div class="tm">${dosLabel(dos)}</div><div class="ts">${dos.surnom ? dos.codeMJ || '' : ''}</div></td>
+      <td><div class="dos-avec-couv">${mjPhotos.vignette(dos)}<div><div class="tm">${dosLabel(dos)}</div><div class="ts">${dos.surnom ? dos.codeMJ || '' : ''}</div></div></div></td>
       <td><div class="tm">${dos.type || '—'} ${dos.surface ? '· ' + dos.surface + ' m²' : ''}</div><div class="ts">${dos.ville || (dos.adresse || '').split(',').pop().trim() || ''}</div></td>
       <td><div style="display:flex;flex-direction:column;gap:4px"><span class="badge ${etapeBadge[dos.etape]}">${etapeLbl[dos.etape]}</span>${offreBadgeHTML(dos,true)}</div></td>
       <td>${dos.emin ? dos.emin + '–' + (dos.emax || '?') + '€' : dos.pmin ? dos.pmin + '–' + (dos.pmax || '?') + '€' : '—'}</td>
@@ -5213,6 +5260,7 @@ function refreshAll() {
       <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openDos(${dos.id})">Ouvrir</button></td>
     </tr>`;
   }).join('') : '<tr><td colspan="8"><div class="empty"><div class="icon">📁</div><p>Aucun dossier.</p></div></td></tr>';
+  mjPhotos.hydrater(dt2);
 
   // Pipeline
   etapes.forEach((e, i) => {
