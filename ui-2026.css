@@ -134,9 +134,11 @@ body.ui26 #login-screen .login-footer { color: var(--mj-dore-sur-bordeaux) !impo
   body.ui26 #login-screen { padding-left: calc(50% + 24px) !important; padding-right: 24px !important; }
 }
 @media (max-width: 899px) {
-  body.ui26 #login-screen { flex-direction: column !important; align-items: center !important; justify-content: flex-start !important; padding-top: calc(34vh + 20px) !important; overflow-y: auto; }
-  body.ui26 #login-screen::before { width: auto; right: 0; bottom: auto; height: 34vh; border-right: none; border-bottom: 1px solid var(--mj-champagne);
-    background-image: var(--mj-photo-connexion-tel); }
+  /* Téléphone : photo en fond plein écran sous un voile bordeaux, identifiants au centre */
+  body.ui26 #login-screen { flex-direction: column !important; align-items: center !important; justify-content: center !important; padding: 24px 16px !important; overflow-y: auto; }
+  body.ui26 #login-screen::before { position: fixed; inset: 0; width: auto; border-right: none;
+    background-image: linear-gradient(180deg, rgba(67,34,42,.55) 0%, rgba(67,34,42,.72) 100%), var(--mj-photo-connexion);
+    background-size: cover; background-position: center; }
 }
 
 /* ── Cartes ── */

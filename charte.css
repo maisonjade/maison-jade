@@ -29,7 +29,6 @@
 
   /* Photos d'ambiance (dossier images/ambiance). Photos affichées nettes, sans voile ; si un fichier manque, l'aplat bordeaux reste seul. */
   --mj-photo-connexion: url("images/ambiance/connexion.jpg");
-  --mj-photo-connexion-tel: url("images/ambiance/connexion-tel.jpg");
   --mj-photo-accueil: url("images/ambiance/accueil.jpg");
   --mj-photo-accueil-cohote: url("images/ambiance/accueil-cohote.jpg");
 }
