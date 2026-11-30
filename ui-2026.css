@@ -97,6 +97,24 @@ body.ui26 .ph h1 em { color: var(--mj-dore) !important; }
 body.ui26 h1, body.ui26 h2, body.ui26 h3 { color: var(--mj-bordeaux); }
 body.ui26 .ph p { font-size: 14px !important; color: var(--ui-ink3) !important; font-weight: 400 !important; }
 
+/* ── Bandeau photo de l'accueil (admin et co-hôte) ── */
+body.ui26 .ph.ph-ambiance {
+  position: relative; border-radius: var(--ui-r); padding: 34px 32px !important; margin-bottom: 22px !important; min-height: 190px;
+  align-items: flex-end !important; color: var(--mj-ivoire);
+  background-color: var(--mj-bordeaux);
+  background-image: linear-gradient(90deg, rgba(67,34,42,.95) 0%, rgba(84,44,53,.82) 42%, rgba(84,44,53,.18) 100%), var(--mj-photo-accueil);
+  background-size: cover; background-position: center 55%;
+  border-bottom: 1px solid var(--mj-champagne);
+}
+body.ui26 .ph.ph-ambiance.ph-cohote { background-image: linear-gradient(90deg, rgba(67,34,42,.95) 0%, rgba(84,44,53,.82) 42%, rgba(84,44,53,.18) 100%), var(--mj-photo-accueil-cohote); background-position: center 40%; }
+body.ui26 .ph.ph-ambiance { flex-direction: row !important; justify-content: space-between !important; }
+body.ui26 .ph.ph-ambiance > div:first-child { margin-right: auto; text-align: left; }
+body.ui26 .ph.ph-ambiance h1 { color: var(--mj-ivoire) !important; }
+body.ui26 .ph.ph-ambiance h1 em { color: var(--mj-dore-sur-bordeaux) !important; }
+body.ui26 .ph.ph-ambiance p { color: #EFE6DC !important; }
+body.ui26 .ph.ph-ambiance .btn-primary { background: var(--mj-ivoire) !important; color: var(--mj-bordeaux) !important; border-color: var(--mj-ivoire) !important; }
+body.ui26 .ph.ph-ambiance .btn-primary:hover { background: #fff !important; }
+
 /* ── Cartes ── */
 body.ui26 .tcard, body.ui26 .card, body.ui26 .sc, body.ui26 .kpi-card, body.ui26 .ac-sec, body.ui26 .ac-mod:not([disabled]) {
   background: var(--ui-card) !important; border: 1px solid var(--ui-line) !important; border-radius: var(--ui-r) !important; box-shadow: var(--ui-shadow) !important;
@@ -183,7 +201,9 @@ body.ui26 #demo-btn { border-radius: 10px !important; }
 
 /* ── Page de connexion ── */
 body.ui26 #login-screen, body.ui26 #auth-screen, body.ui26 .login-screen {
-  background: radial-gradient(1200px 600px at 10% -10%, var(--mj-bordeaux-clair) 0%, transparent 60%), linear-gradient(160deg, var(--mj-bordeaux) 0%, var(--mj-bordeaux-profond) 100%) !important;
+  background-color: var(--mj-bordeaux) !important;
+  background-image: linear-gradient(160deg, rgba(84,44,53,.72) 0%, rgba(67,34,42,.90) 100%), var(--mj-photo-connexion) !important;
+  background-size: cover !important; background-position: center !important;
 }
 body.ui26 .login-box, body.ui26 .login-card, body.ui26 .auth-card { border-radius: 22px !important; box-shadow: 0 30px 80px -30px rgba(0,0,0,.45) !important; border: none !important; }
 body.ui26 .portail-btn { border-radius: 14px !important; border-color: var(--ui-line2) !important; }
@@ -217,6 +237,9 @@ body.ui26 .topbar button[onclick="doLogout()"] .ui-ico, body.ui26 .topbar .btn-l
   body.ui26 .topbar button[onclick="doLogout()"], body.ui26 .topbar .btn-logout { padding: 8px !important; margin-left: 0 !important; }
   body.ui26 .topbar button[onclick="doLogout()"] .ui-txt, body.ui26 .topbar .btn-logout .ui-txt { display: none; }
   body.ui26 .ph h1 { font-size: 30px !important; }
+  body.ui26 .ph.ph-ambiance { padding: 24px 18px !important; min-height: 160px;
+    background-image: linear-gradient(180deg, rgba(84,44,53,.45) 0%, rgba(67,34,42,.92) 75%), var(--mj-photo-accueil); }
+  body.ui26 .ph.ph-ambiance.ph-cohote { background-image: linear-gradient(180deg, rgba(84,44,53,.45) 0%, rgba(67,34,42,.92) 75%), var(--mj-photo-accueil-cohote); }
   body.ui26 .tcard-title, body.ui26 .card-title, body.ui26 .scard-title, body.ui26 .modal-title, body.ui26 .pc-title { font-size: 19px !important; }
 }
 
