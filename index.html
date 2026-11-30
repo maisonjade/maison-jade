@@ -1495,15 +1495,15 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
   <div class="ph"><div><h1>Galerie <em>photos</em></h1><p>Gérez les photos de chaque bien</p></div></div>
   <div class="callout ct-tip"><div>Les photos sont enregistrées avec le dossier et visibles par la co-hôte et le propriétaire du logement. La couverture apparaît dans la liste des dossiers et sur les cartes. Ordre recommandé : 1. Pièce de vie (couverture) · 2. Chambre · 3. Cuisine · 4. SDB · 5. Extérieur · 6+ Détails</div></div>
   <div class="scard">
-    <div class="scard-hd"><span style="font-size:16px">🏠</span><span class="scard-title">Sélectionner un dossier</span></div>
+    <div class="scard-hd"><span class="scard-title">Sélectionner un dossier</span></div>
     <div class="scard-body"><select id="photo-dos-select" onchange="loadPhotos()"><option value="">— Choisir un dossier —</option></select></div>
   </div>
   <div id="photo-section" style="display:none">
     <div class="scard">
-      <div class="scard-hd"><span style="font-size:16px">⬆️</span><span class="scard-title">Ajouter des photos</span><span style="margin-left:auto;font-size:12px;color:var(--ink3)" id="photo-count">0 photo(s)</span></div>
+      <div class="scard-hd"><span class="scard-title">Ajouter des photos</span><span style="margin-left:auto;font-size:12px;color:var(--ink3)" id="photo-count">0 photo(s)</span></div>
       <div class="scard-body">
         <div class="photo-drop" id="photo-drop" onclick="document.getElementById('photo-input').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
-          <div style="font-size:36px;margin-bottom:0.75rem;opacity:0.4">📷</div>
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="var(--jade)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:0.6rem" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
           <div style="font-weight:500;margin-bottom:4px">Glisser-déposer vos photos ici</div>
           <div style="font-size:12px;color:var(--ink3)">ou cliquer pour sélectionner · JPG, PNG, WEBP</div>
         </div>
