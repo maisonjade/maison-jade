@@ -90,16 +90,29 @@
       if (t) t.replaceWith(document.createRange().createContextualFragment(svg('cloche')));
     }
   }
+  // Tableaux : libellé de colonne recopié sur chaque case, pour l'affichage en cartes sur téléphone (ui-2026.css)
+  function etiquetterTableaux(racine) {
+    racine.querySelectorAll('table').forEach(t => {
+      if (t.id === 'cal-table' || t.classList.contains('cm-diff') || t.closest('.cm-cal')) return;
+      const ths = t.tHead ? [...t.tHead.rows[0]?.cells || []] : [];
+      if (!ths.length || !ths.some(h => h.textContent.trim())) return;
+      const noms = ths.map(h => h.textContent.trim());
+      if (!t.classList.contains('ui-tc')) t.classList.add('ui-tc');
+      [...t.tBodies].forEach(b => [...b.rows].forEach(r => [...r.cells].forEach((c, i) => {
+        if (!c.hasAttribute('colspan') && c.dataset.label !== noms[i]) c.dataset.label = noms[i] || '';
+      })));
+    });
+  }
   function ouvrirGroupeActif() {
     document.querySelectorAll('.sb-plus').forEach(d => { if (d.querySelector('.ni.active')) d.open = true; });
   }
   function demarrer() {
     if (!document.body || !document.body.classList.contains('ui26')) return;
-    passer(document);
+    passer(document); etiquetterTableaux(document);
     let attente = false;
     new MutationObserver(() => {
       if (attente) return; attente = true;
-      requestAnimationFrame(() => { attente = false; passer(document); ouvrirGroupeActif(); });
+      requestAnimationFrame(() => { attente = false; passer(document); etiquetterTableaux(document); ouvrirGroupeActif(); });
     }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
