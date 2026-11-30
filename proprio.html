@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://lvfncstosaaqgtfozthw.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://lvfncstosaaqgtfozthw.supabase.co; connect-src 'self' https://lvfncstosaaqgtfozthw.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Maison Jayla · Espace Propriétaire</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="fin1.js"></script>
+<script src="photos-logements.js"></script>
 <link rel="stylesheet" href="charte.css">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -165,6 +166,9 @@ html,body{height:100%;font-family:var(--mj-font-texte);background:var(--ivoire);
 /* TOAST */
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--jade);color:white;padding:10px 20px;border-radius:8px;font-size:13px;z-index:999;opacity:0;transition:opacity 0.3s;pointer-events:none}
 .toast.show{opacity:1}
+.bien-couv { margin: 0 0 18px; border-radius: 12px; overflow: hidden; aspect-ratio: 21 / 8; background: var(--jade-bg); }
+.bien-couv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-width: 600px) { .bien-couv { aspect-ratio: 16 / 9; } }
 </style>
 <link rel="stylesheet" href="ui-2026.css">
 <script src="ui-icones.js" defer></script>
@@ -254,6 +258,7 @@ html,body{height:100%;font-family:var(--mj-font-texte);background:var(--ivoire);
       </select>
       <span class="bien-badge" id="bien-code">—</span>
     </div>
+    <div class="bien-couv" id="bien-couv" hidden><img id="bien-couv-img" alt="Photo du logement"></div>
 
     <!-- NAV TABS -->
     <div class="nav-tabs">
@@ -629,6 +634,7 @@ async function onBienChange() {
 
   // Badge code MJ
   document.getElementById('bien-code').textContent = data.codeMJ || '—';
+  afficherCouverture(data);
 
   // Co-hôte attitré — chercher dans cohote_biens
   const { data: cohBien } = await sb.from('cohote_biens').select('cohote_id').eq('dossier_id', selectedDossierId).maybeSingle();
@@ -648,6 +654,17 @@ async function onBienChange() {
   renderRevenusTable(data);
   renderIncidents();
   renderDocuments();
+}
+
+// Photo de couverture du logement (choisie par Maison Jayla dans la galerie photos)
+async function afficherCouverture(data) {
+  const zone = document.getElementById('bien-couv'), img = document.getElementById('bien-couv-img');
+  zone.hidden = true; img.removeAttribute('src');
+  if (!data.couverture || !window.mjPhotos) return;
+  try {
+    const u = await mjPhotos.urls([data.couverture]);
+    if (u[data.couverture]) { img.src = u[data.couverture]; img.alt = data.surnom || 'Photo du logement'; zone.hidden = false; }
+  } catch (e) { console.warn('Photo de couverture indisponible', e); }
 }
 
 // Montants FIN-1 d'une réservation : valeurs calculées en base (trigger) si présentes, sinon calcul partagé.
