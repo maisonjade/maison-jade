@@ -5,25 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://lvfncstosaaqgtfozthw.supabase.co https://data.geopf.fr https://geo.api.gouv.fr; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Maison Jayla · Espace Co-Hôte</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="fin1.js"></script>
 <script src="avis-commun.js"></script>
 <script src="academie.js"></script>
 <script src="channel-manager.js"></script>
 <script src="annonce-commun.js"></script>
+<link rel="stylesheet" href="charte.css">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root { --or-logo:#9A7A4C;
-  --jade: #542C35; --jade-mid: #6B3A45; --jade-light: #844C58;
-  --sauge: #8A7B7E; --beige: #E3D9CE; --or: #7D6139;
-  --ivoire: #F5EFE7; --blanc: #FBF8F3; --taupe: #B9A99A; --noyer: #5A4A4E;
-  --red: #C0392B; --redbg: #FDECEA; --green: #542C35; --greenbg: #F3E8E6;
-  --border: #E3D9CE; --ink: #241D1F; --ink2: #5A4A4E; --ink3: #6B5C5F;
+:root { --or-logo:var(--mj-dore);
+  --jade: var(--mj-bordeaux); --jade-mid: var(--mj-bordeaux-clair); --jade-light: #844C58;
+  --sauge: #6E4E55; --beige: var(--mj-filet); --or: var(--mj-dore);
+  --ivoire: var(--mj-ivoire); --blanc: var(--mj-ivoire-clair); --taupe: var(--mj-taupe); --noyer: var(--mj-texte-2);
+  --red: #C0392B; --redbg: #FDECEA; --green: var(--mj-bordeaux); --greenbg: var(--mj-bordeaux-voile);
+  --border: var(--mj-filet); --ink: #43222A; --ink2: var(--mj-texte-2); --ink3: var(--mj-texte-3);
   --sw: 240px; --th: 64px;
 }
-body { font-family: 'Manrope', sans-serif; background: var(--ivoire); color: var(--ink); font-size: 14px; line-height: 1.6; }
-h1,h2,h3,h4 { font-family: 'Cormorant Garamond', serif; font-weight: 400; }
+body { font-family: var(--mj-font-texte); background: var(--ivoire); color: var(--ink); font-size: 14px; line-height: 1.6; }
+h1,h2,h3,h4 { font-family: var(--mj-font-titre); font-weight: 400; }
 
 /* ── LOGIN ── */
 #login-screen {
@@ -36,7 +37,7 @@ h1,h2,h3,h4 { font-family: 'Cormorant Garamond', serif; font-weight: 400; }
   width: 100%; max-width: 420px;
   box-shadow: 0 32px 80px rgba(0,0,0,0.25);
 }
-.login-logo { font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--jade); letter-spacing: 0.08em; margin-bottom: 6px; }
+.login-logo { font-family: var(--mj-font-titre); font-size: 26px; color: var(--jade); letter-spacing: 0.08em; margin-bottom: 6px; }
 .login-logo em { color: var(--or-logo); font-style: italic; }
 .login-sub { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--taupe); margin-bottom: 36px; }
 .login-title { font-size: 28px; color: var(--jade); margin-bottom: 8px; }
@@ -46,14 +47,14 @@ h1,h2,h3,h4 { font-family: 'Cormorant Garamond', serif; font-weight: 400; }
 .form-group input {
   width: 100%; padding: 12px 14px;
   border: 1px solid var(--border); border-radius: 2px;
-  font-size: 14px; font-family: 'Manrope', sans-serif; background: var(--blanc);
+  font-size: 14px; font-family: var(--mj-font-texte); background: var(--blanc);
   outline: none; transition: border-color 0.2s;
 }
 .form-group input:focus { border-color: var(--jade); }
 .btn-jade {
   width: 100%; padding: 14px; background: var(--jade); color: white; border: none;
   border-radius: 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.14em;
-  text-transform: uppercase; cursor: pointer; transition: background 0.2s; font-family: 'Manrope', sans-serif;
+  text-transform: uppercase; cursor: pointer; transition: background 0.2s; font-family: var(--mj-font-texte);
 }
 .btn-jade:hover { background: var(--jade-mid); }
 .login-error { background: var(--redbg); color: var(--red); padding: 10px 14px; border-radius: 2px; font-size: 12px; margin-bottom: 16px; display: none; }
@@ -68,7 +69,7 @@ h1,h2,h3,h4 { font-family: 'Cormorant Garamond', serif; font-weight: 400; }
   display: flex; align-items: center; justify-content: space-between;
   padding: 0 1.5rem; border-bottom: 1px solid rgba(185,154,94,0.2);
 }
-.brand { font-family: 'Cormorant Garamond', serif; font-size: 18px; color: var(--ivoire); letter-spacing: 0.06em; }
+.brand { font-family: var(--mj-font-titre); font-size: 18px; color: var(--ivoire); letter-spacing: 0.06em; }
 .brand em { color: var(--or-logo); font-style: italic; }
 .topbar-right { display: flex; align-items: center; gap: 12px; }
 .user-info { text-align: right; }
@@ -78,12 +79,12 @@ h1,h2,h3,h4 { font-family: 'Cormorant Garamond', serif; font-weight: 400; }
   width: 36px; height: 36px; border-radius: 50%; background: var(--jade-mid);
   border: 2px solid rgba(185,154,94,0.4);
   display: flex; align-items: center; justify-content: center;
-  font-family: 'Cormorant Garamond', serif; font-size: 16px; color: var(--or); font-style: italic;
+  font-family: var(--mj-font-titre); font-size: 16px; color: var(--or); font-style: italic;
 }
 .btn-logout {
   background: none; border: 1px solid rgba(185,154,94,0.3); color: rgba(255,255,255,0.5);
   padding: 6px 12px; border-radius: 2px; font-size: 12px; letter-spacing: 0.1em;
-  text-transform: uppercase; cursor: pointer; font-family: 'Manrope', sans-serif;
+  text-transform: uppercase; cursor: pointer; font-family: var(--mj-font-texte);
   transition: all 0.2s;
 }
 .btn-logout:hover { border-color: var(--or); color: var(--or); }
@@ -98,7 +99,7 @@ h1,h2,h3,h4 { font-family: 'Cormorant Garamond', serif; font-weight: 400; }
   display: flex; align-items: center; gap: 9px; padding: 9px 1.25rem;
   font-size: 12px; color: rgba(247,243,237,0.6); cursor: pointer; border: none;
   background: none; width: 100%; text-align: left; border-left: 2px solid transparent;
-  transition: all 0.15s; font-family: 'Manrope', sans-serif; letter-spacing: 0.02em;
+  transition: all 0.15s; font-family: var(--mj-font-texte); letter-spacing: 0.02em;
 }
 .ni:hover { background: rgba(185,154,94,0.07); color: var(--ivoire); }
 .ni.active { color: #D9C29A; background: rgba(185,154,94,0.1); border-left-color: var(--or); font-weight: 500; }
@@ -117,7 +118,7 @@ h1,h2,h3,h4 { font-family: 'Cormorant Garamond', serif; font-weight: 400; }
 /* Cards KPI */
 .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 2rem; }
 .kpi-card { background: var(--blanc); border: 1px solid var(--border); border-radius: 4px; padding: 20px 24px; }
-.kpi-num { font-family: 'Cormorant Garamond', serif; font-size: 32px; color: var(--jade); line-height: 1; }
+.kpi-num { font-family: var(--mj-font-titre); font-size: 32px; color: var(--jade); line-height: 1; }
 .kpi-num.gold { color: var(--or); }
 .kpi-lbl { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink3); margin-top: 6px; }
 .kpi-sub { font-size: 12px; color: var(--noyer); margin-top: 4px; }
@@ -127,24 +128,24 @@ h1,h2,h3,h4 { font-family: 'Cormorant Garamond', serif; font-weight: 400; }
 .bien-card { background: var(--blanc); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
 .bien-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(84,44,53,0.08); }
 .bien-card-header { background: var(--jade); padding: 16px 20px; }
-.bien-card-title { font-family: 'Cormorant Garamond', serif; font-size: 18px; color: white; }
+.bien-card-title { font-family: var(--mj-font-titre); font-size: 18px; color: white; }
 .bien-card-adresse { font-size: 12px; color: rgba(255,255,255,0.55); margin-top: 3px; }
 .bien-card-body { padding: 16px 20px; }
 .bien-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; margin-bottom: 12px; }
 .bien-badge.mj { background: rgba(84,44,53,0.08); color: var(--jade); }
-.bien-badge.apporte { background: rgba(185,154,94,0.12); color: #8B6F3A; }
-.bien-commission { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--or); }
+.bien-badge.apporte { background: rgba(185,154,94,0.12); color: #7D6139; }
+.bien-commission { font-family: var(--mj-font-titre); font-size: 28px; color: var(--or); }
 .bien-commission-lbl { font-size: 12px; color: var(--ink3); margin-top: 2px; }
 .bien-actions { display: flex; gap: 8px; margin-top: 14px; }
 
 /* Boutons */
-.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; border: none; font-family: 'Manrope', sans-serif; transition: all 0.2s; text-decoration: none; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; border: none; font-family: var(--mj-font-texte); transition: all 0.2s; text-decoration: none; }
 .btn-primary { background: var(--jade); color: white; }
 .btn-primary:hover { background: var(--jade-mid); }
 .btn-outline { background: none; border: 1px solid var(--border); color: var(--noyer); }
 .btn-outline:hover { border-color: var(--jade); color: var(--jade); }
 .btn-or { background: var(--or); color: white; }
-.btn-or:hover { background: #8B6F3A; }
+.btn-or:hover { background: #7D6139; }
 .btn-sm { padding: 5px 12px; font-size: 12px; }
 
 /* Table */
@@ -170,19 +171,19 @@ tr:hover td { background: var(--ivoire); }
 
 /* Réseau filleuls */
 .filleul-card { background: var(--blanc); border: 1px solid var(--border); border-radius: 4px; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.filleul-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--jade); display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 18px; color: var(--or); font-style: italic; flex-shrink: 0; }
+.filleul-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--jade); display: flex; align-items: center; justify-content: center; font-family: var(--mj-font-titre); font-size: 18px; color: var(--or); font-style: italic; flex-shrink: 0; }
 .filleul-name { font-size: 14px; font-weight: 500; color: var(--jade); }
 .filleul-sub { font-size: 12px; color: var(--ink3); margin-top: 2px; }
 .filleul-comm { text-align: right; }
-.filleul-comm-num { font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--or); }
+.filleul-comm-num { font-family: var(--mj-font-titre); font-size: 22px; color: var(--or); }
 .filleul-comm-lbl { font-size: 12px; color: var(--ink3); }
 
 /* Profil */
 .profil-card { background: var(--blanc); border: 1px solid var(--border); border-radius: 4px; padding: 32px; max-width: 560px; }
-.profil-avatar-lg { width: 72px; height: 72px; border-radius: 50%; background: var(--jade); display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 32px; color: var(--or); font-style: italic; margin-bottom: 20px; }
+.profil-avatar-lg { width: 72px; height: 72px; border-radius: 50%; background: var(--jade); display: flex; align-items: center; justify-content: center; font-family: var(--mj-font-titre); font-size: 32px; color: var(--or); font-style: italic; margin-bottom: 20px; }
 .profil-field { margin-bottom: 16px; }
 .profil-field label { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--noyer); margin-bottom: 5px; }
-.profil-field input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 2px; font-size: 13px; font-family: 'Manrope', sans-serif; background: var(--ivoire); outline: none; }
+.profil-field input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 2px; font-size: 13px; font-family: var(--mj-font-texte); background: var(--ivoire); outline: none; }
 .profil-field input:focus { border-color: var(--jade); }
 
 /* Ambassadeur banner */
@@ -191,14 +192,14 @@ tr:hover td { background: var(--ivoire); }
   border-radius: 4px; padding: 24px 28px; margin-bottom: 1.5rem;
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
 }
-.amb-title { font-family: 'Cormorant Garamond', serif; font-size: 22px; color: white; }
+.amb-title { font-family: var(--mj-font-titre); font-size: 22px; color: white; }
 .amb-sub { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 4px; font-weight: 300; }
 .amb-badge { background: rgba(185,154,94,0.2); border: 1px solid rgba(185,154,94,0.4); color: var(--or); padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
 
 /* Statut badge */
 .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
 .badge-online { background: var(--greenbg); color: var(--jade); }
-.badge-attente { background: rgba(185,154,94,0.12); color: #8B6F3A; }
+.badge-attente { background: rgba(185,154,94,0.12); color: #7D6139; }
 .badge-pause { background: rgba(216,199,174,0.3); color: var(--noyer); }
 
 /* Loading */
@@ -253,7 +254,7 @@ tr:hover td { background: var(--ivoire); }
   .mt-btn {
     flex: 1; background: none; border: none; cursor: pointer;
     padding: 9px 2px 8px; display: flex; flex-direction: column; align-items: center; gap: 3px;
-    color: rgba(247,243,237,0.55); font-family: 'Manrope', sans-serif;
+    color: rgba(247,243,237,0.55); font-family: var(--mj-font-texte);
     font-size: 12px; letter-spacing: 0.04em; border-top: 2px solid transparent;
   }
   .mt-btn .mt-ico { font-size: 18px; line-height: 1; }
@@ -275,7 +276,7 @@ tr:hover td { background: var(--ivoire); }
   .md-item {
     display: flex; align-items: center; gap: 12px; width: 100%;
     padding: 13px 22px; background: none; border: none; cursor: pointer;
-    font-family: 'Manrope', sans-serif; font-size: 14px; color: var(--ink2); text-align: left;
+    font-family: var(--mj-font-texte); font-size: 14px; color: var(--ink2); text-align: left;
   }
   .md-item:active { background: var(--ivoire); }
   .md-item .md-ico { font-size: 18px; }
@@ -292,7 +293,7 @@ tr:hover td { background: var(--ivoire); }
 .ac-mod.sel { border-color: var(--jade); box-shadow: inset 3px 0 0 var(--jade); }
 .ac-mod[disabled] { cursor: default; background: var(--ivoire); }
 .ac-mod-num { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink3); }
-.ac-mod-t { font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--jade); line-height: 1.2; margin: 2px 0 4px; }
+.ac-mod-t { font-family: var(--mj-font-titre); font-size: 22px; color: var(--jade); line-height: 1.2; margin: 2px 0 4px; }
 .ac-mod-r { font-size: 13px; color: var(--ink2); }
 .ac-mod-pied { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--ink3); }
 .ac-etat { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 10px; background: var(--greenbg); color: var(--jade); }
@@ -306,8 +307,8 @@ tr:hover td { background: var(--ivoire); }
 .ac-som button.on { color: var(--jade); font-weight: 600; border-left-color: var(--jade); background: var(--blanc); }
 .ac-sec { background: var(--blanc); border: 1px solid var(--border); border-radius: 4px; padding: 1.5rem 1.75rem; margin-bottom: 1rem; scroll-margin-top: calc(var(--th) + 16px); }
 .ac-sec h2 { font-size: 26px; color: var(--jade); margin-bottom: .75rem; }
-.ac-sec h2 small { font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: .12em; color: var(--ink3); display: block; text-transform: uppercase; }
-.ac-sec h3 { font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 600; color: var(--jade); margin: 1.25rem 0 .5rem; }
+.ac-sec h2 small { font-family: var(--mj-font-texte); font-size: 12px; font-weight: 600; letter-spacing: .12em; color: var(--ink3); display: block; text-transform: uppercase; }
+.ac-sec h3 { font-family: var(--mj-font-texte); font-size: 15px; font-weight: 600; color: var(--jade); margin: 1.25rem 0 .5rem; }
 .ac-sec p, .ac-sec li { font-size: 14px; color: var(--ink); }
 .ac-sec p { margin-bottom: .75rem; }
 .ac-sec ul, .ac-sec ol { padding-left: 1.25rem; margin-bottom: .75rem; }
@@ -359,7 +360,7 @@ tr:hover td { background: var(--ivoire); }
 .td-filtres { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
 .td-filtres select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; }
 .td-groupe { margin-bottom: 1.25rem; }
-.td-groupe h2 { font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 700; color: var(--ink2); margin-bottom: 8px; }
+.td-groupe h2 { font-family: var(--mj-font-texte); font-size: 14px; font-weight: 700; color: var(--ink2); margin-bottom: 8px; }
 .td-groupe h2.retard { color: var(--red); }
 .td-item { display: flex; align-items: flex-start; gap: 12px; padding: 11px 14px; background: var(--blanc); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px; }
 .td-item input[type=checkbox] { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--jade); flex: none; }
@@ -399,7 +400,7 @@ tr:hover td { background: var(--ivoire); }
   .main { margin-left: 0; padding-top: 0; }
   .view { display: none !important; }
   #facture { display: block; padding: 0; font-size: 12px; color: #000; }
-  #facture h2 { font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--jade); }
+  #facture h2 { font-family: var(--mj-font-titre); font-size: 26px; color: var(--jade); }
   #facture table { width: 100%; border-collapse: collapse; margin: 20px 0; }
   #facture th { background: var(--jade); color: white; padding: 8px; font-size: 10px; }
   #facture td { border-bottom: 1px solid var(--border); padding: 8px; }
@@ -415,11 +416,11 @@ tr:hover td { background: var(--ivoire); }
 /* ═══ SIMULATEUR (identique à l'intranet) ═══ */
 /* PAGE HEADER */
 .ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.75rem;gap:16px;flex-wrap:wrap;}
-.ph h1{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;line-height:1.15;color:var(--ink);}
+.ph h1{font-family:var(--mj-font-titre);font-size:28px;font-weight:300;line-height:1.15;color:var(--ink);}
 .ph h1 em{font-style:italic;color:var(--jade);}
 .ph p{font-size:12px;color:var(--ink3);margin-top:5px;font-weight:300;}
 .sc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.25rem;box-shadow:0 1px 3px rgba(42,31,21,0.05);transition:box-shadow 0.2s;}
-.sc-n{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:400;line-height:1;}
+.sc-n{font-family:var(--mj-font-titre);font-size:28px;font-weight:400;line-height:1;}
 .sc-l{font-size:12px;color:var(--ink3);margin-top:4px;}
 .sc.cg .sc-n{color:var(--jade);}
 .sc.co .sc-n{color:var(--ora);}
@@ -435,7 +436,7 @@ tr:hover td { background: var(--ivoire); }
 .callout{display:flex;gap:10px;padding:0.8rem 1rem;border-radius:8px;font-size:13px;margin:0.75rem 0;line-height:1.6;}
 .ct-tip{background:var(--bronze-bg);border-left:3px solid var(--bronze);}
 .callout strong{font-weight:500;display:block;margin-bottom:2px;}
-.fl{font-family:'Manrope',sans-serif !important;}
+.fl{font-family:var(--mj-font-texte) !important;}
 /* ── SIMULATEUR STEPS ── */
 .sim-step{flex:1;padding:14px 10px;text-align:center;cursor:pointer;border-right:1px solid var(--border);transition:all 0.2s;opacity:0.5}
 .sim-step:last-child{border-right:none}
@@ -466,9 +467,9 @@ tr:hover td { background: var(--ivoire); }
 <!-- LOGIN -->
 <div id="login-screen">
   <div class="login-card">
-    <div class="login-logo">Maison <em>Jayla</em></div>
+    <div class="login-logo mj-marque">Maison Jayla</div>
     <div class="login-sub">Espace Co-Hôte Partenaire</div>
-    <a href="./" style="display:inline-block;margin:4px 0 10px;color:#542C35;font-size:15px;font-weight:600;text-decoration:none;font-family:'Manrope',sans-serif">← Retour à l'accueil</a>
+    <a href="./" style="display:inline-block;margin:4px 0 10px;color:#542C35;font-size:15px;font-weight:600;text-decoration:none;font-family:'Montserrat',sans-serif">← Retour à l'accueil</a>
     <h2 class="login-title">Connexion</h2>
     <p class="login-desc">Accédez à votre tableau de bord personnel</p>
     <div id="login-error" class="login-error"></div>
@@ -488,7 +489,7 @@ tr:hover td { background: var(--ivoire); }
 <!-- APP -->
 <div id="app">
   <div class="topbar">
-    <span class="brand">Maison <em>Jayla</em></span>
+    <span class="brand mj-marque">Maison Jayla</span>
     <div class="topbar-right">
       <div class="user-info">
         <div class="user-name" id="tb-name">—</div>
@@ -544,7 +545,7 @@ tr:hover td { background: var(--ivoire); }
     <div class="view active" id="view-dashboard">
       <div class="ph">
         <div>
-          <h1>Bonjour <em id="dash-prenom">—</em> 👋</h1>
+          <h1>Bonjour <em id="dash-prenom">—</em></h1>
           <p id="dash-sub">Tableau de bord · Maison Jayla Co-Hôte</p>
         </div>
         <div id="ambassadeur-badge" style="display:none">
@@ -3341,25 +3342,25 @@ function genererPDFSimulation() {
 <head>
 <meta charset="UTF-8">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Manrope:wght@300;400;500;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Montserrat:wght@300;400;500;600;700&display=swap');
   *{margin:0;padding:0;box-sizing:border-box;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;color-adjust:exact !important}
   @page{size:A4;margin:0}
   @media print{body{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}}
-  body{font-family:'Manrope',sans-serif;color:#30282A;background:white;font-size:12px}
+  body{font-family:'Montserrat',sans-serif;color:#43222A;background:white;font-size:12px}
   .page{width:210mm;min-height:297mm;padding:12mm 14mm;margin:0 auto}
   .header{background:#542C35;padding:16px 20px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-  .logo{font-family:'Cormorant Garamond',serif;font-size:28px;color:white;letter-spacing:0.06em}
-  .logo em{color:#9A7A4C;font-style:italic}
+  .logo{font-family:'Cormorant Garamond',serif;font-size:22px;color:#F5EFE7;letter-spacing:0.3em;text-transform:uppercase}
+  .logo em{color:inherit;font-style:normal}
   .header-right{text-align:right;font-size:11px;color:rgba(255,255,255,0.6)}
   .header-right strong{color:white;display:block;font-size:13px;margin-bottom:2px}
   .title-block{margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #E3D9CE}
   h1{font-family:'Cormorant Garamond',serif;font-size:26px;color:#542C35;font-weight:300}
-  h1 em{color:#9A7A4C}
-  .meta{font-size:11px;color:#8A7B7E;margin-top:4px}
+  h1 em{color:#7D6139}
+  .meta{font-size:11px;color:#6E4E55;margin-top:4px}
   .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
   .kpi{background:#F5EFE7;border-radius:8px;padding:12px;text-align:center}
   .kpi-val{font-family:'Cormorant Garamond',serif;font-size:22px;color:#542C35;font-weight:300}
-  .kpi-label{font-size:9px;color:#8A7B7E;text-transform:uppercase;letter-spacing:0.1em;margin-top:3px}
+  .kpi-label{font-size:9px;color:#6E4E55;text-transform:uppercase;letter-spacing:0.1em;margin-top:3px}
   table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:11px}
   th{background:#542C35;color:white;padding:7px 8px;text-align:center}
   th:first-child{text-align:left;border-radius:4px 0 0 0}
@@ -3373,9 +3374,9 @@ function genererPDFSimulation() {
   .sc-optimiste{background:#FDF5E9;border:1px solid #DCC6A6}
   .sc-val{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300}
   .sc-label{font-size:9px;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px}
-  .footer{margin-top:auto;padding-top:12px;border-top:1px solid #E3D9CE;display:flex;justify-content:space-between;font-size:10px;color:#8A7B7E}
+  .footer{margin-top:auto;padding-top:12px;border-top:1px solid #E3D9CE;display:flex;justify-content:space-between;font-size:10px;color:#6E4E55}
   .badge{display:inline-block;padding:2px 6px;border-radius:10px;font-size:9px;font-weight:600;color:white}
-  .note{background:#F3E8E6;border:1px solid #DCC8CA;border-radius:6px;padding:10px 12px;font-size:10px;color:#5A4A4E;margin-bottom:16px;line-height:1.6}
+  .note{background:#F3E8E6;border:1px solid #DCC8CA;border-radius:6px;padding:10px 12px;font-size:10px;color:#5E3D45;margin-bottom:16px;line-height:1.6}
   tr.total-row{background:#542C35;color:white;font-weight:600}
   tr.total-row td{color:white;border:none}
 </style>
@@ -3383,7 +3384,7 @@ function genererPDFSimulation() {
 <body>
 <div class="page">
   <div class="header">
-    <div class="logo">Maison <em>Jayla</em></div>
+    <div class="logo">Maison Jayla</div>
     <div class="header-right">
       <strong>Simulation de revenus locatifs</strong>
       Préparé le ${d.date} · Confidentiel
@@ -3422,8 +3423,8 @@ function genererPDFSimulation() {
         <td style="text-align:center">${r.nuits}</td>
         <td style="text-align:center">${r.prix}€</td>
         <td style="text-align:center">${r.ca.toLocaleString('fr-FR')}€</td>
-        <td style="text-align:center;color:#8A8177">-${r.commAirbnb.toLocaleString('fr-FR')}€</td>
-        <td style="text-align:center;color:#9A7A4C">-${r.commMJ.toLocaleString('fr-FR')}€</td>
+        <td style="text-align:center;color:#6E4E55">-${r.commAirbnb.toLocaleString('fr-FR')}€</td>
+        <td style="text-align:center;color:#7D6139">-${r.commMJ.toLocaleString('fr-FR')}€</td>
         <td style="text-align:right;font-weight:600;color:#542C35">${r.netProprio.toLocaleString('fr-FR')}€</td>
       </tr>`).join('')}
     </tbody>
@@ -3443,11 +3444,11 @@ function genererPDFSimulation() {
 
   <div class="sc-grid">
     <div class="sc-card sc-prudent">
-      <div class="sc-label" style="color:#8A7B7E">😐 Scénario prudent</div>
+      <div class="sc-label" style="color:#6E4E55">😐 Scénario prudent</div>
       <div class="sc-val">${d.prudent.ca.toLocaleString('fr-FR')}€</div>
-      <div style="font-size:9px;color:#8A7B7E;margin-top:2px">CA annuel (taux -20%)</div>
+      <div style="font-size:9px;color:#6E4E55;margin-top:2px">CA annuel (taux -20%)</div>
       <div class="sc-val" style="font-size:16px;margin-top:8px">${d.prudent.net.toLocaleString('fr-FR')}€</div>
-      <div style="font-size:9px;color:#8A7B7E">Net propriétaire</div>
+      <div style="font-size:9px;color:#6E4E55">Net propriétaire</div>
     </div>
     <div class="sc-card sc-realiste">
       <div class="sc-label" style="color:#542C35">✅ Scénario réaliste</div>
@@ -3457,31 +3458,31 @@ function genererPDFSimulation() {
       <div style="font-size:9px;color:#542C35">Net propriétaire</div>
     </div>
     <div class="sc-card sc-optimiste">
-      <div class="sc-label" style="color:#6E5434">🚀 Scénario optimiste</div>
-      <div class="sc-val" style="color:#9A7A4C">${d.optimist.ca.toLocaleString('fr-FR')}€</div>
-      <div style="font-size:9px;color:#6E5434;margin-top:2px">CA annuel (taux +15%)</div>
-      <div class="sc-val" style="font-size:16px;margin-top:8px;color:#9A7A4C">${d.optimist.net.toLocaleString('fr-FR')}€</div>
-      <div style="font-size:9px;color:#6E5434">Net propriétaire</div>
+      <div class="sc-label" style="color:#7D6139">🚀 Scénario optimiste</div>
+      <div class="sc-val" style="color:#7D6139">${d.optimist.ca.toLocaleString('fr-FR')}€</div>
+      <div style="font-size:9px;color:#7D6139;margin-top:2px">CA annuel (taux +15%)</div>
+      <div class="sc-val" style="font-size:16px;margin-top:8px;color:#7D6139">${d.optimist.net.toLocaleString('fr-FR')}€</div>
+      <div style="font-size:9px;color:#7D6139">Net propriétaire</div>
     </div>
   </div>
 
-    <div style="margin:16px 0;padding:14px 18px;background:#F7F4EF;border-radius:8px">
+    <div style="margin:16px 0;padding:14px 18px;background:#FBF8F3;border-radius:8px">
     <div style="font-size:13px;font-weight:600;color:#542C35;margin-bottom:10px">Du chiffre d'affaires à votre revenu net</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px">
       <tr><td style="padding:5px 0">Chiffre d'affaires brut (loyers voyageurs)</td><td style="text-align:right;font-weight:600">${d.totalCA.toLocaleString('fr-FR')}€</td></tr>
-      ${d.tauxPF > 0 ? `<tr><td style="padding:5px 0;color:#8A8177">− Frais de plateforme (${String(d.tauxPF).replace('.',',')}%)</td><td style="text-align:right;color:#8A8177">-${Math.round(d.totalCA*d.tauxPF/100).toLocaleString('fr-FR')}€</td></tr>` : ''}
-      ${d.tauxPF > 0 ? `<tr><td style="padding:5px 0;border-top:1px solid #E0D8C8">= Revenu encaissé</td><td style="text-align:right;border-top:1px solid #E0D8C8">${(d.totalCA-Math.round(d.totalCA*d.tauxPF/100)).toLocaleString('fr-FR')}€</td></tr>` : ''}
-      <tr><td style="padding:5px 0;color:#9A7A4C">− Honoraires Maison Jayla (${d.tauxMJ}% HT)</td><td style="text-align:right;color:#9A7A4C">-${(d.totalCA-Math.round(d.totalCA*d.tauxPF/100)-d.totalNet).toLocaleString('fr-FR')}€</td></tr>
+      ${d.tauxPF > 0 ? `<tr><td style="padding:5px 0;color:#6E4E55">− Frais de plateforme (${String(d.tauxPF).replace('.',',')}%)</td><td style="text-align:right;color:#6E4E55">-${Math.round(d.totalCA*d.tauxPF/100).toLocaleString('fr-FR')}€</td></tr>` : ''}
+      ${d.tauxPF > 0 ? `<tr><td style="padding:5px 0;border-top:1px solid #E3D9CE">= Revenu encaissé</td><td style="text-align:right;border-top:1px solid #E3D9CE">${(d.totalCA-Math.round(d.totalCA*d.tauxPF/100)).toLocaleString('fr-FR')}€</td></tr>` : ''}
+      <tr><td style="padding:5px 0;color:#7D6139">− Honoraires Maison Jayla (${d.tauxMJ}% HT)</td><td style="text-align:right;color:#7D6139">-${(d.totalCA-Math.round(d.totalCA*d.tauxPF/100)-d.totalNet).toLocaleString('fr-FR')}€</td></tr>
       <tr><td style="padding:7px 0;border-top:2px solid #542C35;font-weight:700;color:#542C35">= Votre revenu net</td><td style="text-align:right;border-top:2px solid #542C35;font-weight:700;font-size:15px;color:#542C35">${d.totalNet.toLocaleString('fr-FR')}€</td></tr>
     </table>
-    <div style="font-size:9.5px;color:#8A8177;margin-top:8px;line-height:1.5">Hors charges propriétaire (taxe de séjour, charges courantes, assurance, fiscalité). Les frais de ménage sont refacturés au voyageur.</div>
+    <div style="font-size:9.5px;color:#6E4E55;margin-top:8px;line-height:1.5">Hors charges propriétaire (taxe de séjour, charges courantes, assurance, fiscalité). Les frais de ménage sont refacturés au voyageur.</div>
   </div>
 
 ${(document.getElementById('pdf-show-confiance')?.checked && d.confiance) ? `
-  <div style="margin:16px 0;padding:12px 16px;background:#F7F4EF;border:1px solid #E0D8C8;border-radius:8px">
+  <div style="margin:16px 0;padding:12px 16px;background:#FBF8F3;border:1px solid #E3D9CE;border-radius:8px">
     <div style="font-size:13px;font-weight:600;color:#542C35;margin-bottom:4px">${d.confiance.icone} Indice de confiance de l'estimation</div>
-    <div style="font-size:12px;color:#5A4A4E">${d.confiance.texte}</div>
-    ${d.geoDetail && d.geoDetail.length ? '<div style="font-size:11px;color:#8A8278;margin-top:6px">Ajustements localisation : ' + d.geoDetail.join(' · ') + '</div>' : ''}
+    <div style="font-size:12px;color:#5E3D45">${d.confiance.texte}</div>
+    ${d.geoDetail && d.geoDetail.length ? '<div style="font-size:11px;color:#6E4E55;margin-top:6px">Ajustements localisation : ' + d.geoDetail.join(' · ') + '</div>' : ''}
   </div>` : ''}
 
   <div class="note">
@@ -4227,16 +4228,16 @@ async function statuerDocument(id, statut) {
 <div id="reset-screen" style="display:none;position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center;background:#542C35;padding:20px">
   <div style="background:#FBF8F3;border-radius:6px;padding:36px 30px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
     <div style="font-family:'Cormorant Garamond',serif;font-size:30px;color:#542C35;text-align:center">Maison <em style="color:#7D6139">Jayla</em></div>
-    <h2 style="font-family:'Cormorant Garamond',serif;font-size:21px;color:#5A4A4E;text-align:center;margin:22px 0 4px;font-weight:500">Nouveau mot de passe</h2>
-    <p style="text-align:center;font-size:12.5px;color:#8A8177;margin-bottom:20px">Choisissez un mot de passe d'au moins 8 caractères</p>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-size:21px;color:#5E3D45;text-align:center;margin:22px 0 4px;font-weight:500">Nouveau mot de passe</h2>
+    <p style="text-align:center;font-size:12.5px;color:#6E4E55;margin-bottom:20px">Choisissez un mot de passe d'au moins 8 caractères</p>
     <div id="reset-error" style="display:none;background:#FBEAE8;border-left:3px solid #C0392B;color:#9B2C22;padding:10px 12px;border-radius:3px;font-size:12.5px;margin-bottom:14px"></div>
     <div style="margin-bottom:14px">
       <label style="display:block;font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#542C35;margin-bottom:6px">Nouveau mot de passe</label>
-      <input type="password" id="reset-pass1" placeholder="••••••••" style="width:100%;padding:11px 13px;font-size:14px;font-family:inherit;border:1px solid #E0D4C8;border-radius:3px;background:#F5EFE7;color:#5A4A4E">
+      <input type="password" id="reset-pass1" placeholder="••••••••" style="width:100%;padding:11px 13px;font-size:14px;font-family:inherit;border:1px solid #E0D4C8;border-radius:3px;background:#F5EFE7;color:#5E3D45">
     </div>
     <div style="margin-bottom:14px">
       <label style="display:block;font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#542C35;margin-bottom:6px">Confirmer</label>
-      <input type="password" id="reset-pass2" placeholder="••••••••" style="width:100%;padding:11px 13px;font-size:14px;font-family:inherit;border:1px solid #E0D4C8;border-radius:3px;background:#F5EFE7;color:#5A4A4E">
+      <input type="password" id="reset-pass2" placeholder="••••••••" style="width:100%;padding:11px 13px;font-size:14px;font-family:inherit;border:1px solid #E0D4C8;border-radius:3px;background:#F5EFE7;color:#5E3D45">
     </div>
     <button id="reset-btn" onclick="validerNouveauMdp()" style="width:100%;padding:13px;margin-top:8px;cursor:pointer;background:#542C35;color:#F5EFE7;border:none;border-radius:3px;font-family:inherit;font-size:13px;font-weight:600;letter-spacing:0.06em">Enregistrer →</button>
   </div>

@@ -1,0 +1,37 @@
+/* ══ Charte Maison Jayla — source unique des couleurs et des polices ══
+   Référence : DIRECTION-MARKETING-Maison-Jayla.md (charte validée par Mélanie).
+   Toutes les pages de l'intranet chargent ce fichier en premier ; leurs anciennes variables
+   (--jade, --ink, --gold…) et la couche ui-2026.css pointent vers ces valeurs.
+   Pour changer une couleur ou une police partout : la changer ICI uniquement. */
+:root {
+  /* Couleurs de la charte */
+  --mj-bordeaux: #542C35;
+  --mj-bordeaux-profond: #43222A;
+  --mj-ivoire: #F5EFE7;
+  --mj-ivoire-clair: #FBF8F3;
+  --mj-taupe: #B9A99A;
+  --mj-dore: #7D6139;               /* petits textes dorés sur fond clair (contraste 5,1:1) */
+  --mj-dore-sur-bordeaux: #D9C29A;  /* petits textes dorés sur bordeaux (contraste 6,8:1) */
+  --mj-champagne: #C5A477;          /* grands titres sur bordeaux et filets uniquement */
+
+  /* Teintes dérivées de la charte (pour le texte courant, les filets et les fonds doux) */
+  --mj-texte: #43222A;              /* = bordeaux profond, contraste 12,3:1 sur ivoire */
+  --mj-texte-2: #5E3D45;            /* bordeaux sombre, textes secondaires, 8,4:1 */
+  --mj-texte-3: #6E4E55;            /* bordeaux adouci, légendes, 6,4:1 */
+  --mj-filet: #E3D9CE;              /* taupe très clair */
+  --mj-filet-fort: #D4C6B8;
+  --mj-bordeaux-voile: #F3E8E6;     /* fond doux bordeaux (élément survolé, pastille) */
+  --mj-bordeaux-clair: #6B3A45;     /* survol des boutons bordeaux */
+
+  /* Polices de la charte */
+  --mj-font-titre: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --mj-font-texte: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Nom de la maison en lettres espacées (tient lieu de logo tant que le logo n'est pas choisi) */
+.mj-marque { font-family: var(--mj-font-titre) !important; font-style: normal !important; text-transform: uppercase !important; letter-spacing: .32em !important; font-weight: 500 !important; white-space: nowrap; }
+.mj-marque em { font-style: normal !important; color: inherit !important; }
+.login-logo.mj-marque, .loading-logo.mj-marque { font-size: 22px !important; }
+
+/* Les champs et boutons héritent de la police du texte (sinon le navigateur impose Arial) */
+button, input, select, textarea { font-family: inherit; }

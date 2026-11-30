@@ -5,25 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://lvfncstosaaqgtfozthw.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Maison Jayla · Assistant</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="charte.css">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root { --or-logo:#9A7A4C;
-  --jade:    #542C35;
-  --jade-mid:#6B3A45;
-  --or:      #7D6139;
-  --ivoire:  #F5EFE7;
-  --blanc:   #FBF8F3;
-  --border:  #E3D9CE;
-  --ink:     #30282A;
-  --ink2:    #5A4A4E;
-  --ink3:    #6B5C5F;
-  --noyer:   #5A4A4E;
+:root { --or-logo:var(--mj-dore);
+  --jade:    var(--mj-bordeaux);
+  --jade-mid:var(--mj-bordeaux-clair);
+  --or:      var(--mj-dore);
+  --ivoire:  var(--mj-ivoire);
+  --blanc:   var(--mj-ivoire-clair);
+  --border:  var(--mj-filet);
+  --ink:     var(--mj-texte);
+  --ink2:    var(--mj-texte-2);
+  --ink3:    var(--mj-texte-3);
+  --noyer:   var(--mj-texte-2);
 }
 html, body {
   height: 100%;
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--mj-font-texte);
   background: var(--ivoire);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
@@ -47,13 +48,13 @@ html, body {
   background: rgba(255,255,255,0.12);
   border: 1.5px solid rgba(165,124,82,0.5);
   display: flex; align-items: center; justify-content: center;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--mj-font-titre);
   font-size: 18px; color: #D9C29A;
   font-style: italic; flex-shrink: 0;
 }
 .header-info { flex: 1; min-width: 0; }
 .header-name {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--mj-font-titre);
   font-size: 17px; font-weight: 400;
   color: white; letter-spacing: 0.04em;
 }
@@ -96,7 +97,7 @@ html, body {
   width: 30px; height: 30px; border-radius: 50%;
   background: var(--jade); flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--mj-font-titre);
   font-size: 13px; color: var(--or); font-style: italic;
 }
 
@@ -157,7 +158,7 @@ html, body {
   border: 1px solid var(--border);
   background: var(--blanc);
   font-size: 12px; color: var(--noyer);
-  cursor: pointer; font-family: 'Manrope', sans-serif;
+  cursor: pointer; font-family: var(--mj-font-texte);
   transition: all 0.15s; flex-shrink: 0;
 }
 .sug-btn:hover, .sug-btn:active {
@@ -181,7 +182,7 @@ html, body {
   border-radius: 22px;
   padding: 10px 16px;
   font-size: 14px;
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--mj-font-texte);
   background: var(--ivoire);
   color: var(--ink);
   resize: none;
@@ -229,7 +230,7 @@ html, body {
   background: var(--jade);
 }
 .loading-logo {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--mj-font-titre);
   font-size: 36px; color: white;
   letter-spacing: 0.08em;
 }
@@ -259,7 +260,7 @@ html, body {
   text-align: center;
 }
 .error-icon { font-size: 48px; }
-.error-title { font-family: 'Cormorant Garamond', serif; font-size: 24px; color: var(--jade); }
+.error-title { font-family: var(--mj-font-titre); font-size: 24px; color: var(--jade); }
 .error-sub { font-size: 14px; color: var(--ink3); line-height: 1.6; }
 
 /* ── FOOTER ── */
@@ -310,7 +311,7 @@ html, body {
   text-align: center;
 }
 .modal-share-title {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--mj-font-titre);
   font-size: 22px; color: var(--jade);
   margin-bottom: 8px;
 }
@@ -332,7 +333,7 @@ html, body {
   border-radius: 8px;
   border: none; cursor: pointer;
   font-size: 12px; font-weight: 500;
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--mj-font-texte);
 }
 .btn-copy-url { background: var(--jade); color: white; }
 .btn-close-modal { background: var(--ivoire); color: var(--noyer); border: 1px solid var(--border) !important; }
@@ -342,7 +343,7 @@ html, body {
 
 <!-- Loading -->
 <div id="loading-screen">
-  <div class="loading-logo">Maison <em>Jayla</em></div>
+  <div class="loading-logo mj-marque">Maison Jayla</div>
   <div class="loading-sub">Assistant voyageur</div>
   <div class="loading-spinner"></div>
 </div>
@@ -360,7 +361,7 @@ html, body {
   <div class="header">
     <div class="header-avatar">MJ</div>
     <div class="header-info">
-      <div class="header-name">Maison <em>Jayla</em> · Assistant</div>
+      <div class="header-name"><span class="mj-marque">Maison Jayla</span> · Assistant</div>
       <div class="header-sub" id="header-bien">Chargement…</div>
     </div>
     <div class="header-status">

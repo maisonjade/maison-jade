@@ -14,26 +14,27 @@
 <meta name="apple-mobile-web-app-title" content="TO DO">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="../charte.css">
 <style>
-:root{ --or-logo:#9A7A4C;
-  --jade:#542C35; --jade-mid:#6B3A45; --ivoire:#F5EFE7; --blanc:#FBF8F3; --beige:#E3D9CE; --or:#7D6139;
-  --bg:#F5EFE7; --surface:#FBF8F3; --ink:#241D1F; --muted:#6E5F62; --line:#E3D9CE;
-  --accent:#542C35; --accent-ink:#FFFFFF; --band-ink:#FFFFFF;
+:root{ --or-logo:var(--mj-dore);
+  --jade:var(--mj-bordeaux); --jade-mid:var(--mj-bordeaux-clair); --ivoire:var(--mj-ivoire); --blanc:var(--mj-ivoire-clair); --beige:var(--mj-filet); --or:var(--mj-dore);
+  --bg:var(--mj-ivoire); --surface:var(--mj-ivoire-clair); --ink:#43222A; --muted:#6E5F62; --line:var(--mj-filet);
+  --accent:var(--mj-bordeaux); --accent-ink:#FFFFFF; --band-ink:#FFFFFF;
   --warn:#B3261E; --warn-soft:#FBE9E7;
   --imm:#1F5FA8; --imm-soft:#E4EEFA;
   --con:#8A2136; --con-soft:#F7E6EA;
   --per:#22754D; --per-soft:#E3F3EA;
   --pro:#5B45A0; --pro-soft:#ECE8F8;
   --display:"Cormorant Garamond",Georgia,serif;
-  --body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#16110F; --surface:#221B1C; --ink:#F1E9E2; --muted:#B3A4A0; --line:#3A2F31;
-    --accent:#E9C9CF; --accent-ink:#16110F; --band-ink:#16110F;
+    --bg:#43222A; --surface:#221B1C; --ink:#F1E9E2; --muted:#B3A4A0; --line:#3A2F31;
+    --accent:#E9C9CF; --accent-ink:#43222A; --band-ink:#43222A;
     --warn:#FF8A80; --warn-soft:#3A1E1E;
     --imm:#6FA8E8; --imm-soft:#1B2A40;
     --con:#E58A9C; --con-soft:#3A1F27;
@@ -43,8 +44,8 @@
   }
 }
 :root[data-theme="dark"]{
-  --bg:#16110F; --surface:#221B1C; --ink:#F1E9E2; --muted:#B3A4A0; --line:#3A2F31;
-  --accent:#E9C9CF; --accent-ink:#16110F; --band-ink:#16110F;
+  --bg:#43222A; --surface:#221B1C; --ink:#F1E9E2; --muted:#B3A4A0; --line:#3A2F31;
+  --accent:#E9C9CF; --accent-ink:#43222A; --band-ink:#43222A;
   --warn:#FF8A80; --warn-soft:#3A1E1E;
   --imm:#6FA8E8; --imm-soft:#1B2A40;
   --con:#E58A9C; --con-soft:#3A1F27;
@@ -81,12 +82,12 @@ button,input,select{font:inherit;color:inherit}
 
 /* Connexion */
 .login{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:linear-gradient(135deg,var(--jade) 0%,var(--jade-mid) 100%)}
-.login-card{background:var(--blanc);color:#241D1F;border-radius:16px;padding:28px 22px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
+.login-card{background:var(--blanc);color:#43222A;border-radius:16px;padding:28px 22px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
 .login-card .brand{font-family:var(--display);font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--jade)}
 .login-card h1{font-size:30px;color:var(--jade)}
-.login-card p{margin:0;color:#5A4A4E;font-size:14px}
-.login-card label{font-size:12px;color:#5A4A4E;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:4px}
-.login-card input{width:100%;border:1px solid #E3D9CE;background:#fff;border-radius:10px;padding:12px;font-size:16px;color:#241D1F}
+.login-card p{margin:0;color:#5E3D45;font-size:14px}
+.login-card label{font-size:12px;color:#5E3D45;text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:4px}
+.login-card input{width:100%;border:1px solid #E3D9CE;background:#fff;border-radius:10px;padding:12px;font-size:16px;color:#43222A}
 .login-card .btn{width:100%;padding:14px;font-size:15px;background:var(--jade);color:#fff}
 .login-err{color:#B3261E;font-size:13px;min-height:1em}
 

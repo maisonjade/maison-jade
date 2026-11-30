@@ -5,34 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://lvfncstosaaqgtfozthw.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Maison Jayla · Espace Propriétaire</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="fin1.js"></script>
+<link rel="stylesheet" href="charte.css">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{ --or-logo:#9A7A4C;
-  --jade:#542C35;--jade-mid:#6B3A45;--jade-bg:#F3E8E6;--jade-bd:#DCC8CA;
-  --or:#7D6139;--or-bg:#F5EDE3;--or-bd:#DCC6A6;
-  --ivoire:#F5EFE7;--blanc:#FBF8F3;--border:#E3D9CE;
-  --ink:#30282A;--ink2:#5A4A4E;--ink3:#6B5C5F;--noyer:#5A4A4E;
-  --surface:#FBF8F3;--surface2:#F5EFE7;
+:root{ --or-logo:var(--mj-dore);
+  --jade:var(--mj-bordeaux);--jade-mid:var(--mj-bordeaux-clair);--jade-bg:var(--mj-bordeaux-voile);--jade-bd:#DCC8CA;
+  --or:var(--mj-dore);--or-bg:#F5EDE3;--or-bd:#DCC6A6;
+  --ivoire:var(--mj-ivoire);--blanc:var(--mj-ivoire-clair);--border:var(--mj-filet);
+  --ink:var(--mj-texte);--ink2:var(--mj-texte-2);--ink3:var(--mj-texte-3);--noyer:var(--mj-texte-2);
+  --surface:var(--mj-ivoire-clair);--surface2:var(--mj-ivoire);
   --green:#2D6A4F;--green-bg:#E8F5EE;
   --red:#8B2020;--red-bg:#FDF0F0;
   --blue:#185FA5;--blue-bg:#E6F1FB;
   --radius:8px;
 }
-html,body{height:100%;font-family:'Manrope',sans-serif;background:var(--ivoire);color:var(--ink);-webkit-font-smoothing:antialiased}
+html,body{height:100%;font-family:var(--mj-font-texte);background:var(--ivoire);color:var(--ink);-webkit-font-smoothing:antialiased}
 
 /* ── LOGIN ── */
 #login-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:2rem;background:var(--jade)}
 .login-card{background:var(--blanc);border-radius:16px;padding:2.5rem;width:100%;max-width:380px;box-shadow:0 24px 64px rgba(0,0,0,0.15)}
-.login-logo{font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--jade);text-align:center;margin-bottom:4px}
+.login-logo{font-family:var(--mj-font-titre);font-size:32px;color:var(--jade);text-align:center;margin-bottom:4px}
 .login-logo em{color:var(--or-logo);font-style:italic}
 .login-sub{text-align:center;font-size:12px;color:var(--ink3);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:2rem}
 .login-label{font-size:12px;font-weight:500;color:var(--ink2);margin-bottom:6px;display:block}
-.login-input{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;font-family:'Manrope',sans-serif;background:var(--ivoire);color:var(--ink);outline:none;margin-bottom:1rem;transition:border-color 0.2s}
+.login-input{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;font-family:var(--mj-font-texte);background:var(--ivoire);color:var(--ink);outline:none;margin-bottom:1rem;transition:border-color 0.2s}
 .login-input:focus{border-color:var(--jade)}
-.login-btn{width:100%;padding:12px;background:var(--jade);color:white;border:none;border-radius:var(--radius);font-size:14px;font-weight:500;cursor:pointer;font-family:'Manrope',sans-serif;transition:background 0.2s;margin-top:0.5rem}
+.login-btn{width:100%;padding:12px;background:var(--jade);color:white;border:none;border-radius:var(--radius);font-size:14px;font-weight:500;cursor:pointer;font-family:var(--mj-font-texte);transition:background 0.2s;margin-top:0.5rem}
 .login-btn:hover{background:var(--jade-mid)}
 .login-err{font-size:12px;color:var(--red);text-align:center;margin-top:8px;min-height:18px}
 .login-footer{text-align:center;font-size:12px;color:rgba(255,255,255,0.4);margin-top:1.5rem}
@@ -42,12 +43,12 @@ html,body{height:100%;font-family:'Manrope',sans-serif;background:var(--ivoire);
 
 /* TOPBAR */
 .topbar{background:var(--jade);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 2px 12px rgba(0,0,0,0.12)}
-.topbar-logo{font-family:'Cormorant Garamond',serif;font-size:20px;color:white;letter-spacing:0.06em}
+.topbar-logo{font-family:var(--mj-font-titre);font-size:20px;color:white;letter-spacing:0.06em}
 .topbar-logo em{color:var(--or-logo);font-style:italic}
 .topbar-right{display:flex;align-items:center;gap:12px}
 .topbar-user{font-size:12px;color:rgba(255,255,255,0.6)}
 .topbar-user strong{color:white;font-weight:500}
-.logout-btn{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.7);padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer;font-family:'Manrope',sans-serif;transition:all 0.2s}
+.logout-btn{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.7);padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer;font-family:var(--mj-font-texte);transition:all 0.2s}
 .logout-btn:hover{background:rgba(255,255,255,0.2)}
 
 /* MAIN */
@@ -56,14 +57,14 @@ html,body{height:100%;font-family:'Manrope',sans-serif;background:var(--ivoire);
 /* BIEN SELECTOR */
 .bien-selector{background:var(--blanc);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:1.5rem;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .bien-selector label{font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink3);white-space:nowrap}
-.bien-select{flex:1;min-width:200px;padding:9px 14px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;font-family:'Manrope',sans-serif;background:var(--ivoire);color:var(--ink);outline:none;cursor:pointer}
+.bien-select{flex:1;min-width:200px;padding:9px 14px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;font-family:var(--mj-font-texte);background:var(--ivoire);color:var(--ink);outline:none;cursor:pointer}
 .bien-badge{background:var(--jade-bg);color:var(--jade);border:1px solid var(--jade-bd);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600}
 
 /* KPI GRID */
 .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:1.5rem}
 .kpi-card{background:var(--blanc);border:1px solid var(--border);border-radius:12px;padding:18px 20px}
 .kpi-label{font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px}
-.kpi-val{font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--ink);font-weight:300;line-height:1}
+.kpi-val{font-family:var(--mj-font-titre);font-size:32px;color:var(--ink);font-weight:300;line-height:1}
 .kpi-val.green{color:var(--green)}
 .kpi-val.or{color:var(--or)}
 .kpi-sub{font-size:12px;color:var(--ink3);margin-top:6px}
@@ -76,7 +77,7 @@ html,body{height:100%;font-family:'Manrope',sans-serif;background:var(--ivoire);
 /* CARD */
 .card{background:var(--blanc);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:1.5rem}
 .card-hd{padding:14px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--surface2)}
-.card-title{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--jade);font-weight:400}
+.card-title{font-family:var(--mj-font-titre);font-size:18px;color:var(--jade);font-weight:400}
 .card-body{padding:16px 20px}
 
 /* CALENDRIER */
@@ -125,15 +126,15 @@ html,body{height:100%;font-family:'Manrope',sans-serif;background:var(--ivoire);
 
 /* REPORTING */
 .report-card{background:var(--jade);border-radius:10px;padding:18px 20px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
-.report-title{font-family:'Cormorant Garamond',serif;font-size:18px;color:white;font-weight:300}
+.report-title{font-family:var(--mj-font-titre);font-size:18px;color:white;font-weight:300}
 .report-meta{font-size:12px;color:rgba(255,255,255,0.5);margin-top:2px}
-.report-btn{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:white;padding:8px 14px;border-radius:6px;font-size:12px;cursor:pointer;font-family:'Manrope',sans-serif;transition:all 0.2s}
+.report-btn{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:white;padding:8px 14px;border-radius:6px;font-size:12px;cursor:pointer;font-family:var(--mj-font-texte);transition:all 0.2s}
 .report-btn:hover{background:rgba(255,255,255,0.25)}
 
 /* NAV TABS */
 .nav-tabs{display:flex;gap:4px;margin-bottom:1.5rem;background:var(--blanc);border:1px solid var(--border);border-radius:10px;padding:4px}
 @media (max-width:600px){.nav-tabs{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.nav-tabs::-webkit-scrollbar{display:none}.nav-tab{flex:0 0 auto;white-space:nowrap;min-height:44px;padding:9px 14px}}
-.nav-tab{flex:1;padding:9px;text-align:center;font-size:12px;font-weight:500;color:var(--ink3);cursor:pointer;border-radius:7px;border:none;background:none;font-family:'Manrope',sans-serif;transition:all 0.15s;white-space:nowrap}
+.nav-tab{flex:1;padding:9px;text-align:center;font-size:12px;font-weight:500;color:var(--ink3);cursor:pointer;border-radius:7px;border:none;background:none;font-family:var(--mj-font-texte);transition:all 0.15s;white-space:nowrap}
 .nav-tab.active{background:var(--jade);color:white}
 .nav-tab:hover:not(.active){background:var(--surface2);color:var(--ink)}
 
@@ -147,11 +148,11 @@ html,body{height:100%;font-family:'Manrope',sans-serif;background:var(--ivoire);
 
 /* WELCOME BANNER */
 .welcome{background:linear-gradient(135deg,var(--jade) 0%,var(--jade-mid) 100%);border-radius:12px;padding:20px 24px;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-.welcome-text h2{font-family:'Cormorant Garamond',serif;font-size:22px;color:white;font-weight:300;margin-bottom:4px}
+.welcome-text h2{font-family:var(--mj-font-titre);font-size:22px;color:white;font-weight:300;margin-bottom:4px}
 .welcome-text p{font-size:12px;color:rgba(255,255,255,0.6)}
 .welcome-code{background:rgba(255,255,255,0.1);border:1px solid rgba(165,124,82,0.4);border-radius:8px;padding:8px 14px;text-align:center}
 .welcome-code div:first-child{font-size:12px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:2px}
-.welcome-code div:last-child{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--or);font-weight:400}
+.welcome-code div:last-child{font-family:var(--mj-font-titre);font-size:20px;color:var(--or);font-weight:400}
 
 /* FOOTER */
 .proprio-footer{text-align:center;padding:1rem;font-size:12px;color:var(--ink3);border-top:1px solid var(--border);background:var(--blanc)}
@@ -176,9 +177,9 @@ html,body{height:100%;font-family:'Manrope',sans-serif;background:var(--ivoire);
 <!-- LOGIN -->
 <div id="login-screen">
   <div class="login-card">
-    <div class="login-logo">Maison <em>Jayla</em></div>
+    <div class="login-logo mj-marque">Maison Jayla</div>
     <div class="login-sub">Espace Propriétaire</div>
-    <a href="./" style="display:inline-block;margin:4px 0 10px;color:#542C35;font-size:15px;font-weight:600;text-decoration:none;font-family:'Manrope',sans-serif">← Retour à l'accueil</a>
+    <a href="./" style="display:inline-block;margin:4px 0 10px;color:#542C35;font-size:15px;font-weight:600;text-decoration:none;font-family:'Montserrat',sans-serif">← Retour à l'accueil</a>
     <label class="login-label">Email</label>
     <input type="email" class="login-input" id="login-email" placeholder="votre@email.fr" autocomplete="email">
     <label class="login-label">Mot de passe</label>
@@ -193,7 +194,7 @@ html,body{height:100%;font-family:'Manrope',sans-serif;background:var(--ivoire);
 <!-- SET PASSWORD (arrivée par lien d'invitation) -->
 <div id="setpw-screen" style="display:none">
   <div class="login-card">
-    <div class="login-logo">Maison <em>Jayla</em></div>
+    <div class="login-logo mj-marque">Maison Jayla</div>
     <div class="login-sub">Bienvenue — choisissez votre mot de passe</div>
     <label class="login-label">Nouveau mot de passe</label>
     <input type="password" class="login-input" id="setpw-pass" placeholder="••••••••" autocomplete="new-password">
@@ -209,7 +210,7 @@ html,body{height:100%;font-family:'Manrope',sans-serif;background:var(--ivoire);
 <!-- ERREUR RÉSEAU (jamais de déconnexion sur simple souci de connexion) -->
 <div id="network-error-screen" style="display:none">
   <div class="login-card">
-    <div class="login-logo">Maison <em>Jayla</em></div>
+    <div class="login-logo mj-marque">Maison Jayla</div>
     <div class="login-sub">Problème de connexion</div>
     <p style="text-align:center;color:var(--noyer);font-size:13px;margin:12px 0">
       Impossible de contacter le serveur pour le moment. Vérifiez votre connexion internet et réessayez — vous restez connecté.
@@ -224,7 +225,7 @@ html,body{height:100%;font-family:'Manrope',sans-serif;background:var(--ivoire);
 
   <!-- TOPBAR -->
   <div class="topbar">
-    <div class="topbar-logo">Maison <em>Jayla</em></div>
+    <div class="topbar-logo mj-marque">Maison Jayla</div>
     <div class="topbar-right">
       <div class="topbar-user">Bienvenue, <strong id="user-name">—</strong></div>
       <button class="logout-btn" onclick="doLogout()">Déconnexion</button>
