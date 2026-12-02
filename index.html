@@ -1650,6 +1650,7 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
       <span id="cal-title" style="font-size:15px;font-weight:500;min-width:160px;text-align:center"></span>
       <button class="btn btn-ghost btn-sm" onclick="calNext()">→</button>
       <button class="btn btn-primary btn-sm" onclick="refreshCal()">🔄 Synchroniser</button>
+      <button class="btn btn-gold btn-sm" onclick="rdOuvrir()">＋ Réservation directe</button>
     </div>
   </div>
 
@@ -2836,6 +2837,38 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
 </main>
 
 <!-- ══ MODAL DOSSIER (fiche complète) ══ -->
+<!-- ══ RÉSERVATION DIRECTE (02/12) ══ -->
+<div class="modal-ov" id="modal-rd">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-hd"><span class="modal-title">Réservation directe</span><button class="modal-close" onclick="closeModal('modal-rd')">✕</button></div>
+    <div class="modal-bd" style="padding:1.25rem">
+      <p style="font-size:13px;color:var(--ink3);margin:0 0 12px">Réservation hors Airbnb et Booking, avec contrat Maison Jayla. Elle est enregistrée dans Beds24, qui ferme ces dates sur les plateformes reliées.</p>
+      <div class="fg fr2" style="margin-bottom:10px">
+        <div style="grid-column:1/-1"><label class="fl" for="rd-dos">Logement</label><select id="rd-dos" onchange="rdMaj()"></select></div>
+        <div><label class="fl" for="rd-arr">Arrivée</label><input type="date" id="rd-arr" onchange="rdMaj()"></div>
+        <div><label class="fl" for="rd-dep">Départ</label><input type="date" id="rd-dep" onchange="rdMaj()"></div>
+      </div>
+      <div id="rd-dispo" role="status" style="font-size:13px;margin-bottom:10px;min-height:18px"></div>
+      <div class="fg fr2" style="margin-bottom:10px">
+        <div><label class="fl" for="rd-prenom">Prénom du voyageur</label><input type="text" id="rd-prenom" autocomplete="off"></div>
+        <div><label class="fl" for="rd-nom">Nom du voyageur *</label><input type="text" id="rd-nom" autocomplete="off"></div>
+        <div><label class="fl" for="rd-email">E-mail</label><input type="email" id="rd-email" autocomplete="off"></div>
+        <div><label class="fl" for="rd-tel">Téléphone</label><input type="tel" id="rd-tel" autocomplete="off"></div>
+        <div><label class="fl" for="rd-adultes">Adultes</label><input type="number" id="rd-adultes" min="1" max="30" value="2"></div>
+        <div><label class="fl" for="rd-enfants">Enfants</label><input type="number" id="rd-enfants" min="0" max="30" value="0"></div>
+        <div><label class="fl" for="rd-prix">Prix total du séjour (<span id="rd-dv">€</span>) *</label><input type="number" id="rd-prix" min="0" step="1"></div>
+        <div><label class="fl" for="rd-paiement">Paiement</label><select id="rd-paiement"><option value="une_fois">En une fois</option><option value="autre">Autre (préciser)</option></select></div>
+        <div style="grid-column:1/-1"><label class="fl" for="rd-note">Modalités ou note (libre)</label><input type="text" id="rd-note" maxlength="500" placeholder="Ex. : virement à la réservation"></div>
+      </div>
+      <div id="rd-msg" role="alert" style="font-size:13px;margin-bottom:10px"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-rd')">Annuler</button>
+        <button class="btn btn-primary btn-sm" id="rd-ok" onclick="rdCreer()" disabled>Enregistrer la réservation</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-ov" id="modal-dossier">
   <div class="modal" style="max-width:780px">
     <div class="modal-hd">
@@ -5564,6 +5597,7 @@ function plateformeB24(r) {
   const t = [r.referer, r.channel, r.apiSource].filter(Boolean).join(' ').toLowerCase();
   // Règle Maison Jayla : dans Beds24, l'import iCal n° 1 de chaque logement est toujours le calendrier Airbnb.
   if (t.includes('airbnb') || t.includes('ical import 1')) return PLATFORMS[0];
+  if (t.includes('direct')) return { id: 'direct', label: 'Direct', icon: '🤝' };
   if (t.includes('booking')) return PLATFORMS[1];
   if (t.includes('abritel') || t.includes('vrbo') || t.includes('homeaway')) return PLATFORMS[2];
   return { id: 'autre', label: t.includes('ical') ? 'Calendrier importé' : 'Beds24', icon: '🔗' };
@@ -5627,7 +5661,7 @@ async function refreshCal() {
         const liste = calReservations[dos.id] = calReservations[dos.id] || [];
         const uid = h.uid_ical || ('r-' + h.dossier_id + '-' + h.date_debut);
         if (liste.some(r => r.uid === uid || (sameDay(r.start, h.date_debut) && sameDay(r.end, h.date_fin)))) continue;
-        const plat = PLATFORMS.find(p => p.id === h.source) || { id: 'autre', label: 'Autre', icon: '🔗' };
+        const plat = PLATFORMS.find(p => p.id === h.source) || (h.source === 'direct' ? { id: 'direct', label: 'Direct', icon: '🤝' } : { id: 'autre', label: 'Autre', icon: '🔗' });
         liste.push({ start: new Date(h.date_debut), end: new Date(h.date_fin), summary: h.bloque ? 'Not available' : (h.voyageur || 'Réservation'),
           description: '', uid, platform: plat.id, platformLabel: plat.label, platformIcon: plat.icon });
       }
@@ -5645,6 +5679,61 @@ async function refreshCal() {
 
 function calPrev() { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCal(); }
 function calNext() { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCal(); }
+// ══ RÉSERVATION DIRECTE (02/12) : fonction serveur reservation-directe (vérifie les dates, crée dans Beds24) ══
+const RD_FN = SUPABASE_URL + '/functions/v1/reservation-directe';
+let rdTimer = null, rdLibre = false;
+async function rdAppel(corps) {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) throw new Error('Session expirée : reconnectez-vous.');
+  const r = await fetch(RD_FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify(corps) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.erreur || ('Erreur ' + r.status)); e.data = j; throw e; }
+  return j;
+}
+function rdOuvrir(dosId) {
+  const sel = document.getElementById('rd-dos');
+  const biens = D.dossiers.filter(d => ['annonce','online','signe'].includes(d.etape));
+  sel.innerHTML = biens.map(d => `<option value="${d.id}">${esc(bienLabel(d))}</option>`).join('');
+  if (dosId) sel.value = String(dosId); else if (calFocusDos) sel.value = String(calFocusDos);
+  ['rd-arr','rd-dep','rd-prenom','rd-nom','rd-email','rd-tel','rd-prix','rd-note'].forEach(i => { document.getElementById(i).value = ''; });
+  document.getElementById('rd-msg').textContent = ''; document.getElementById('rd-dispo').textContent = '';
+  rdLibre = false; rdMaj(); openModal('modal-rd');
+}
+function rdMaj() {
+  const dos = D.dossiers.find(d => String(d.id) === document.getElementById('rd-dos').value);
+  document.getElementById('rd-dv').textContent = (typeof DEVISES !== 'undefined' && dos && DEVISES[dos.devise]) || '€';
+  rdLibre = false; document.getElementById('rd-ok').disabled = true;
+  const a = document.getElementById('rd-arr').value, d = document.getElementById('rd-dep').value, zone = document.getElementById('rd-dispo');
+  if (!a || !d) { zone.textContent = ''; return; }
+  if (a >= d) { zone.textContent = 'Le départ doit être après l\'arrivée.'; zone.style.color = 'var(--red,#8B1A1A)'; return; }
+  zone.textContent = 'Vérification des dates dans Beds24…'; zone.style.color = 'var(--ink3)';
+  clearTimeout(rdTimer);
+  rdTimer = setTimeout(async () => {
+    try {
+      const r = await rdAppel({ action: 'verifier', dossier_id: Number(dos.id), arrivee: a, depart: d });
+      rdLibre = !!r.libre;
+      zone.textContent = r.libre ? '✓ Dates libres.' : 'Dates déjà prises : ' + (r.occupe || []).map(o => o.arrivee + ' → ' + o.depart).join(', ');
+      zone.style.color = r.libre ? 'var(--jade,#2D6A4F)' : 'var(--red,#8B1A1A)';
+      document.getElementById('rd-ok').disabled = !r.libre;
+    } catch (e) { zone.textContent = e.message; zone.style.color = 'var(--red,#8B1A1A)'; }
+  }, 300);
+}
+async function rdCreer() {
+  const msg = document.getElementById('rd-msg'), btn = document.getElementById('rd-ok');
+  const v = id => document.getElementById(id).value.trim();
+  if (!rdLibre) { msg.textContent = 'Vérifiez d\'abord que les dates sont libres.'; return; }
+  if (!v('rd-nom') || !(Number(v('rd-prix')) > 0)) { msg.textContent = 'Le nom du voyageur et le prix total sont obligatoires.'; return; }
+  if (v('rd-paiement') === 'autre' && !v('rd-note')) { msg.textContent = 'Précisez les modalités de paiement dans la note.'; return; }
+  const dos = D.dossiers.find(d => String(d.id) === v('rd-dos'));
+  btn.disabled = true; msg.style.color = 'var(--ink3)'; msg.textContent = 'Enregistrement dans Beds24…';
+  try {
+    const r = await rdAppel({ action: 'creer', dossier_id: Number(dos.id), arrivee: v('rd-arr'), depart: v('rd-dep'), prenom: v('rd-prenom'), nom: v('rd-nom'),
+      email: v('rd-email'), telephone: v('rd-tel'), adultes: Number(v('rd-adultes')) || 1, enfants: Number(v('rd-enfants')) || 0,
+      prix_total: Number(v('rd-prix')), devise: dos.devise || 'EUR', paiement: v('rd-paiement'), paiement_note: v('rd-note') });
+    closeModal('modal-rd'); showToast('✅ Réservation directe enregistrée (Beds24 n° ' + r.beds24_id + ')');
+    calReservations = {}; refreshCal();
+  } catch (e) { msg.style.color = 'var(--red,#8B1A1A)'; msg.textContent = e.message; btn.disabled = false; }
+}
 function calGoBack() { calFocusDos = null; renderCal(); }
 // Réservations à venir d'un bien (hors dates bloquées), triées.
 function aVenir(dosId) {
