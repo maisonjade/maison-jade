@@ -2439,7 +2439,7 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
   <div class="ph">
     <div><h1>Facturation <em>& commissions</em></h1><p>Factures propriétaires · Commission prestataires · Suivi des paiements</p></div>
     <div style="display:flex;gap:8px">
-      <button class="btn btn-ghost btn-sm" onclick="sv('facturation-presta',null);showFactTab('presta')">Prestataires</button>
+      <button class="btn btn-ghost btn-sm" onclick="showFactTab('presta')">Prestataires</button>
       <button class="btn btn-primary btn-sm" onclick="openNewFacture()">+ Nouvelle facture</button>
     </div>
   </div>
@@ -3774,7 +3774,9 @@ function persist() {
 function sv(id, btn) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
-  document.getElementById('view-' + id).classList.add('active');
+  const vue = document.getElementById('view-' + id);
+  if (!vue) { (document.getElementById('view-dashboard') || document.querySelector('.view')).classList.add('active'); return; }
+  vue.classList.add('active');
   if (btn) btn.classList.add('active');
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (id === 'previsionnel') { pinUnlocked ? showPrev() : showPin(); }
