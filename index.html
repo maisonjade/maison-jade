@@ -12,6 +12,7 @@
 <script src="avis-commun.js"></script>
 <script src="annonce-commun.js"></script>
 <script src="channel-manager.js"></script>
+<script src="annonces.js"></script>
 <script src="photos-logements.js"></script>
 <link rel="stylesheet" href="charte.css">
 <style>
@@ -751,6 +752,7 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
   <div class="sb-sect">
     <div class="sb-lbl">Logements</div>
     <button class="ni" onclick="sv('dossiers',this)"><span class="ni-icon">📁</span> Dossiers <span class="nb nb-g" id="b-dos">0</span></button>
+    <button class="ni" onclick="sv('annonces',this)"><span class="ni-icon">📣</span> Annonces <span class="nb nb-g" id="b-ann">0</span></button>
     <button class="ni" onclick="sv('calendrier',this)"><span class="ni-icon">📅</span> Calendrier</button>
     <button class="ni" onclick="sv('channel',this)"><span class="ni-icon">🔄</span> Channel manager</button>
     <button class="ni" onclick="sv('menages',this)"><span class="ni-icon">🧹</span> Ménages</button>
@@ -818,6 +820,10 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
     <button class="drawer-item" onclick="mobileNav('calendrier',null);closeMobileDrawer()">
       <div class="drawer-item-icon">📅</div>
       <div class="drawer-item-label">Calendrier</div>
+    </button>
+    <button class="drawer-item" onclick="mobileNav('annonces',null);closeMobileDrawer()">
+      <div class="drawer-item-icon">📣</div>
+      <div class="drawer-item-label">Annonces</div>
     </button>
     <button class="drawer-item" onclick="mobileNav('channel',null);closeMobileDrawer()">
       <div class="drawer-item-icon">🔄</div>
@@ -1618,6 +1624,18 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
     <button class="btn btn-ghost btn-sm" data-cm-actualiser onclick="MJChannel.charger(sb,'cm-zone',true)">🔄 Actualiser</button>
   </div>
   <div id="cm-zone"></div>
+</div>
+
+<!-- ══ ANNONCES — 1 annonce = 1 bien, pilote depuis l'intranet ══ -->
+<div class="view" id="view-annonces">
+  <div class="ph">
+    <div>
+      <h1><em>Annonces</em></h1>
+      <p>Une annonce par bien · statut, calendrier synchronisé, liens plateformes</p>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="MJAnnonces.charger(sb)">🔄 Actualiser</button>
+  </div>
+  <div id="an-zone"></div>
 </div>
 
 <!-- ══ CALENDRIER ══ -->
@@ -3730,6 +3748,7 @@ function sv(id, btn) {
   if (id === 'avis') avisCharger();
   if (id === 'temps') tpsCharger();
   if (id === 'channel') MJChannel.charger(sb, 'cm-zone');
+  if (id === 'annonces') MJAnnonces.charger(sb);
 }
 
 
@@ -5197,6 +5216,14 @@ function refreshAll() {
   const tots = etapes.map(e => D.dossiers.filter(d => d.etape === e).length);
   document.getElementById('b-dos').textContent = D.dossiers.length;
   document.getElementById('b-pipe').textContent = D.dossiers.filter(d => d.etape !== 'online').length;
+  // Badge « Annonces » : nombre d'annonces publiées (etape=online hors statut pause/retirée)
+  const bAnn = document.getElementById('b-ann');
+  if (bAnn) bAnn.textContent = D.dossiers.filter(d => {
+    const s = d.data?.statutAnnonce;
+    if (s === 'pause' || s === 'retiree') return false;
+    if (s === 'publiee') return true;
+    return d.etape === 'online';
+  }).length;
   // Badge kanban = dossiers non encore en ligne
   const bKanban = document.getElementById('b-kanban');
   if (bKanban) bKanban.textContent = D.dossiers.filter(d => !['online','annonce'].includes(d.etape)).length;
