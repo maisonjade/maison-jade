@@ -603,7 +603,7 @@ tr:hover td { background: var(--ivoire); }
     <!-- CALENDRIER -->
     <div class="view" id="view-calendrier">
       <div class="ph">
-        <div><h1>Mon <em>calendrier</em></h1><p>Vos réservations · Synchronisation iCal</p></div>
+        <div><h1>Mon <em>calendrier</em></h1><p>Vos réservations · lues dans Beds24</p></div>
         <button class="btn btn-primary btn-sm" onclick="refreshCalCohote()">🔄 Synchroniser</button>
       </div>
       <div id="cal-cohote-content" class="loading">Chargement…</div>
@@ -2576,22 +2576,58 @@ async function saveChecklist() {
 function resetChecklist() { clState = {}; loadChecklist(); }
 
 // ── CALENDRIER ──
-async function loadCalCohote() {
+// Réservations lues dans Beds24 (choix B, 02/12) : plus aucun lien iCal à saisir. Seuls les logements reliés
+// à un dossier de la co-hôte sont lus (contrôle fait par la base, règles RLS de beds24_liens).
+async function loadCalCohote(forcer) {
   const el = document.getElementById('cal-cohote-content');
   if (!mesBiens.length) {
     el.className = '';
     el.innerHTML = '<div class="empty-state"><h3>Aucun bien assigné</h3><p>Votre calendrier apparaîtra ici une fois des biens assignés.</p></div>';
     return;
   }
-  el.innerHTML = '<div style="color:var(--ink3);font-size:13px">Vos biens : ajoutez les liens iCal dans les fiches pour synchroniser votre calendrier.<br><br>' +
-    mesBiens.map(b => {
-      const d = b.dossier || {};
-      const ical = d.ical_airbnb || '';
-      return `<div style="padding:10px 0;border-bottom:1px solid var(--border)"><strong>${esc(d.prenom||'')} ${esc(d.nom||'')}</strong> — ${esc((d.adresse||'').split(',')[0])}<br><span style="font-size:12px;color:${ical?'var(--jade)':'var(--red)'}">${ical?'✅ iCal configuré':'❌ Lien iCal non renseigné'}</span></div>`;
-    }).join('') + '</div>';
+  el.className = 'loading'; el.textContent = 'Lecture des réservations…';
+  const appel = async (propriete) => {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch(SUPABASE_URL + '/functions/v1/beds24-lecture', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + (session ? session.access_token : '') },
+      body: JSON.stringify(propriete ? { propriete, forcer: !!forcer } : { forcer: !!forcer }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erreur || ('HTTP ' + r.status));
+    return j;
+  };
+  const fr = iso => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+  const plat = x => { const t = [x.referer, x.channel, x.apiSource].filter(Boolean).join(' ').toLowerCase();
+    return t.includes('airbnb') || t.includes('ical import 1') ? 'Airbnb' : t.includes('booking') ? 'Booking' : (t.includes('vrbo') || t.includes('abritel')) ? 'Abritel' : 'Autre'; };
+  try {
+    const premier = await appel(null);
+    const logements = premier.logements || [];
+    const blocs = [];
+    for (const l of logements) {
+      const d = l.propriete === premier.propriete ? premier : await appel(l.propriete);
+      const auj = new Date().toISOString().slice(0, 10);
+      const resas = (d.resas || []).filter(x => x.status !== 'cancelled' && x.departure >= auj);
+      const lignes = resas.map(x => {
+        const n = Math.round((new Date(x.departure) - new Date(x.arrival)) / 864e5);
+        return `<tr><td>${esc(fr(x.arrival))}</td><td>${esc(fr(x.departure))}</td><td>${n}</td><td>${x.status === 'black' ? 'Bloqué' : esc(plat(x))}</td></tr>`;
+      }).join('');
+      blocs.push(`<div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 8px">${esc(l.nom)}</h3>${lignes
+        ? `<div style="overflow-x:auto"><table style="width:100%"><thead><tr><th>Arrivée</th><th>Départ</th><th>Nuits</th><th>Plateforme</th></tr></thead><tbody>${lignes}</tbody></table></div>`
+        : '<p style="color:var(--ink3);font-size:13px;margin:0">Aucune réservation à venir.</p>'}</div>`);
+    }
+    el.className = '';
+    el.innerHTML = blocs.join('') + '<p style="font-size:12px;color:var(--ink3)">Réservations lues dans Beds24 (mises à jour toutes les 10 minutes environ).</p>';
+  } catch (e) {
+    el.className = '';
+    const msg = String(e.message || e);
+    el.innerHTML = /rattaché/.test(msg)
+      ? '<div class="empty-state"><h3>Calendrier bientôt disponible</h3><p>Vos logements ne sont pas encore reliés à Beds24. Maison Jayla s\'en occupe : rien à faire de votre côté.</p></div>'
+      : `<div class="empty-state"><h3>Calendrier indisponible</h3><p>${esc(msg)}</p></div>`;
+  }
 }
 
-async function refreshCalCohote() { await loadCalCohote(); }
+async function refreshCalCohote() { await loadCalCohote(true); }
 
 // ── RÉSEAU ──
 async function loadReseau() {
