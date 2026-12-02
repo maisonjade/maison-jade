@@ -2910,7 +2910,7 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
             <select id="e-dispo-urgence"><option value="">—</option><option>Joignable 24h/24</option><option>Journée uniquement</option><option>Pas disponible — délégation totale</option><option>Via un tiers (préciser)</option></select></div>
         </div>
         <div class="fg fr2" style="margin-bottom:1rem">
-          <div><label class="fl">Objectif revenus annuel souhaité (€)</label><input type="number" id="e-obj-revenus" placeholder="12000"></div>
+          <div><label class="fl">Objectif revenus annuel souhaité (<span class="dv">€</span>)</label><input type="number" id="e-obj-revenus" placeholder="12000"></div>
           <div><label class="fl">IBAN reversement</label><input type="password" id="e-iban" placeholder="FR76 •••• •••• •••• ••••" autocomplete="off"><div style="font-size:12px;color:var(--ink3);margin-top:3px">🔒 Champ masqué — confidentiel</div></div>
         </div>
         <div class="fg fr2">
@@ -2935,7 +2935,8 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
         <div class="fg fr4" style="margin-bottom:1rem">
           <div><label class="fl">Code postal</label><input type="text" id="e-cp" placeholder="95500"></div>
           <div><label class="fl">Ville</label><input type="text" id="e-ville" placeholder="Le Thillay"></div>
-          <div><label class="fl">Pays</label><select id="e-pays"><option value="">—</option><option>France</option><option>Émirats Arabes Unis</option><option>Angleterre</option><option>Portugal</option><option>Autre</option></select></div>
+          <div><label class="fl">Pays</label><select id="e-pays"><option value="">—</option><option>France</option><option>Émirats Arabes Unis</option><option>Angleterre</option><option>Portugal</option><option>Tanzanie</option><option>Autre</option></select></div>
+          <div><label class="fl">Devise des prix</label><select id="e-devise" onchange="majDevise()"><option value="EUR">Euro (€)</option><option value="USD">Dollar US ($)</option><option value="GBP">Livre sterling (£)</option><option value="AED">Dirham (AED)</option><option value="TZS">Shilling tanzanien (TSh)</option></select></div>
           <div><label class="fl">Région / Quartier</label><input type="text" id="e-region" placeholder="Île-de-France..."></div>
         </div>
         <div class="fg fr3" style="margin-bottom:1rem">
@@ -3125,10 +3126,10 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
       <div class="ftab" id="ft-prix">
         <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:8px">💰 Revenus</div>
         <div class="fg fr4" style="margin-bottom:1rem">
-          <div><label class="fl">Prix/nuit brut voyageur (€)</label><input type="number" id="e-tarif-brut" placeholder="75" oninput="calcSimuEdit()"><div style="font-size:12px;color:var(--ink3);margin-top:2px">Affiché sur Airbnb</div></div>
-          <div><label class="fl">Frais ménage voyageur (€)</label><input type="number" id="e-frais-menage-voy" placeholder="40" oninput="calcSimuEdit()"><div style="font-size:12px;color:var(--ink3);margin-top:2px">Facturé en sus</div></div>
-          <div><label class="fl">Estimation marché min (€)</label><input type="number" id="e-emin" oninput="calcSimuEdit()"></div>
-          <div><label class="fl">Estimation marché max (€)</label><input type="number" id="e-emax" oninput="calcSimuEdit()"></div>
+          <div><label class="fl">Prix/nuit brut voyageur (<span class="dv">€</span>)</label><input type="number" id="e-tarif-brut" placeholder="75" oninput="calcSimuEdit()"><div style="font-size:12px;color:var(--ink3);margin-top:2px">Affiché sur Airbnb</div></div>
+          <div><label class="fl">Frais ménage voyageur (<span class="dv">€</span>)</label><input type="number" id="e-frais-menage-voy" placeholder="40" oninput="calcSimuEdit()"><div style="font-size:12px;color:var(--ink3);margin-top:2px">Facturé en sus</div></div>
+          <div><label class="fl">Estimation marché min (<span class="dv">€</span>)</label><input type="number" id="e-emin" oninput="calcSimuEdit()"></div>
+          <div><label class="fl">Estimation marché max (<span class="dv">€</span>)</label><input type="number" id="e-emax" oninput="calcSimuEdit()"></div>
         </div>
         <div class="fg fr3" style="margin-bottom:1.25rem">
           <div><label class="fl">Taux occupation (%)</label><input type="number" id="e-taux" oninput="calcSimuEdit()"></div>
@@ -3137,26 +3138,26 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
         </div>
         <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--red);margin-bottom:8px">📤 Frais facturés au voyageur (info uniquement)</div>
         <div class="fg fr2" style="margin-bottom:1.25rem">
-          <div><label class="fl">Frais ménage voyageur (€/séjour)</label><div style="font-size:13px;color:var(--ink2);padding-top:6px">Saisi une seule fois, plus haut (« Frais ménage voyageur ») : payé par le voyageur en sus, ne réduit pas votre commission. C'est ce montant qui part vers Beds24.</div></div>
+          <div><label class="fl">Frais ménage voyageur (<span class="dv">€</span>/séjour)</label><div style="font-size:13px;color:var(--ink2);padding-top:6px">Saisi une seule fois, plus haut (« Frais ménage voyageur ») : payé par le voyageur en sus, ne réduit pas votre commission. C'est ce montant qui part vers Beds24.</div></div>
           <div style="padding-top:18px;font-size:12px;color:var(--ink3)">Consommables, eau, électricité = à la charge du propriétaire — non imputés à Maison Jayla.</div>
         </div>
         <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--red);margin-bottom:8px">📤 Frais Maison Jayla uniquement (réduisent votre commission nette)</div>
         <div class="fg fr2" style="margin-bottom:1.25rem">
-          <div><label class="fl">Channel manager (€/mois)</label><input type="number" id="e-ch-cm" placeholder="15" oninput="calcSimuEdit()"></div>
-          <div><label class="fl">Autres frais MJ (€/an)</label><input type="number" id="e-ch-autres" placeholder="0" oninput="calcSimuEdit()"><div style="font-size:12px;color:var(--ink3);margin-top:2px">Déplacements, abonnements outils...</div></div>
+          <div><label class="fl">Channel manager (<span class="dv">€</span>/mois)</label><input type="number" id="e-ch-cm" placeholder="15" oninput="calcSimuEdit()"></div>
+          <div><label class="fl">Autres frais MJ (<span class="dv">€</span>/an)</label><input type="number" id="e-ch-autres" placeholder="0" oninput="calcSimuEdit()"><div style="font-size:12px;color:var(--ink3);margin-top:2px">Déplacements, abonnements outils...</div></div>
         </div>
         <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">📋 Charges propriétaire (info — pour conseiller le client)</div>
         <div class="fg fr4" style="margin-bottom:1rem">
-          <div><label class="fl">Internet/Box (€/mois)</label><input type="number" id="e-ch-internet" placeholder="30" oninput="calcSimuEdit()"></div>
-          <div><label class="fl">Électricité (€/mois)</label><input type="number" id="e-ch-elec" placeholder="50" oninput="calcSimuEdit()"></div>
-          <div><label class="fl">Eau (€/mois)</label><input type="number" id="e-ch-eau" placeholder="15" oninput="calcSimuEdit()"></div>
-          <div><label class="fl">Copropriété (€/mois)</label><input type="number" id="e-ch-copro" placeholder="0" oninput="calcSimuEdit()"></div>
+          <div><label class="fl">Internet/Box (<span class="dv">€</span>/mois)</label><input type="number" id="e-ch-internet" placeholder="30" oninput="calcSimuEdit()"></div>
+          <div><label class="fl">Électricité (<span class="dv">€</span>/mois)</label><input type="number" id="e-ch-elec" placeholder="50" oninput="calcSimuEdit()"></div>
+          <div><label class="fl">Eau (<span class="dv">€</span>/mois)</label><input type="number" id="e-ch-eau" placeholder="15" oninput="calcSimuEdit()"></div>
+          <div><label class="fl">Copropriété (<span class="dv">€</span>/mois)</label><input type="number" id="e-ch-copro" placeholder="0" oninput="calcSimuEdit()"></div>
         </div>
         <div class="fg fr4" style="margin-bottom:1.25rem">
-          <div><label class="fl">Assurance PNO (€/an)</label><input type="number" id="e-ch-assur" placeholder="300" oninput="calcSimuEdit()"></div>
-          <div><label class="fl">Taxe foncière (€/an)</label><input type="number" id="e-ch-tf" placeholder="0" oninput="calcSimuEdit()"></div>
-          <div><label class="fl">CFE (€/an)</label><input type="number" id="e-ch-cfe" placeholder="0" oninput="calcSimuEdit()"></div>
-          <div><label class="fl">Entretien (€/an)</label><input type="number" id="e-ch-entretien" placeholder="200" oninput="calcSimuEdit()"></div>
+          <div><label class="fl">Assurance PNO (<span class="dv">€</span>/an)</label><input type="number" id="e-ch-assur" placeholder="300" oninput="calcSimuEdit()"></div>
+          <div><label class="fl">Taxe foncière (<span class="dv">€</span>/an)</label><input type="number" id="e-ch-tf" placeholder="0" oninput="calcSimuEdit()"></div>
+          <div><label class="fl">CFE (<span class="dv">€</span>/an)</label><input type="number" id="e-ch-cfe" placeholder="0" oninput="calcSimuEdit()"></div>
+          <div><label class="fl">Entretien (<span class="dv">€</span>/an)</label><input type="number" id="e-ch-entretien" placeholder="200" oninput="calcSimuEdit()"></div>
         </div>
         <!-- Alerte rentabilité -->
         <div id="e-rentabilite-alert" style="display:none" class="callout ct-red"><span>⚠️</span><div id="e-rentabilite-msg"></div></div>
@@ -3189,13 +3190,13 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
         <!-- Devis travaux -->
         <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Devis prestations Maison Jayla</div>
         <div class="fg fr3" style="margin-bottom:1rem">
-          <div><label class="fl">Déco / Home staging (€)</label><input type="number" id="e-devis-deco" placeholder="0"></div>
-          <div><label class="fl">Rénovation estimée (€)</label><input type="number" id="e-devis-renov" placeholder="0"></div>
-          <div><label class="fl">Shooting photo (€)</label><input type="number" id="e-devis-photo" placeholder="0"></div>
+          <div><label class="fl">Déco / Home staging (<span class="dv">€</span>)</label><input type="number" id="e-devis-deco" placeholder="0"></div>
+          <div><label class="fl">Rénovation estimée (<span class="dv">€</span>)</label><input type="number" id="e-devis-renov" placeholder="0"></div>
+          <div><label class="fl">Shooting photo (<span class="dv">€</span>)</label><input type="number" id="e-devis-photo" placeholder="0"></div>
         </div>
         <div class="fg fr2" style="margin-bottom:1rem">
-          <div><label class="fl">Mise en service / onboarding (€)</label><input type="number" id="e-devis-onboard" placeholder="0"></div>
-          <div><label class="fl">Autres prestations (€)</label><input type="number" id="e-devis-autres" placeholder="0"></div>
+          <div><label class="fl">Mise en service / onboarding (<span class="dv">€</span>)</label><input type="number" id="e-devis-onboard" placeholder="0"></div>
+          <div><label class="fl">Autres prestations (<span class="dv">€</span>)</label><input type="number" id="e-devis-autres" placeholder="0"></div>
         </div>
 
         <div style="margin-bottom:1rem"><label class="fl">Compte-rendu détaillé de visite</label><textarea id="e-vis-cr" placeholder="Points forts observés, points faibles, état des pièces, équipements manquants, ambiance générale..." style="min-height:120px"></textarea></div>
@@ -4074,6 +4075,11 @@ function doSimuFull(dos, commOverride) {
   };
 }
 
+// ══ FICHES MULTIDEVISES (02/12) : chaque logement a sa devise (euro par défaut). Les libellés de la fiche suivent. ══
+const DEVISES = { EUR: '€', USD: '$', GBP: '£', AED: 'AED', TZS: 'TSh' };
+function symDevise() { const v = document.getElementById('e-devise')?.value || 'EUR'; return DEVISES[v] || v; }
+function majDevise() { const sym = symDevise(); document.querySelectorAll('#modal-dossier .dv').forEach(e => { e.textContent = sym; }); }
+
 function calcSimuEdit() {
   const out = document.getElementById('simu-edit-out');
   const alertEl = document.getElementById('e-rentabilite-alert');
@@ -4584,6 +4590,7 @@ function openDos(id) {
   // IBAN (S3) : chargé depuis la table dédiée `donnees_bancaires` (admin only), jamais depuis dos
   const ibanEl = document.getElementById('e-iban');
   if (ibanEl) { ibanEl.value = ''; loadIbanForDossier(dos.id).then(v => { ibanEl.value = v; }); }
+  const edv=document.getElementById('e-devise'); if(edv){ edv.value = dos.devise || 'EUR'; majDevise(); }
   const eas=document.getElementById('e-addr-search');if(eas)eas.value=dos.adresse||'';
   ['rue','complement','cp','ville','region'].forEach(f=>{const e=document.getElementById('e-'+f);if(e)e.value=dos[f]||'';});
   ['pays'].forEach(f=>{const e=document.getElementById('e-'+f);if(e)e.value=dos[f]||'';}); 
@@ -4702,6 +4709,7 @@ function saveDosEdit() {
   const ibanVal = document.getElementById('e-iban')?.value || '';
   delete dos.iban;
   saveIbanToSupabase(dos.id, ibanVal);
+  dos.devise = document.getElementById('e-devise')?.value || 'EUR';
   // Liens iCal : plus saisis dans la fiche (Beds24 est la source). Les liens déjà enregistrés sont conservés tels quels.
   // Bien — adresse séparée
   ['surface','fort','transport','checkin','checkout','lien'].forEach(f=>{dos[f]=document.getElementById('e-'+f)?.value||'';});
@@ -8343,8 +8351,8 @@ async function renderReservationsAmounts(dossierId) {
       <td><input type="number" class="ra-fp" value="${fp || ''}" placeholder="0" style="width:64px;${inp}"></td>
       <td><input type="number" class="ra-fm" value="${fm || ''}" placeholder="0" style="width:64px;${inp}"></td>
       <td><input type="number" class="ra-fpm" value="${fpm || ''}" placeholder="0" style="width:64px;${inp}"></td>
-      <td class="ra-comm" style="text-align:right;color:var(--gold,#7D6139);white-space:nowrap">${cm ? '-' + cm + '€' : '—'}</td>
-      <td class="ra-net" style="text-align:right;font-weight:600;white-space:nowrap">${net ? net + '€' : '—'}</td>
+      <td class="ra-comm" style="text-align:right;color:var(--gold,#7D6139);white-space:nowrap">${cm ? '-' + cm + ' ' + symDevise() : '—'}</td>
+      <td class="ra-net" style="text-align:right;font-weight:600;white-space:nowrap">${net ? net + ' ' + symDevise() : '—'}</td>
       <td style="text-align:center"><button class="btn btn-primary btn-sm" onclick="saveReservationAmount(${r.id}, this)">💾</button></td>
     </tr>`;
   }).join('');
@@ -8352,7 +8360,7 @@ async function renderReservationsAmounts(dossierId) {
     <table style="width:100%;border-collapse:collapse;font-size:12px">
     <thead><tr style="text-align:left;color:var(--ink3);background:var(--surface2,#F5EFE7);border-bottom:1px solid var(--border)">
       <th style="padding:8px 6px">Séjour</th><th>Voyageur</th><th style="text-align:right">Nuits</th>
-      <th style="text-align:right">Brut €</th><th style="text-align:right">Frais plat.</th><th style="text-align:right">Ménage voyageur</th><th style="text-align:right">Frais plat. ménage</th>
+      <th style="text-align:right">Brut ${symDevise()}</th><th style="text-align:right">Frais plat.</th><th style="text-align:right">Ménage voyageur</th><th style="text-align:right">Frais plat. ménage</th>
       <th style="text-align:right">Comm. MJ</th><th style="text-align:right">Net proprio</th><th></th>
     </tr></thead><tbody>${rows}</tbody></table></div>
     <div style="font-size:12px;color:var(--ink3);margin-top:6px">${pct ? `Commission MJ ${pct}% sur (brut − frais plateforme). Ménage = règlement à part, hors commission : montant payé par le voyageur et frais plateforme prélevés dessus.` : '⚠️ Offre à choisir : la commission ne peut pas être calculée sans taux.'}</div>`;
@@ -8361,8 +8369,8 @@ async function renderReservationsAmounts(dossierId) {
       const b = parseFloat(tr.querySelector('.ra-brut').value) || 0;
       const fp = parseFloat(tr.querySelector('.ra-fp').value) || 0;
       const { commission: cm, netProprio: net } = MJ.calcFin1(b, fp, pct);
-      tr.querySelector('.ra-comm').textContent = cm ? '-' + cm + '€' : '—';
-      tr.querySelector('.ra-net').textContent = net ? net + '€' : '—';
+      tr.querySelector('.ra-comm').textContent = cm ? '-' + cm + ' ' + symDevise() : '—';
+      tr.querySelector('.ra-net').textContent = net ? net + ' ' + symDevise() : '—';
     };
     tr.querySelectorAll('input').forEach(i => i.addEventListener('input', recompute));
   });
