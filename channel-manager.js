@@ -4,6 +4,7 @@
 // Les données passent par l'Edge Function « beds24-lecture » : le jeton Beds24 reste côté serveur
 // (coffre Supabase), le navigateur n'envoie que la session de l'utilisateur connecté.
 // Écriture : uniquement par la carte « Synchroniser depuis l'intranet » (administration seulement), via la fonction
+// Carte « Annonce » : titre, description, photos, capacité, règles et état par plateforme, lus dans le dossier.
 // « beds24-sync » : aperçu champ par champ, puis envoi après un clic de confirmation, seulement si l'étape 3
 // du parcours (validation du propriétaire en visio) est enregistrée. Toutes les valeurs affichées passent par esc().
 (function (g) {
@@ -77,6 +78,12 @@
 .cm-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 .cm-lien{all:unset;cursor:pointer;color:var(--cm-gold);font-weight:700;font-size:12px}
 .cm-lien:hover{text-decoration:underline}
+.cm-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin:4px 0 12px}
+.cm-photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:var(--cm-off-bg);display:block}
+.cm-desc{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px}
+.cm-plats{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.cm-plat{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;border-top:1px solid var(--cm-line);padding-top:6px}
+.cm-plat .cm-pill{white-space:normal;text-align:right;min-width:0}
 .cm-etapes{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:8px}
 .cm-etape{border:1px solid var(--cm-line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .cm-etape-t{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
@@ -204,6 +211,70 @@
     </section>`;
   }
 
+
+  // ══ ANNONCE (étape c de cm-integration-complete-3011) ══
+  // Ce que voient les voyageurs, lu dans le dossier de l'intranet (la fiche unique) : titre, description,
+  // photos, capacité, règles, et l'état du logement sur chaque plateforme. Lecture seule, aucun appel à Beds24.
+  const PLATEFORMES = [
+    { cle: 'airbnb', nom: 'Airbnb', ical: 'ical_airbnb' },
+    { cle: 'booking', nom: 'Booking.com', ical: 'ical_booking' },
+    { cle: 'abritel', nom: 'Abritel', ical: 'ical_abritel' },
+  ];
+  function etatPlateforme(dos, pl, canaux) {
+    if (canaux && canaux[pl.cle]) return { cls: 'ok', txt: 'Reliée au channel manager' };
+    if (dos[pl.ical]) return { cls: 'warn', txt: 'En ligne, non reliée (calendrier importé)' };
+    let liste = dos.plateformes;
+    if (typeof liste === 'string') { try { liste = JSON.parse(liste); } catch (_) { liste = []; } }
+    if (Array.isArray(liste) && liste.some(x => String(x).toLowerCase().includes(pl.cle))) return { cls: 'warn', txt: 'Prévue, non reliée' };
+    return { cls: 'off', txt: 'Non publiée' };
+  }
+  function carteAnnonceHtml(dos, d, photos) {
+    const f = d.fiche || {};
+    const ch = (f.chambres || [])[0] || {};
+    const titre = dos.nomAnnonce || f.name || '';
+    const desc = String(dos.noteAnn || '').trim();
+    const voy = parseInt(dos.voy, 10) || (Number(ch.maxPeople) || null);
+    const regles = [
+      dos.checkin ? 'Arrivée : ' + dos.checkin : (f.checkInStart ? 'Arrivée : de ' + f.checkInStart + (f.checkInEnd ? ' à ' + f.checkInEnd : '') : ''),
+      dos.checkout ? 'Départ : ' + dos.checkout : (f.checkOutEnd ? 'Départ : avant ' + f.checkOutEnd : ''),
+      dos.duree ? 'Séjour minimum : ' + dos.duree : '',
+      dos.reglesComment || '',
+    ].filter(Boolean);
+    const ligne = (lbl, val, manque) => `<dt>${esc(lbl)}</dt>${val ? `<dd>${esc(val)}</dd>` : `<dd class="vide">${esc(manque)}</dd>`}`;
+    const canaux = d.canaux || null; // fourni par beds24-lecture quand un canal sera relié
+    return `<h2>Annonce</h2>
+      ${photos.length ? `<div class="cm-photos">${photos.slice(0, 8).map(c => `<img data-mj-photo="${esc(c)}" alt="Photo du logement" loading="lazy">`).join('')}</div>`
+        : '<div class="cm-vide" style="margin-bottom:12px">Aucune photo : à ajouter dans le dossier, Galerie photos.</div>'}
+      <dl class="cm-dl">
+        ${ligne('Titre', titre, 'Nom de l\'annonce à saisir dans le dossier')}
+        ${ligne('Capacité', voy ? voy + ' voyageur' + (voy > 1 ? 's' : '') : '', 'À saisir dans le dossier')}
+        ${ligne('Règles', regles.join(' · '), 'À saisir dans le dossier')}
+      </dl>
+      <p class="cm-note" style="margin:12px 0 4px"><b>Description</b></p>
+      ${desc ? `<p class="cm-desc">${esc(desc)}</p>` : '<p class="cm-desc cm-note"><i>Pas encore de description : à saisir dans le dossier, Notes annonce.</i></p>'}
+      <div class="cm-plats">${PLATEFORMES.map(pl => { const e = etatPlateforme(dos, pl, canaux); return `<div class="cm-plat"><span>${esc(pl.nom)}</span><span class="cm-pill ${e.cls}">${esc(e.txt)}</span></div>`; }).join('')}</div>`;
+  }
+  async function annonceCharger(sb, d) {
+    const zone = document.getElementById('cm-annonce');
+    if (!zone) return;
+    try {
+      const { data: liens, error: e1 } = await sb.from('beds24_liens').select('dossier_id').eq('property_id', Number(d.propriete || (d.fiche && d.fiche.id))).limit(1);
+      if (e1) throw e1;
+      const id = liens && liens[0] && liens[0].dossier_id;
+      if (!id) { zone.innerHTML = '<h2>Annonce</h2><div class="cm-vide">Ce logement Beds24 n\'est relié à aucun dossier de l\'intranet.</div>'; return; }
+      const { data: ds, error: e2 } = await sb.from('dossiers').select('id,data').eq('id', id).limit(1);
+      if (e2) throw e2;
+      const dos = (ds && ds[0] && ds[0].data) || {};
+      let photos = [];
+      if (g.mjPhotos) photos = await g.mjPhotos.lister(id).catch(() => []);
+      if (dos.couverture) photos = [dos.couverture].concat(photos.filter(c => c !== dos.couverture));
+      zone.innerHTML = carteAnnonceHtml(dos, d, photos);
+      if (g.mjPhotos) g.mjPhotos.hydrater(zone);
+    } catch (e) {
+      zone.innerHTML = `<h2>Annonce</h2><div class="cm-erreur">Annonce indisponible : ${esc(e.message || e)}</div>`;
+    }
+  }
+
   function rendre(zone, d) {
     const nbResa = (d.resas || []).filter(r => r.status !== 'cancelled').length;
     const err = (d.erreurs || []).length ? `<div class="cm-erreur">Lecture partielle : ${esc(d.erreurs.join(', '))}. Les autres blocs sont à jour.</div>` : '';
@@ -214,7 +285,7 @@
       </div>
       ${err}
       ${d.role === 'admin' ? '<div id="cm-sync-zone"></div>' : ''}
-      <div class="cm-grille">${carteFiche(d)}${carteResas(d)}${carteCalendrier(d)}</div>
+      <div class="cm-grille"><section class="cm-carte" id="cm-annonce"><h2>Annonce</h2><div class="cm-vide">Lecture du dossier…</div></section>${carteFiche(d)}${carteResas(d)}${carteCalendrier(d)}</div>
       <p class="cm-note">Données lues dans Beds24 pour le logement ${esc(d.propriete)}. Elles sont gardées 10 minutes pour économiser les crédits de l'API${num(d.credits) ? ` (crédits restants sur 5 minutes : ${esc(Math.round(d.credits))})` : ''}. Aucun canal (Airbnb, Booking) n'est connecté.</p>
     </div>`;
   }
@@ -231,6 +302,7 @@
     try {
       const d = await appeler(sb, forcer);
       rendre(zone, d);
+      annonceCharger(sb, d);
       if (d.role === 'admin') syncDemarrer();
     } catch (e) {
       zone.innerHTML = `<div class="cm"><div class="cm-erreur">${esc(e.message || e)}</div></div>`;
@@ -425,5 +497,5 @@
     if (e.target && e.target.id === 'cm-sync-dos') { SYNC.dossier = e.target.value; SYNC.apercu = null; SYNC.message = null; syncRendre(); etapesCharger(SYNC.dossier).then(syncRendre); }
   });
 
-  g.MJChannel = { charger, _rendre: (zoneId, d) => { style(); rendre(document.getElementById(zoneId), d); }, _sync: SYNC, _syncRendre: syncRendre, _ctx: c => { ctx = c; }, _etapesCharger: etapesCharger };
+  g.MJChannel = { charger, _rendre: (zoneId, d) => { style(); rendre(document.getElementById(zoneId), d); }, _sync: SYNC, _syncRendre: syncRendre, _ctx: c => { ctx = c; }, _etapesCharger: etapesCharger, _annonce: annonceCharger };
 })(window);
