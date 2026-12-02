@@ -387,6 +387,24 @@ tr:hover td { background: var(--ivoire); }
 .tp-ligne .tp-d { font-weight: 700; min-width: 64px; color: var(--jade); }
 .tp-ligne .tp-q { flex: 1; } .tp-ligne small { display: block; color: var(--ink3); font-size: 12px; }
 .tp-info { font-size: 13px; color: var(--ink3); margin-top: 1rem; }
+.eb-dlg { border: none; border-radius: 18px; padding: 0; width: min(520px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); box-shadow: 0 24px 60px -20px rgba(42,34,36,.35); }
+.eb-dlg::backdrop { background: rgba(42,34,36,.35); }
+.eb-hd { padding: 18px 20px 10px; border-bottom: 1px solid var(--border); }
+.eb-hd h2 { font-size: 24px; color: var(--jade); margin: 0 0 8px; }
+.eb-pas { display: flex; gap: 6px; }
+.eb-pas span { flex: 1; height: 5px; border-radius: 3px; background: var(--border); }
+.eb-pas span.on { background: var(--jade); }
+.eb-bd { padding: 16px 20px; overflow-y: auto; max-height: calc(100dvh - 190px); }
+.eb-bd h3 { font-size: 16px; margin: 0 0 4px; }
+.eb-bd .eb-aide { font-size: 13px; color: var(--ink3); margin: 0 0 12px; }
+.eb-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.eb-g .plein { grid-column: 1 / -1; }
+.eb-g label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink2); min-width: 0; }
+.eb-g input, .eb-g select { font: inherit; font-size: 15px; padding: 10px 12px; min-height: 44px; border: 1px solid var(--border); border-radius: 10px; background: #fff; min-width: 0; }
+.eb-ft { display: flex; gap: 8px; justify-content: space-between; align-items: center; padding: 12px 20px 16px; border-top: 1px solid var(--border); }
+.eb-msg { font-size: 13px; min-height: 18px; margin-top: 10px; }
+.eb-recap { font-size: 14px; line-height: 1.7; }
+@media (max-width: 480px) { .eb-g { grid-template-columns: minmax(0, 1fr); } }
 .tp-dlg { border: none; border-radius: 18px; padding: 22px; width: min(440px, calc(100vw - 24px)); box-shadow: 0 24px 60px -20px rgba(42,34,36,.35); }
 .tp-dlg::backdrop { background: rgba(42,34,36,.35); }
 .tp-dlg h2 { font-size: 24px; color: var(--jade); margin-bottom: 12px; }
@@ -597,7 +615,8 @@ tr:hover td { background: var(--ivoire); }
     <!-- MES BIENS -->
     <div class="view" id="view-biens">
       <div class="ph">
-        <div><h1>Mes <em>biens</em></h1><p>Biens qui vous sont assignés par Maison Jayla</p></div>
+        <div><h1>Mes <em>biens</em></h1><p>Vos logements suivis avec Maison Jayla</p></div>
+        <button class="btn btn-primary btn-sm" type="button" onclick="ebOuvrir()">＋ Enregistrer un bien</button>
       </div>
       <div id="biens-list" class="loading">Chargement…</div>
     </div>
@@ -1489,6 +1508,49 @@ tr:hover td { background: var(--ivoire); }
 </div>
 
 <!-- SAISIE DU TEMPS -->
+<dialog id="eb-dlg" class="eb-dlg" aria-labelledby="eb-titre">
+  <div class="eb-hd"><h2 id="eb-titre">Enregistrer un bien</h2><div class="eb-pas" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div></div>
+  <div class="eb-bd">
+    <section data-eb="1"><h3>1. Le logement</h3><p class="eb-aide">Le nom court sert partout : intranet, Beds24, contrats.</p>
+      <div class="eb-g">
+        <label class="plein">Nom du bien *<input id="eb-surnom" placeholder="Ex. : Studio Gare du Nord" maxlength="80"></label>
+        <label class="plein">Adresse (rue) *<input id="eb-rue" autocomplete="off"></label>
+        <label>Code postal<input id="eb-cp" inputmode="numeric"></label>
+        <label>Ville *<input id="eb-ville"></label>
+        <label>Pays<select id="eb-pays"><option>France</option><option>Tanzanie</option><option>Angleterre</option><option>Portugal</option><option>Émirats Arabes Unis</option><option>Autre</option></select></label>
+        <label>Devise des prix<select id="eb-devise"><option value="EUR">Euro (€)</option><option value="USD">Dollar US ($)</option><option value="GBP">Livre (£)</option><option value="AED">Dirham (AED)</option><option value="TZS">Shilling (TSh)</option></select></label>
+      </div></section>
+    <section data-eb="2" hidden><h3>2. Capacité</h3><p class="eb-aide">Ce que les voyageurs verront.</p>
+      <div class="eb-g">
+        <label>Type<select id="eb-type"><option>Studio</option><option>T1</option><option>T2</option><option>T3</option><option>T4 et plus</option><option>Maison</option><option>Villa</option><option>Duplex</option></select></label>
+        <label>Voyageurs *<input id="eb-voy" type="number" min="1" max="30" value="2"></label>
+        <label>Chambres<input id="eb-ch" type="number" min="0" max="20" value="1"></label>
+        <label>Salles de bain<input id="eb-sdb" type="number" min="0" max="20" value="1"></label>
+        <label>Surface (m²)<input id="eb-surface" type="number" min="0" max="2000"></label>
+      </div></section>
+    <section data-eb="3" hidden><h3>3. Le propriétaire</h3><p class="eb-aide">Ses coordonnées servent au contrat et aux comptes rendus.</p>
+      <div class="eb-g">
+        <label>Prénom<input id="eb-prenom" autocomplete="off"></label>
+        <label>Nom *<input id="eb-nom" autocomplete="off"></label>
+        <label>E-mail<input id="eb-email" type="email" autocomplete="off"></label>
+        <label>Téléphone<input id="eb-tel" type="tel" autocomplete="off"></label>
+        <label class="plein">Formule<select id="eb-formule"><option value="16">Essentielle · 16 %</option><option value="22" selected>Sérénité · 22 %</option><option value="25">Signature · 25 %</option></select></label>
+      </div></section>
+    <section data-eb="4" hidden><h3>4. Déjà en ligne ?</h3><p class="eb-aide">Si l'annonce existe déjà, collez son lien de calendrier : Beds24 récupère les réservations tout seul, sans créer de doublon. Airbnb : Calendrier › Disponibilités › Exporter. Booking : Tarifs et disponibilités › Synchroniser les calendriers › Exporter.</p>
+      <div class="eb-g">
+        <label class="plein">Lien de l'annonce Airbnb<input id="eb-lien" type="url" placeholder="https://www.airbnb.fr/rooms/…"></label>
+        <label class="plein">Calendrier Airbnb (lien .ics)<input id="eb-ical-airbnb" type="url" placeholder="https://www.airbnb.fr/calendar/ical/…"></label>
+        <label class="plein">Calendrier Booking (lien)<input id="eb-ical-booking" type="url" placeholder="https://ical.booking.com/…"></label>
+      </div></section>
+    <section data-eb="5" hidden><h3>5. Vérifiez et enregistrez</h3><p class="eb-aide">Le bien est enregistré dans votre espace, puis ajouté à Beds24. Rien n'est publié ni modifié sur Airbnb ou Booking.</p>
+      <div class="eb-recap" id="eb-recap"></div></section>
+    <div class="eb-msg" id="eb-msg" role="status"></div>
+  </div>
+  <div class="eb-ft"><button type="button" class="btn btn-outline btn-sm" id="eb-prec" onclick="ebPas(-1)">Retour</button>
+    <span style="font-size:12px;color:var(--ink3)">Brouillon gardé automatiquement</span>
+    <button type="button" class="btn btn-primary btn-sm" id="eb-suiv" onclick="ebPas(1)">Continuer</button></div>
+</dialog>
+
 <dialog id="tp-dlg" class="tp-dlg" aria-labelledby="tp-dlg-t">
   <form method="dialog" onsubmit="return false">
     <h2 id="tp-dlg-t">Ajouter du temps</h2>
@@ -2085,6 +2147,80 @@ async function tpSupprimer(id) {
 }
 document.addEventListener('input', e => { if (e.target && e.target.id === 'tp-min') tpValider(); });
 
+// ── ENREGISTRER UN BIEN (parcours guidé, 02/12) : fiche saisie une fois, puis ajout dans Beds24 ──
+const EB_CHAMPS = ['surnom','rue','cp','ville','pays','devise','type','voy','ch','sdb','surface','prenom','nom','email','tel','formule','lien','ical-airbnb','ical-booking'];
+let ebEtape = 1, ebEnCours = false;
+const ebCle = () => 'mj-eb-brouillon-' + (currentUser ? currentUser.id : '');
+const ebV = k => (document.getElementById('eb-' + k)?.value || '').trim();
+function ebSauver() { try { localStorage.setItem(ebCle(), JSON.stringify(Object.fromEntries(EB_CHAMPS.map(k => [k, ebV(k)])))); } catch (_) {} }
+function ebOuvrir() {
+  let b = {}; try { b = JSON.parse(localStorage.getItem(ebCle()) || '{}'); } catch (_) {}
+  EB_CHAMPS.forEach(k => { const e = document.getElementById('eb-' + k); if (e && b[k] !== undefined && b[k] !== '') e.value = b[k]; });
+  ebEtape = 1; ebAfficher(); document.getElementById('eb-msg').textContent = '';
+  document.getElementById('eb-dlg').showModal();
+}
+function ebAfficher() {
+  document.querySelectorAll('#eb-dlg [data-eb]').forEach(x => { x.hidden = Number(x.dataset.eb) !== ebEtape; });
+  document.querySelectorAll('#eb-dlg .eb-pas span').forEach((x, i) => x.classList.toggle('on', i < ebEtape));
+  document.getElementById('eb-prec').textContent = ebEtape === 1 ? 'Fermer' : 'Retour';
+  document.getElementById('eb-suiv').textContent = ebEtape === 5 ? 'Enregistrer le bien' : 'Continuer';
+  if (ebEtape === 5) {
+    const sym = { EUR: '€', USD: '$', GBP: '£', AED: 'AED', TZS: 'TSh' }[ebV('devise')] || '€';
+    document.getElementById('eb-recap').innerHTML = [
+      ['Bien', ebV('surnom')], ['Adresse', [ebV('rue'), ebV('cp'), ebV('ville'), ebV('pays')].filter(Boolean).join(', ')],
+      ['Type', ebV('type') + ' · ' + ebV('voy') + ' voyageurs · ' + ebV('ch') + ' ch. · ' + ebV('sdb') + ' sdb'],
+      ['Propriétaire', [ebV('prenom'), ebV('nom')].filter(Boolean).join(' ')], ['Formule', ebV('formule') + ' %'], ['Devise', sym],
+      ['Calendriers', [ebV('ical-airbnb') && 'Airbnb', ebV('ical-booking') && 'Booking'].filter(Boolean).join(' + ') || 'aucun (nouvelle annonce)'],
+    ].map(([k, v]) => `<div><strong>${esc(k)} :</strong> ${esc(v || '—')}</div>`).join('');
+  }
+  const f = document.querySelector(`#eb-dlg [data-eb="${ebEtape}"] input, #eb-dlg [data-eb="${ebEtape}"] select`); if (f) f.focus();
+}
+function ebErreur(m) { const e = document.getElementById('eb-msg'); e.style.color = 'var(--red)'; e.textContent = m; return false; }
+function ebValide() {
+  document.getElementById('eb-msg').textContent = '';
+  if (ebEtape === 1 && (!ebV('surnom') || !ebV('rue') || !ebV('ville'))) return ebErreur('Renseignez le nom du bien, la rue et la ville.');
+  if (ebEtape === 2 && !(Number(ebV('voy')) >= 1)) return ebErreur('Indiquez le nombre de voyageurs.');
+  if (ebEtape === 3 && !ebV('nom')) return ebErreur('Indiquez au moins le nom du propriétaire.');
+  if (ebEtape === 4) for (const k of ['lien','ical-airbnb','ical-booking']) if (ebV(k) && !/^https:\/\//.test(ebV(k))) return ebErreur('Les liens doivent commencer par https://');
+  return true;
+}
+function ebPas(sens) {
+  if (sens < 0) { if (ebEtape === 1) { document.getElementById('eb-dlg').close(); return; } ebEtape--; return ebAfficher(); }
+  if (!ebValide()) return;
+  if (ebEtape < 5) { ebEtape++; return ebAfficher(); }
+  ebEnregistrer();
+}
+async function ebEnregistrer() {
+  if (ebEnCours) return; ebEnCours = true;
+  const btn = document.getElementById('eb-suiv'), msg = document.getElementById('eb-msg');
+  btn.disabled = true; msg.style.color = 'var(--ink3)'; msg.textContent = 'Enregistrement du bien…';
+  const adresse = [ebV('rue'), ebV('cp'), ebV('ville'), ebV('pays')].filter(Boolean).join(', ');
+  const dos = { id: Date.now(), date: new Date().toLocaleDateString('fr-FR'), surnom: ebV('surnom'), adresse, rue: ebV('rue'), cp: ebV('cp'),
+    ville: ebV('ville'), pays: ebV('pays'), devise: ebV('devise'), type: ebV('type'), typeBien: ebV('type'), voy: ebV('voy'), ch: ebV('ch'),
+    sdb: ebV('sdb'), surface: ebV('surface'), prenom: ebV('prenom'), nom: ebV('nom'), email: ebV('email'), tel: ebV('tel'), comm: ebV('formule'),
+    lien: ebV('lien'), ical_airbnb: ebV('ical-airbnb'), ical_booking: ebV('ical-booking'), ical_abritel: '', ical_autre: '',
+    etape: (ebV('ical-airbnb') || ebV('ical-booking')) ? 'online' : 'signe', creePar: 'cohote' };
+  try {
+    const { error } = await sb.from('dossiers').insert({ id: dos.id, data: dos, cohote_id: currentUser.id, updated_at: new Date().toISOString() });
+    if (error) throw new Error('Enregistrement impossible : ' + error.message);
+    msg.textContent = 'Bien enregistré. Ajout dans Beds24…';
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch(SUPABASE_URL + '/functions/v1/beds24-ajout-bien', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token },
+      body: JSON.stringify({ dossier_id: dos.id }) });
+    const j = await r.json().catch(() => ({}));
+    try { localStorage.removeItem(ebCle()); } catch (_) {}
+    document.getElementById('eb-dlg').close();
+    if (!r.ok) showToast('Bien enregistré. Beds24 : ' + (j.erreur || 'à réessayer depuis la fiche') + '. Maison Jayla est prévenue.');
+    else showToast('✅ Bien enregistré et ajouté à Beds24');
+    EB_CHAMPS.forEach(k => { const e = document.getElementById('eb-' + k); if (e && e.tagName === 'INPUT' && e.type !== 'number') e.value = ''; });
+    loadMesBiens();
+  } catch (e) { msg.style.color = 'var(--red)'; msg.textContent = e.message || String(e); }
+  finally { btn.disabled = false; ebEnCours = false; }
+}
+document.addEventListener('input', e => { if (e.target && e.target.id && e.target.id.startsWith('eb-')) ebSauver(); });
+document.addEventListener('change', e => { if (e.target && e.target.id && e.target.id.startsWith('eb-')) ebSauver(); });
+
 // ── MES BIENS ──
 async function loadMesBiens() {
   const { data, error } = await sb.from('cohote_biens').select('*').eq('cohote_id', currentUser.id);
@@ -2093,10 +2229,19 @@ async function loadMesBiens() {
     return;
   }
   mesBiens = data || [];
+  // Biens enregistrés par la co-hôte elle-même (parcours « Enregistrer un bien ») : visibles dans « Mes biens »
+  // dès qu'ils ne sont plus de simples prospects.
+  const { data: propres } = await sb.from('dossiers').select('id, data').eq('cohote_id', currentUser.id);
+  for (const p of (propres || [])) {
+    if (!['signe', 'annonce', 'online'].includes((p.data || {}).etape)) continue;
+    if (mesBiens.some(b => String(b.dossier_id) === String(p.id))) continue;
+    mesBiens.push({ dossier_id: p.id, cohote_id: currentUser.id, type_bien: 'apporte', taux_commission: 70, dossier: p.data || {}, _propre: true });
+  }
   document.getElementById('nb-biens').textContent = mesBiens.length;
 
   // Enrichir avec les dossiers depuis l'API Supabase (table dossiers)
   for (const b of mesBiens) {
+    if (b._propre) continue;
     const { data: d } = await sb.from('dossiers').select('data').eq('id', b.dossier_id).single();
     b.dossier = d?.data || {};
   }
