@@ -11,6 +11,7 @@
 <script src="avis-commun.js"></script>
 <script src="academie.js"></script>
 <script src="channel-manager.js"></script>
+<script src="contrats.js"></script>
 <script src="photos-logements.js"></script>
 <script src="annonce-commun.js"></script>
 <link rel="stylesheet" href="charte.css">
@@ -513,6 +514,7 @@ tr:hover td { background: var(--ivoire); }
       <div class="sb-lbl">Mes logements</div>
       <button class="ni" onclick="sv('biens',this)"><span class="ni-icon">🏢</span> Mes biens <span class="sb-badge" id="nb-biens">0</span></button>
       <button class="ni" onclick="sv('calendrier',this)"><span class="ni-icon">📅</span> Calendrier</button>
+      <button class="ni" onclick="sv('contrats',this)"><span class="ni-icon">📄</span> Contrats voyageurs</button>
       <button class="ni" onclick="sv('channel',this)"><span class="ni-icon">🔄</span> Channel manager</button>
       <button class="ni" onclick="sv('checklists',this)"><span class="ni-icon">✅</span> Checklists terrain</button>
       <button class="ni" onclick="sv('revenus',this)"><span class="ni-icon">💰</span> Mes revenus</button>
@@ -601,6 +603,11 @@ tr:hover td { background: var(--ivoire); }
     </div>
 
     <!-- CALENDRIER -->
+    <div class="view" id="view-contrats">
+      <div class="ph"><div><h1>Contrats <em>voyageurs</em></h1><p>Vos réservations directes · déposez le contrat signé, Maison Jayla le reçoit</p></div></div>
+      <div id="ct-zone"></div>
+    </div>
+
     <div class="view" id="view-calendrier">
       <div class="ph">
         <div><h1>Mon <em>calendrier</em></h1><p>Vos réservations · lues dans Beds24</p></div>
@@ -1785,6 +1792,7 @@ function sv(id, btn) {
   if (id === 'todo') tdCharger();
   if (id === 'temps') tpCharger();
   if (id === 'channel') MJChannel.charger(sb, 'cm-zone');
+  if (id === 'contrats') MJContrats.charger(sb, 'ct-zone', dosId => { const b = mesBiens.find(x => String((x.dossier || {}).id || x.dossier_id) === String(dosId)); const d = b && b.dossier || {}; return d.surnom || (d.adresse || '').split(',')[0] || 'Logement'; });
 }
 
 

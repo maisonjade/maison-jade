@@ -12,6 +12,7 @@
 <script src="avis-commun.js"></script>
 <script src="annonce-commun.js"></script>
 <script src="channel-manager.js"></script>
+<script src="contrats.js"></script>
 <script src="annonces.js"></script>
 <script src="photos-logements.js"></script>
 <link rel="stylesheet" href="charte.css">
@@ -754,6 +755,7 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
     <button class="ni" onclick="sv('dossiers',this)"><span class="ni-icon">📁</span> Dossiers <span class="nb nb-g" id="b-dos">0</span></button>
     <button class="ni" onclick="sv('annonces',this)"><span class="ni-icon">📣</span> Annonces <span class="nb nb-g" id="b-ann">0</span></button>
     <button class="ni" onclick="sv('calendrier',this)"><span class="ni-icon">📅</span> Calendrier</button>
+    <button class="ni" onclick="sv('contrats',this)"><span class="ni-icon">📄</span> Contrats voyageurs</button>
     <button class="ni" onclick="sv('channel',this)"><span class="ni-icon">🔄</span> Channel manager</button>
     <button class="ni" onclick="sv('menages',this)"><span class="ni-icon">🧹</span> Ménages</button>
     <button class="ni" onclick="sv('maintenance',this)"><span class="ni-icon">🔧</span> Maintenance</button>
@@ -1639,6 +1641,11 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
 </div>
 
 <!-- ══ CALENDRIER ══ -->
+<div class="view" id="view-contrats">
+  <div class="ph"><div><h1>Contrats <em>voyageurs</em></h1><p>Réservations directes · déposez le contrat signé, Maison Jayla le reçoit</p></div></div>
+  <div id="ct-zone"></div>
+</div>
+
 <div class="view" id="view-calendrier">
   <div class="ph">
     <div style="display:flex;align-items:center;gap:12px">
@@ -3774,6 +3781,7 @@ function sv(id, btn) {
   if (id === 'temps') tpsCharger();
   if (id === 'channel') MJChannel.charger(sb, 'cm-zone');
   if (id === 'annonces') MJAnnonces.charger(sb);
+  if (id === 'contrats') MJContrats.charger(sb, 'ct-zone', dosId => { const d = D.dossiers.find(x => String(x.id) === String(dosId)); return d ? bienLabel(d) : 'Logement'; });
 }
 
 
@@ -5730,8 +5738,9 @@ async function rdCreer() {
     const r = await rdAppel({ action: 'creer', dossier_id: Number(dos.id), arrivee: v('rd-arr'), depart: v('rd-dep'), prenom: v('rd-prenom'), nom: v('rd-nom'),
       email: v('rd-email'), telephone: v('rd-tel'), adultes: Number(v('rd-adultes')) || 1, enfants: Number(v('rd-enfants')) || 0,
       prix_total: Number(v('rd-prix')), devise: dos.devise || 'EUR', paiement: v('rd-paiement'), paiement_note: v('rd-note') });
-    closeModal('modal-rd'); showToast('✅ Réservation directe enregistrée (Beds24 n° ' + r.beds24_id + ')');
-    calReservations = {}; refreshCal();
+    closeModal('modal-rd'); showToast('✅ Réservation enregistrée : déposez maintenant le contrat signé');
+    calReservations = {};
+    sv('contrats', document.querySelector("[onclick^=\"sv('contrats'\"]"));
   } catch (e) { msg.style.color = 'var(--red,#8B1A1A)'; msg.textContent = e.message; btn.disabled = false; }
 }
 function calGoBack() { calFocusDos = null; renderCal(); }
