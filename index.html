@@ -5559,6 +5559,7 @@ function parseIcal(text) {
 // pour chaque logement relié (table beds24_liens). Beds24 récupère lui-même les calendriers Airbnb (import iCal
 // réglé dans Beds24), puis les canaux quand ils seront connectés. L'app ne lit plus aucun lien iCal.
 const B24_LECTURE = 'https://lvfncstosaaqgtfozthw.supabase.co/functions/v1/beds24-lecture';
+const sameDay = (d, iso) => new Date(d).toISOString().slice(0, 10) === String(iso).slice(0, 10);
 function plateformeB24(r) {
   const t = [r.referer, r.channel, r.apiSource].filter(Boolean).join(' ').toLowerCase();
   // Règle Maison Jayla : dans Beds24, l'import iCal n° 1 de chaque logement est toujours le calendrier Airbnb.
@@ -5611,6 +5612,21 @@ async function refreshCal() {
         });
       } catch (e) { errors.push(`${esc(bienLabel ? bienLabel(dos) : (dos.surnom || dos.adresse || ''))} (${esc(e.message || e)})`); }
     }
+    // Règle du 02/12 : mois passés ET mois à venir. L'historique vient de la table reservations (remplie toutes
+    // les heures depuis Beds24, et anciennes lignes) ; on ajoute ce que Beds24 ne renvoie plus, sans doublon.
+    try {
+      const { data: hist } = await sb.from('reservations').select('dossier_id, uid_ical, source, statut, date_debut, date_fin, voyageur, bloque').neq('statut', 'annulee');
+      for (const h of (hist || [])) {
+        const dos = D.dossiers.find(x => String(x.id) === String(h.dossier_id));
+        if (!dos || !h.date_debut || !h.date_fin) continue;
+        const liste = calReservations[dos.id] = calReservations[dos.id] || [];
+        const uid = h.uid_ical || ('r-' + h.dossier_id + '-' + h.date_debut);
+        if (liste.some(r => r.uid === uid || (sameDay(r.start, h.date_debut) && sameDay(r.end, h.date_fin)))) continue;
+        const plat = PLATFORMS.find(p => p.id === h.source) || { id: 'autre', label: 'Autre', icon: '🔗' };
+        liste.push({ start: new Date(h.date_debut), end: new Date(h.date_fin), summary: h.bloque ? 'Not available' : (h.voyageur || 'Réservation'),
+          description: '', uid, platform: plat.id, platformLabel: plat.label, platformIcon: plat.icon });
+      }
+    } catch (_) { /* l'historique est un complément : le calendrier reste affiché sans lui */ }
     const absents = dosBiens.filter(d => !(liens || []).some(l => String(l.dossier_id) === String(d.id)));
     if (absents.length) errors.push('pas encore dans Beds24 : ' + absents.map(d => esc(d.surnom || d.adresse || d.nom || '')).join(', '));
   } catch (e) { errors.push(esc(e.message || e)); }
