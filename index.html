@@ -1643,7 +1643,7 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
   <div class="ph">
     <div style="display:flex;align-items:center;gap:12px">
       <button id="cal-back-btn" class="btn btn-ghost btn-sm" onclick="calGoBack()" style="display:none">← Tous les biens</button>
-      <div><h1>Calendrier <em>multi-biens</em></h1><p>Réservations synchronisées via iCal · Cliquez sur un bien pour voir son agenda</p></div>
+      <div><h1>Calendrier <em>multi-biens</em></h1><p>Réservations lues dans Beds24 (Airbnb, Booking…) · Cliquez sur un bien pour voir son agenda</p></div>
     </div>
     <div style="display:flex;gap:8px;align-items:center">
       <button class="btn btn-ghost btn-sm" onclick="calPrev()">← </button>
@@ -5569,7 +5569,8 @@ function parseIcal(text) {
 const B24_LECTURE = 'https://lvfncstosaaqgtfozthw.supabase.co/functions/v1/beds24-lecture';
 function plateformeB24(r) {
   const t = [r.referer, r.channel, r.apiSource].filter(Boolean).join(' ').toLowerCase();
-  if (t.includes('airbnb')) return PLATFORMS[0];
+  // Règle Maison Jayla : dans Beds24, l'import iCal n° 1 de chaque logement est toujours le calendrier Airbnb.
+  if (t.includes('airbnb') || t.includes('ical import 1')) return PLATFORMS[0];
   if (t.includes('booking')) return PLATFORMS[1];
   if (t.includes('abritel') || t.includes('vrbo') || t.includes('homeaway')) return PLATFORMS[2];
   return { id: 'autre', label: t.includes('ical') ? 'Calendrier importé' : 'Beds24', icon: '🔗' };
@@ -5908,7 +5909,7 @@ function openReservModal(dosId, uidEnc) {
           <div style="margin-bottom:12px">
             <label style="font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink3);display:block;margin-bottom:5px">Montant réservation (€)</label>
             <input type="number" id="reser-montant" value="${montant}" placeholder="Loyer brut voyageur (hors ménage)" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font-size:14px;background:var(--surface2);font-family:'Montserrat',sans-serif">
-            <div style="font-size:12px;color:var(--ink3);margin-top:3px">Saisie manuelle — non disponible via iCal</div>
+            <div style="font-size:12px;color:var(--ink3);margin-top:3px">Saisie manuelle — le calendrier importé ne donne pas le montant</div>
           </div>
 
           ${commEst !== '' ? `
