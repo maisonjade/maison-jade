@@ -1672,7 +1672,7 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
 
   <!-- Liste réservations -->
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-top:1.25rem;box-shadow:0 2px 12px rgba(26,23,16,0.06)">
-    <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border);font-size:14px;font-weight:500">📋 Réservations du mois</div>
+    <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border);font-size:14px;font-weight:500" id="cal-list-titre">📋 Réservations du mois</div>
     <div id="cal-list" style="padding:1rem"></div>
   </div>
 </div>
@@ -5559,6 +5559,7 @@ function parseIcal(text) {
 // pour chaque logement relié (table beds24_liens). Beds24 récupère lui-même les calendriers Airbnb (import iCal
 // réglé dans Beds24), puis les canaux quand ils seront connectés. L'app ne lit plus aucun lien iCal.
 const B24_LECTURE = 'https://lvfncstosaaqgtfozthw.supabase.co/functions/v1/beds24-lecture';
+const sameDay = (d, iso) => new Date(d).toISOString().slice(0, 10) === String(iso).slice(0, 10);
 function plateformeB24(r) {
   const t = [r.referer, r.channel, r.apiSource].filter(Boolean).join(' ').toLowerCase();
   // Règle Maison Jayla : dans Beds24, l'import iCal n° 1 de chaque logement est toujours le calendrier Airbnb.
@@ -5611,6 +5612,21 @@ async function refreshCal() {
         });
       } catch (e) { errors.push(`${esc(bienLabel ? bienLabel(dos) : (dos.surnom || dos.adresse || ''))} (${esc(e.message || e)})`); }
     }
+    // Règle du 02/12 : mois passés ET mois à venir. L'historique vient de la table reservations (remplie toutes
+    // les heures depuis Beds24, et anciennes lignes) ; on ajoute ce que Beds24 ne renvoie plus, sans doublon.
+    try {
+      const { data: hist } = await sb.from('reservations').select('dossier_id, uid_ical, source, statut, date_debut, date_fin, voyageur, bloque').neq('statut', 'annulee');
+      for (const h of (hist || [])) {
+        const dos = D.dossiers.find(x => String(x.id) === String(h.dossier_id));
+        if (!dos || !h.date_debut || !h.date_fin) continue;
+        const liste = calReservations[dos.id] = calReservations[dos.id] || [];
+        const uid = h.uid_ical || ('r-' + h.dossier_id + '-' + h.date_debut);
+        if (liste.some(r => r.uid === uid || (sameDay(r.start, h.date_debut) && sameDay(r.end, h.date_fin)))) continue;
+        const plat = PLATFORMS.find(p => p.id === h.source) || { id: 'autre', label: 'Autre', icon: '🔗' };
+        liste.push({ start: new Date(h.date_debut), end: new Date(h.date_fin), summary: h.bloque ? 'Not available' : (h.voyageur || 'Réservation'),
+          description: '', uid, platform: plat.id, platformLabel: plat.label, platformIcon: plat.icon });
+      }
+    } catch (_) { /* l'historique est un complément : le calendrier reste affiché sans lui */ }
     const absents = dosBiens.filter(d => !(liens || []).some(l => String(l.dossier_id) === String(d.id)));
     if (absents.length) errors.push('pas encore dans Beds24 : ' + absents.map(d => esc(d.surnom || d.adresse || d.nom || '')).join(', '));
   } catch (e) { errors.push(esc(e.message || e)); }
@@ -5625,6 +5641,23 @@ async function refreshCal() {
 function calPrev() { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCal(); }
 function calNext() { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCal(); }
 function calGoBack() { calFocusDos = null; renderCal(); }
+// Réservations à venir d'un bien (hors dates bloquées), triées.
+function aVenir(dosId) {
+  const auj = new Date(); auj.setHours(0,0,0,0);
+  return (calReservations[dosId] || []).filter(r => !voyageurName(r.summary).includes('Bloqué') && new Date(r.end) >= auj)
+    .sort((a, b) => new Date(a.start) - new Date(b.start));
+}
+// Clic sur un bien : agenda du bien ; si rien ce mois-ci, on va au mois de sa prochaine réservation.
+function calFocus(id) {
+  calFocusDos = id;
+  if (id) {
+    const deb = new Date(calYear, calMonth, 1), fin = new Date(calYear, calMonth + 1, 1);
+    const ce = (calReservations[id] || []).some(r => new Date(r.start) < fin && new Date(r.end) > deb && !voyageurName(r.summary).includes('Bloqué'));
+    const proch = aVenir(id)[0];
+    if (!ce && proch) { const d = new Date(proch.start); calYear = d.getFullYear(); calMonth = d.getMonth(); }
+  }
+  renderCal();
+}
 
 // Nom affiché pour un bien — code MJ + surnom en priorité
 function bienLabel(dos) {
@@ -5664,11 +5697,11 @@ function renderCal() {
   legend.innerHTML = dosBiens.map((d, i) => {
     const color = CAL_COLORS[i % CAL_COLORS.length];
     const active = calFocusDos === d.id;
-    const nbRes = (calReservations[d.id]||[]).filter(r=>!voyageurName(r.summary).includes('Bloqué')).length;
-    return `<div onclick="calFocusDos=${active?'null':d.id};renderCal();" style="display:flex;align-items:center;gap:7px;padding:6px 14px;background:${active?color:'var(--surface)'};border:1.5px solid ${active?color:color+'88'};border-radius:20px;cursor:pointer;transition:all 0.15s">
+    const nbRes = aVenir(d.id).length;
+    return `<div onclick="calFocus(${active?'null':d.id})" style="display:flex;align-items:center;gap:7px;padding:6px 14px;background:${active?color:'var(--surface)'};border:1.5px solid ${active?color:color+'88'};border-radius:20px;cursor:pointer;transition:all 0.15s">
       <div style="width:10px;height:10px;border-radius:50%;background:${active?'white':color}"></div>
       <span style="font-size:12px;font-weight:500;color:${active?'white':'var(--ink)'}">${bienLabel(d)}</span>
-      <span style="font-size:12px;color:${active?'rgba(255,255,255,0.7)':'var(--ink3)'}">${nbRes} rés.</span>
+      <span style="font-size:12px;color:${active?'rgba(255,255,255,0.7)':'var(--ink3)'}">${nbRes} à venir</span>
     </div>`;
   }).join('') || '<span style="font-size:13px;color:var(--ink3)">Aucun bien en annonce ou en ligne.</span>';
 
@@ -5722,7 +5755,7 @@ function renderCal() {
 
     const nbRes = reservations.filter(r => !voyageurName(r.summary).includes('Bloqué')).length;
     tbody += `<tr style="border-bottom:2px solid var(--border)">
-      <td onclick="calFocusDos=${calFocusDos?'null':dos.id};renderCal();" style="position:sticky;left:0;z-index:2;background:#FEFAF0;border-right:2px solid var(--border);cursor:pointer;vertical-align:middle;padding:0">
+      <td onclick="calFocus(${calFocusDos?'null':dos.id})" style="position:sticky;left:0;z-index:2;background:#FEFAF0;border-right:2px solid var(--border);cursor:pointer;vertical-align:middle;padding:0">
         <div style="padding:10px 12px">
           <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px">
             <div style="width:10px;height:10px;border-radius:50%;background:${color};flex-shrink:0"></div>
@@ -5787,14 +5820,19 @@ function renderCal() {
 
   // Liste réservations
   const calList = document.getElementById('cal-list');
-  const listeFiltre = calFocusDos ? listItems.filter(x => x.dos.id === calFocusDos) : listItems;
+  const dosFocus = calFocusDos ? dosBiens.find(d => d.id === calFocusDos) : null;
+  const titreListe = document.getElementById('cal-list-titre');
+  if (titreListe) titreListe.textContent = dosFocus ? '📋 Réservations à venir · ' + bienLabel(dosFocus) : '📋 Réservations du mois';
+  const listeFiltre = dosFocus
+    ? aVenir(dosFocus.id).map(r => ({ dos: dosFocus, r, color: CAL_COLORS[dosBiens.indexOf(dosFocus) % CAL_COLORS.length] }))
+    : listItems;
   const listeClean = listeFiltre.filter(x => !voyageurName(x.r.summary).includes('Bloqué'));
   if (!listeClean.length) {
-    calList.innerHTML = `<div style="color:var(--ink3);font-size:13px;padding:8px">Aucune réservation ce mois${calLoading?' — synchronisation en cours…':''}</div>`;
+    calList.innerHTML = `<div style="color:var(--ink3);font-size:13px;padding:8px">${dosFocus ? 'Aucune réservation à venir' : 'Aucune réservation ce mois'}${calLoading?' — synchronisation en cours…':''}</div>`;
   } else {
     listeClean.sort((a,b) => new Date(a.r.start) - new Date(b.r.start));
     calList.innerHTML = `<table style="width:100%;border-collapse:collapse">
-      <thead><tr><th>Bien</th><th>Plateforme</th><th>Voyageur</th><th>Arrivée</th><th>Départ</th><th>Nuits</th><th>Montant (€)</th><th></th></tr></thead>
+      <thead><tr><th>Bien</th><th>Plateforme</th><th>Voyageur</th><th>Arrivée</th><th>Départ</th><th>Nuits</th><th>Montant</th><th></th></tr></thead>
       <tbody>${listeClean.map(({dos, r, color}) => {
         const nuits = Math.round((new Date(r.end)-new Date(r.start))/86400000);
         const voyageur = voyageurName(r.summary);
