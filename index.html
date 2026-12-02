@@ -5531,7 +5531,6 @@ let calReservations = {};
 let calLoading = false;
 let calFocusDos = null; // null = vue globale, sinon id du bien focalisé
 
-const PROXY = 'https://corsproxy.io/?';
 const PLATFORMS = [
   { id: 'airbnb',  label: 'Airbnb',   icon: '🏠', field: 'ical_airbnb'  },
   { id: 'booking', label: 'Booking',  icon: '🅱️', field: 'ical_booking' },
@@ -5563,13 +5562,22 @@ function parseIcal(text) {
   return events;
 }
 
-async function fetchIcal(url) {
+// Lecture des calendriers iCal par le serveur (fonction ical-lecture, 02/12) : l'ancien proxy public
+// corsproxy.io refusait les appels (« Erreur iCal ») et voyait passer les liens privés des calendriers.
+const ICAL_FN = 'https://lvfncstosaaqgtfozthw.supabase.co/functions/v1/ical-lecture';
+async function fetchIcal(url, dosId, platId) {
   if (!url || !url.startsWith('http')) return [];
   try {
-    const res = await fetch(PROXY + encodeURIComponent(url));
-    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) throw new Error('session expirée');
+    const res = await fetch(ICAL_FN, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token },
+      body: JSON.stringify({ dossier_id: dosId, plateforme: platId }),
+    });
+    if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(j.erreur || ('HTTP ' + res.status)); }
     return parseIcal(await res.text());
-  } catch(e) { console.warn('iCal fetch error:', url, e); return null; }
+  } catch(e) { console.warn('iCal fetch error:', platId, e); fetchIcal.dernier = String(e.message || e); return null; }
 }
 
 async function refreshCal() {
@@ -5586,8 +5594,8 @@ async function refreshCal() {
     for (const plat of PLATFORMS) {
       const url = dos[plat.field] || dos['ical_' + plat.id] || '';
       if (!url) continue;
-      const events = await fetchIcal(url);
-      if (events === null) errors.push(`${dos.adresse||dos.prenom+' '+dos.nom} — ${plat.label}`);
+      const events = await fetchIcal(url, dos.id, plat.id);
+      if (events === null) errors.push(`${esc(dos.surnom||dos.adresse||dos.prenom+' '+dos.nom)} — ${plat.label} (${esc(fetchIcal.dernier||'erreur')})`);
       else events.forEach(e => calReservations[dos.id].push({ ...e, platform: plat.id, platformLabel: plat.label, platformIcon: plat.icon }));
     }
   }
