@@ -134,7 +134,8 @@
     const url = (p.champUrl && d[p.champUrl]) || '';
     const ical = d[p.champIcal] || '';
     if (url) return `<a class="an-lien" href="${esc(url)}" target="_blank" rel="noopener" title="Voir l'annonce ${p.label}">${p.icon} ${p.label}</a>`;
-    if (ical) return `<a class="an-lien" href="${esc(ical)}" target="_blank" rel="noopener" title="Flux iCal ${p.label} (calendrier)">${p.icon} ${p.label}</a>`;
+    // Lien iCal privé : jamais affiché ni cliquable (02/12), on indique seulement que le calendrier est suivi.
+    if (ical) return `<span class="an-lien" title="Calendrier ${p.label} suivi par Beds24">${p.icon} ${p.label}</span>`;
     return `<span class="an-lien off" title="Pas de lien ${p.label}">${p.icon} ${p.label}</span>`;
   }
 

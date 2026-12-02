@@ -3033,21 +3033,12 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
             <select id="e-saisonnalite"><option value="">—</option><option>Toute l'année</option><option>Printemps / Été</option><option>Été uniquement</option><option>Automne / Hiver</option><option>Événementielle</option></select></div>
         </div>
 
-        <!-- Liens iCal par plateforme -->
-        <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;margin-top:0.5rem">📅 Liens iCal (synchronisation calendrier)</div>
-        <div class="callout ct-tip" style="margin-bottom:10px"><span>💡</span><div style="font-size:12px">Sur Airbnb : Calendrier → bas de page → "Exporter le calendrier". Sur Booking : Extranet → Calendrier → Synchroniser. Coller le lien complet ici.</div></div>
-        <div class="fg fr2" style="margin-bottom:8px">
-          <div><label class="fl">🏠 iCal Airbnb</label><input type="text" id="e-ical-airbnb" placeholder="https://www.airbnb.fr/calendar/ical/..."></div>
-          <div><label class="fl">🅱️ iCal Booking.com</label><input type="text" id="e-ical-booking" placeholder="https://ical.booking.com/..."></div>
-        </div>
-        <div class="fg fr2" style="margin-bottom:1rem">
-          <div><label class="fl">🏡 iCal Abritel/Vrbo</label><input type="text" id="e-ical-abritel" placeholder="https://www.vrbo.com/icalendar/..."></div>
-          <div><label class="fl">🔗 iCal autre plateforme</label><input type="text" id="e-ical-autre" placeholder="Tout lien iCal compatible"></div>
-        </div>
-        <div style="margin-bottom:1rem;padding:12px 14px;background:var(--goldbg,#f7f1e4);border:1px solid var(--gold,#c9a54a)55;border-radius:8px">
+        <!-- Calendrier : plus de lien iCal à saisir (02/12, demande de Mélanie). Les réservations viennent de Beds24. -->
+        <div class="callout ct-tip" style="margin-bottom:1rem"><span>📅</span><div style="font-size:12px">Calendrier et réservations : gérés par Beds24, rien à saisir ici. Ils s'affichent dans Calendrier et Channel manager dès que le logement est relié à Beds24.</div></div>
+        <div style="margin-bottom:1rem;padding:12px 14px;background:var(--goldbg,#f7f1e4);border:1px solid var(--border);border-radius:8px">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <button class="btn btn-primary btn-sm" onclick="syncPlanning()">🔄 Rafraîchir le planning de ce bien</button>
-            <span id="sync-planning-status" style="font-size:12px;color:var(--ink3)">Récupère les réservations depuis les liens iCal ci-dessus et les rend visibles au propriétaire.</span>
+            <button class="btn btn-primary btn-sm" onclick="syncPlanning()">🔄 Rafraîchir le planning</button>
+            <span id="sync-planning-status" style="font-size:12px;color:var(--ink3)">Reprend les réservations de Beds24 pour ce bien et les rend visibles au propriétaire.</span>
           </div>
         </div>
 
@@ -4593,10 +4584,6 @@ function openDos(id) {
   // IBAN (S3) : chargé depuis la table dédiée `donnees_bancaires` (admin only), jamais depuis dos
   const ibanEl = document.getElementById('e-iban');
   if (ibanEl) { ibanEl.value = ''; loadIbanForDossier(dos.id).then(v => { ibanEl.value = v; }); }
-  // Liens iCal
-  ['ical-airbnb','ical-booking','ical-abritel','ical-autre'].forEach(f => {
-    const e = document.getElementById('e-' + f); if (e) e.value = dos[f.replace(/-/g,'_')] || '';
-  });
   const eas=document.getElementById('e-addr-search');if(eas)eas.value=dos.adresse||'';
   ['rue','complement','cp','ville','region'].forEach(f=>{const e=document.getElementById('e-'+f);if(e)e.value=dos[f]||'';});
   ['pays'].forEach(f=>{const e=document.getElementById('e-'+f);if(e)e.value=dos[f]||'';}); 
@@ -4715,10 +4702,7 @@ function saveDosEdit() {
   const ibanVal = document.getElementById('e-iban')?.value || '';
   delete dos.iban;
   saveIbanToSupabase(dos.id, ibanVal);
-  // Liens iCal
-  ['ical_airbnb','ical_booking','ical_abritel','ical_autre'].forEach(f => {
-    dos[f] = document.getElementById('e-' + f.replace(/_/g,'-'))?.value || '';
-  });
+  // Liens iCal : plus saisis dans la fiche (Beds24 est la source). Les liens déjà enregistrés sont conservés tels quels.
   // Bien — adresse séparée
   ['surface','fort','transport','checkin','checkout','lien'].forEach(f=>{dos[f]=document.getElementById('e-'+f)?.value||'';});
   dos.rue=document.getElementById('e-rue')?.value||'';
@@ -8303,20 +8287,14 @@ window.addEventListener('beforeinstallprompt', e => {
 // Initialisation PWA
 installPWA();
 
-// ══ PLANNING — synchronisation iCal (Edge Function) ══
+// ══ PLANNING — réservations Beds24 → table reservations (Edge Function sync-planning v7) ══
 async function syncPlanning() {
   const el = document.getElementById('sync-planning-status');
   const dos = D.dossiers.find(x => x.id === currentDosId);
   if (!dos) { if (el) el.textContent = 'Ouvrez un bien d\'abord.'; return; }
-  if (el) el.textContent = '⏳ Sauvegarde des liens + synchronisation…';
+  if (el) el.textContent = '⏳ Lecture des réservations dans Beds24…';
   try {
-    // 1) S'assurer que les liens iCal saisis sont bien enregistrés en base
-    ['ical_airbnb','ical_booking','ical_abritel','ical_autre'].forEach(f => {
-      const inp = document.getElementById('e-' + f.replace(/_/g,'-'));
-      if (inp) dos[f] = inp.value || '';
-    });
-    await saveDosToSupabase(dos);
-    // 2) Lancer la synchro côté serveur (fetch iCal + upsert reservations)
+    // Synchro côté serveur : réservations Beds24 → table reservations (planning propriétaire, récap financier)
     const { data, error } = await sb.functions.invoke('sync-planning', { body: { dossierId: dos.id } });
     if (error || (data && data.error)) {
       if (el) el.textContent = '❌ ' + ((data && data.error) || error.message);
