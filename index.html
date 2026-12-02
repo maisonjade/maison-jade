@@ -1643,7 +1643,7 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
   <div class="ph">
     <div style="display:flex;align-items:center;gap:12px">
       <button id="cal-back-btn" class="btn btn-ghost btn-sm" onclick="calGoBack()" style="display:none">← Tous les biens</button>
-      <div><h1>Calendrier <em>multi-biens</em></h1><p>Réservations synchronisées via iCal · Cliquez sur un bien pour voir son agenda</p></div>
+      <div><h1>Calendrier <em>multi-biens</em></h1><p>Réservations lues dans Beds24 (Airbnb, Booking…) · Cliquez sur un bien pour voir son agenda</p></div>
     </div>
     <div style="display:flex;gap:8px;align-items:center">
       <button class="btn btn-ghost btn-sm" onclick="calPrev()">← </button>
@@ -5531,7 +5531,6 @@ let calReservations = {};
 let calLoading = false;
 let calFocusDos = null; // null = vue globale, sinon id du bien focalisé
 
-const PROXY = 'https://corsproxy.io/?';
 const PLATFORMS = [
   { id: 'airbnb',  label: 'Airbnb',   icon: '🏠', field: 'ical_airbnb'  },
   { id: 'booking', label: 'Booking',  icon: '🅱️', field: 'ical_booking' },
@@ -5563,13 +5562,28 @@ function parseIcal(text) {
   return events;
 }
 
-async function fetchIcal(url) {
-  if (!url || !url.startsWith('http')) return [];
-  try {
-    const res = await fetch(PROXY + encodeURIComponent(url));
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    return parseIcal(await res.text());
-  } catch(e) { console.warn('iCal fetch error:', url, e); return null; }
+// ══ Calendrier : source unique = Beds24 (choix B de Mélanie, 02/12) ══
+// Les réservations sont lues dans Beds24 par la fonction beds24-lecture (même accès que le Channel manager),
+// pour chaque logement relié (table beds24_liens). Beds24 récupère lui-même les calendriers Airbnb (import iCal
+// réglé dans Beds24), puis les canaux quand ils seront connectés. L'app ne lit plus aucun lien iCal.
+const B24_LECTURE = 'https://lvfncstosaaqgtfozthw.supabase.co/functions/v1/beds24-lecture';
+function plateformeB24(r) {
+  const t = [r.referer, r.channel, r.apiSource].filter(Boolean).join(' ').toLowerCase();
+  // Règle Maison Jayla : dans Beds24, l'import iCal n° 1 de chaque logement est toujours le calendrier Airbnb.
+  if (t.includes('airbnb') || t.includes('ical import 1')) return PLATFORMS[0];
+  if (t.includes('booking')) return PLATFORMS[1];
+  if (t.includes('abritel') || t.includes('vrbo') || t.includes('homeaway')) return PLATFORMS[2];
+  return { id: 'autre', label: t.includes('ical') ? 'Calendrier importé' : 'Beds24', icon: '🔗' };
+}
+async function lireB24(propriete, token) {
+  const res = await fetch(B24_LECTURE, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + token },
+    body: JSON.stringify({ propriete }),
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(j.erreur || ('HTTP ' + res.status));
+  return j;
 }
 
 async function refreshCal() {
@@ -5581,19 +5595,36 @@ async function refreshCal() {
   const errors = [];
   calReservations = {};
   const dosBiens = D.dossiers.filter(d => ['annonce','online','signe'].includes(d.etape));
-  for (const dos of dosBiens) {
-    calReservations[dos.id] = [];
-    for (const plat of PLATFORMS) {
-      const url = dos[plat.field] || dos['ical_' + plat.id] || '';
-      if (!url) continue;
-      const events = await fetchIcal(url);
-      if (events === null) errors.push(`${dos.adresse||dos.prenom+' '+dos.nom} — ${plat.label}`);
-      else events.forEach(e => calReservations[dos.id].push({ ...e, platform: plat.id, platformLabel: plat.label, platformIcon: plat.icon }));
+  dosBiens.forEach(d => { calReservations[d.id] = []; });
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) throw new Error('session expirée, reconnectez-vous');
+    const { data: liens, error } = await sb.from('beds24_liens').select('dossier_id, property_id');
+    if (error) throw error;
+    for (const l of (liens || [])) {
+      const dos = D.dossiers.find(x => String(x.id) === String(l.dossier_id));
+      if (!dos) continue;
+      calReservations[dos.id] = calReservations[dos.id] || [];
+      try {
+        const d = await lireB24(Number(l.property_id), session.access_token);
+        (d.resas || []).filter(r => r.status !== 'cancelled' && r.arrival && r.departure).forEach(r => {
+          const plat = plateformeB24(r);
+          const bloque = r.status === 'black';
+          calReservations[dos.id].push({
+            start: new Date(r.arrival), end: new Date(r.departure),
+            summary: bloque ? 'Not available' : (r.voyageur || (plat.id === 'autre' ? 'Réservation' : 'Voyageur ' + plat.label)),
+            description: '', uid: 'b24-' + r.id, montantB24: r.price ?? null,
+            platform: plat.id, platformLabel: plat.label, platformIcon: plat.icon,
+          });
+        });
+      } catch (e) { errors.push(`${esc(bienLabel ? bienLabel(dos) : (dos.surnom || dos.adresse || ''))} (${esc(e.message || e)})`); }
     }
-  }
+    const absents = dosBiens.filter(d => !(liens || []).some(l => String(l.dossier_id) === String(d.id)));
+    if (absents.length) errors.push('pas encore dans Beds24 : ' + absents.map(d => esc(d.surnom || d.adresse || d.nom || '')).join(', '));
+  } catch (e) { errors.push(esc(e.message || e)); }
   if (errors.length) {
     document.getElementById('cal-alert').style.display = 'flex';
-    document.getElementById('cal-alert-msg').innerHTML = `<strong>Erreur iCal</strong> : ${errors.join(', ')}. Vérifiez les liens dans les fiches.`;
+    document.getElementById('cal-alert-msg').innerHTML = `<strong>Calendrier Beds24</strong> : ${errors.join(' ; ')}.`;
   }
   calLoading = false;
   renderCal();
@@ -5878,7 +5909,7 @@ function openReservModal(dosId, uidEnc) {
           <div style="margin-bottom:12px">
             <label style="font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink3);display:block;margin-bottom:5px">Montant réservation (€)</label>
             <input type="number" id="reser-montant" value="${montant}" placeholder="Loyer brut voyageur (hors ménage)" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font-size:14px;background:var(--surface2);font-family:'Montserrat',sans-serif">
-            <div style="font-size:12px;color:var(--ink3);margin-top:3px">Saisie manuelle — non disponible via iCal</div>
+            <div style="font-size:12px;color:var(--ink3);margin-top:3px">Saisie manuelle — le calendrier importé ne donne pas le montant</div>
           </div>
 
           ${commEst !== '' ? `
