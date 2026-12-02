@@ -1,5 +1,6 @@
 // ══ CHANNEL MANAGER (Beds24) — module commun (index.html et cohote.html) ══
-// Affichage en LECTURE SEULE de ce que Beds24 renvoie pour le logement CDG Escale - Studio (371417) :
+// Affichage en LECTURE SEULE de ce que Beds24 renvoie pour chaque logement relié (table beds24_liens ;
+// sélecteur quand il y en a plusieurs, choix gardé dans le navigateur) :
 // fiche, réservations, calendrier des disponibilités et des prix.
 // Les données passent par l'Edge Function « beds24-lecture » : le jeton Beds24 reste côté serveur
 // (coffre Supabase), le navigateur n'envoie que la session de l'utilisateur connecté.
@@ -75,6 +76,7 @@
 .cm-diff tr.a_completer td.v.i{color:var(--cm-warn);font-style:italic}
 .cm-diff input{width:18px;height:18px;accent-color:var(--cm-acc);cursor:pointer}
 .cm-ok{padding:12px 14px;border-radius:10px;background:var(--cm-ok-bg);color:var(--cm-ok);font-size:14px}
+.cm-choix{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--cm-ink3);max-width:100%}.cm-choix select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--cm-line);border-radius:8px;background:#fff;color:var(--cm-ink);max-width:100%;min-width:0}
 .cm-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 .cm-lien{all:unset;cursor:pointer;color:var(--cm-gold);font-weight:700;font-size:12px}
 .cm-lien:hover{text-decoration:underline}
@@ -99,13 +101,23 @@
     document.head.appendChild(s);
   }
 
+  // Logement choisi (identifiant Beds24). Null : le premier logement relié, choisi par le serveur.
+  let choix = null;
+  try { choix = Number(localStorage.getItem('mj-cm-logement')) || null; } catch (_) {}
+  const nomLogement = d => { const l = (d.logements || []).find(x => x.propriete === d.propriete); return l ? l.nom : 'le logement ' + d.propriete; };
+  function selecteur(d) {
+    const ls = d.logements || [];
+    if (ls.length < 2) return ls.length ? `<span class="cm-pill">${esc(ls[0].nom)}</span>` : '';
+    return `<label class="cm-choix"><span>Logement</span><select id="cm-logement">${ls.map(l => `<option value="${esc(l.propriete)}"${l.propriete === d.propriete ? ' selected' : ''}>${esc(l.nom)}</option>`).join('')}</select></label>`;
+  }
+
   async function appeler(sb, forcer) {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) throw new Error('Session expirée : reconnectez-vous.');
     const r = await fetch(FONCTION, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: CLE_PUBLIQUE, Authorization: 'Bearer ' + session.access_token },
-      body: JSON.stringify({ forcer: !!forcer }),
+      body: JSON.stringify(choix ? { forcer: !!forcer, propriete: choix } : { forcer: !!forcer }),
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.erreur || 'Beds24 ne répond pas pour le moment (HTTP ' + r.status + ').');
@@ -280,13 +292,13 @@
     const err = (d.erreurs || []).length ? `<div class="cm-erreur">Lecture partielle : ${esc(d.erreurs.join(', '))}. Les autres blocs sont à jour.</div>` : '';
     zone.innerHTML = `<div class="cm">
       <div class="cm-bandeau">
-        <div class="cm-pills"><span class="cm-pill">Beds24</span><span class="cm-pill off">${d.role === 'admin' ? 'Envoi depuis l\'intranet uniquement' : 'Lecture seule'}</span><span class="cm-pill ${nbResa ? 'ok' : 'off'}">${nbResa} réservation${nbResa > 1 ? 's' : ''}</span><span class="cm-pill warn">Aucun canal connecté</span></div>
+        <div class="cm-pills">${selecteur(d)}<span class="cm-pill">Beds24</span><span class="cm-pill off">${d.role === 'admin' ? 'Envoi depuis l\'intranet uniquement' : 'Lecture seule'}</span><span class="cm-pill ${nbResa ? 'ok' : 'off'}">${nbResa} réservation${nbResa > 1 ? 's' : ''}</span><span class="cm-pill warn">Aucun canal connecté</span></div>
         <div class="cm-sync">Dernière synchronisation : <b>${esc(heure(d.lu_le))}</b></div>
       </div>
       ${err}
       ${d.role === 'admin' ? '<div id="cm-sync-zone"></div>' : ''}
       <div class="cm-grille"><section class="cm-carte" id="cm-annonce"><h2>Annonce</h2><div class="cm-vide">Lecture du dossier…</div></section>${carteFiche(d)}${carteResas(d)}${carteCalendrier(d)}</div>
-      <p class="cm-note">Données lues dans Beds24 pour le logement ${esc(d.propriete)}. Elles sont gardées 10 minutes pour économiser les crédits de l'API${num(d.credits) ? ` (crédits restants sur 5 minutes : ${esc(Math.round(d.credits))})` : ''}. Aucun canal (Airbnb, Booking) n'est connecté.</p>
+      <p class="cm-note">Données lues dans Beds24 pour ${esc(nomLogement(d))} (n° ${esc(d.propriete)}). Elles sont gardées 10 minutes pour économiser les crédits de l'API${num(d.credits) ? ` (crédits restants sur 5 minutes : ${esc(Math.round(d.credits))})` : ''}. Aucun canal (Airbnb, Booking) n'est connecté.</p>
     </div>`;
   }
 
@@ -300,7 +312,14 @@
     if (!zone.querySelector('.cm')) zone.innerHTML = '<div class="cm"><div class="cm-vide">Lecture de Beds24…</div></div>';
     ctx = { sb, zoneId };
     try {
-      const d = await appeler(sb, forcer);
+      let d;
+      try { d = await appeler(sb, forcer); }
+      catch (e) {
+        // Logement mémorisé qui n'est plus relié (ou plus à cette co-hôte) : on revient au premier logement.
+        if (!choix) throw e;
+        choix = null; try { localStorage.removeItem('mj-cm-logement'); } catch (_) {}
+        d = await appeler(sb, forcer);
+      }
       rendre(zone, d);
       annonceCharger(sb, d);
       if (d.role === 'admin') syncDemarrer();
@@ -492,6 +511,12 @@
       const n = document.querySelectorAll('#cm-sync-zone [data-cm-champ]:checked').length;
       const b = document.querySelector('#cm-sync-zone [data-cm-envoyer]');
       if (b) { b.textContent = libelleEnvoi(n); b.disabled = !n || SYNC.occupe || !etapeValidee(SYNC.dossier); }
+      return;
+    }
+    if (e.target && e.target.id === 'cm-logement') {
+      choix = Number(e.target.value) || null;
+      try { choix ? localStorage.setItem('mj-cm-logement', String(choix)) : localStorage.removeItem('mj-cm-logement'); } catch (_) {}
+      if (ctx.sb) charger(ctx.sb, ctx.zoneId, false);
       return;
     }
     if (e.target && e.target.id === 'cm-sync-dos') { SYNC.dossier = e.target.value; SYNC.apercu = null; SYNC.message = null; syncRendre(); etapesCharger(SYNC.dossier).then(syncRendre); }
