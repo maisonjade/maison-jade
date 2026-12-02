@@ -5585,6 +5585,8 @@ async function refreshCal() {
   document.getElementById('cal-loading').style.display = 'block';
   document.getElementById('cal-grid').style.display = 'none';
   document.getElementById('cal-alert').style.display = 'none';
+  const cl = document.getElementById('cal-list'); if (cl) cl.innerHTML = '<div style="color:var(--ink3);font-size:13px;padding:8px">⏳ Lecture des réservations dans Beds24…</div>';
+  document.querySelectorAll('#cal-legend span:last-child').forEach(e => { e.textContent = '…'; });
   const errors = [];
   calReservations = {};
   const dosBiens = D.dossiers.filter(d => ['annonce','online','signe'].includes(d.etape));
@@ -5594,12 +5596,15 @@ async function refreshCal() {
     if (!session) throw new Error('session expirée, reconnectez-vous');
     const { data: liens, error } = await sb.from('beds24_liens').select('dossier_id, property_id');
     if (error) throw error;
-    for (const l of (liens || [])) {
+    // Les logements sont lus en parallèle (plus rapide), puis traités dans l'ordre.
+    const lectures = await Promise.all((liens || []).map(l => lireB24(Number(l.property_id), session.access_token).then(d => ({ d }), e => ({ e }))));
+    for (const [i, l] of (liens || []).entries()) {
       const dos = D.dossiers.find(x => String(x.id) === String(l.dossier_id));
       if (!dos) continue;
       calReservations[dos.id] = calReservations[dos.id] || [];
       try {
-        const d = await lireB24(Number(l.property_id), session.access_token);
+        if (lectures[i].e) throw lectures[i].e;
+        const d = lectures[i].d;
         (d.resas || []).filter(r => r.status !== 'cancelled' && r.arrival && r.departure).forEach(r => {
           const plat = plateformeB24(r);
           const bloque = r.status === 'black';
@@ -5979,7 +5984,7 @@ function saveReservModal(dosId, uidEnc) {
 const _origSv = sv;
 sv = function(id, btn) {
   _origSv(id, btn);
-  if (id === 'calendrier') setTimeout(() => { renderCal(); if (Object.keys(calReservations).length === 0) refreshCal(); }, 200);
+  if (id === 'calendrier') setTimeout(() => { if (Object.keys(calReservations).length === 0) refreshCal(); else renderCal(); }, 200);
   if (id === 'nouveau') {
     // Mettre à jour le code MJ prévu
     const nextNum = D.dossiers.length + 1;
