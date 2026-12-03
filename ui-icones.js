@@ -53,7 +53,31 @@
     chevrong: '<path d="M14.5 6l-6 6 6 6"/>',
     chevrond: '<path d="M9.5 6l6 6-6 6"/>',
     valide: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    croix: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+    alerte: '<path d="M12 3.8l9.2 15.9a1 1 0 0 1-.9 1.5H3.7a1 1 0 0 1-.9-1.5z"/><path d="M12 10v4.5M12 17.6h.01"/>',
   };
+  // États dans les textes (messages, tableaux, statuts) : coche simple, croix, triangle (Directeur marketing, 03/12)
+  const ETATS = { '✅': ['valide', 'ok'], '✔': ['valide', 'ok'], '❌': ['croix', 'ko'], '⚠': ['alerte', 'al'] };
+  const RE_ETAT = /(✅|✔|❌|⚠)[\uFE0F]?\s?/;
+  const SAUTER = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'OPTION', 'SELECT', 'TITLE', 'svg']);
+  function etats(racine) {
+    const w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, { acceptNode: n =>
+      (RE_ETAT.test(n.nodeValue) && !SAUTER.has(n.parentNode.nodeName) && !n.parentNode.closest('.ni-icon, .md-ico, .mt-ico'))
+        ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+    const noeuds = []; while (w.nextNode()) noeuds.push(w.currentNode);
+    noeuds.forEach(n => {
+      const frag = document.createDocumentFragment(); let reste = n.nodeValue, m;
+      while ((m = reste.match(RE_ETAT))) {
+        if (m.index) frag.appendChild(document.createTextNode(reste.slice(0, m.index)));
+        const [nom, cls] = ETATS[m[1]];
+        const sp = document.createElement('span'); sp.className = 'ui-etat ui-etat-' + cls; sp.setAttribute('aria-hidden', 'true');
+        sp.innerHTML = svg(nom); frag.appendChild(sp);
+        reste = reste.slice(m.index + m[0].length);
+      }
+      if (reste) frag.appendChild(document.createTextNode(reste));
+      n.replaceWith(frag);
+    });
+  }
   const E = {
     '🎯': 'cible', '🧮': 'calcul', '📊': 'graphe', '📋': 'kanban', '✦': 'plus', '📁': 'dossier', '📂': 'envoyer',
     '📅': 'calendrier', '🗓': 'calendrier', '🧹': 'menage', '👷': 'equipe', '👥': 'equipe', '🏢': 'immeuble', '🔧': 'outil', '🛠': 'outil',
@@ -123,12 +147,12 @@
   }
   function demarrer() {
     if (!document.body || !document.body.classList.contains('ui26')) return;
-    passer(document); etiquetterTableaux(document);
+    passer(document); etats(document.body); etiquetterTableaux(document);
     let attente = false;
     new MutationObserver(() => {
       if (attente) return; attente = true;
-      requestAnimationFrame(() => { attente = false; passer(document); etiquetterTableaux(document); ouvrirGroupeActif(); });
-    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+      requestAnimationFrame(() => { attente = false; passer(document); etats(document.body); etiquetterTableaux(document); ouvrirGroupeActif(); });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
   }
   window.MJIcone = (n) => (P[n] ? svg(n) : '');
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();

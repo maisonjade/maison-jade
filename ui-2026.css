@@ -332,3 +332,11 @@ body.ui26 .sidebar { scrollbar-width: thin; scrollbar-color: var(--mj-filet) tra
 body.ui26 .ui-emoji-off { display: none !important; }
 
 }
+
+/* États au trait dans les textes (ui-icones.js, 03/12) */
+body.ui26 .ui-etat { display: inline-flex; vertical-align: -0.18em; margin-right: 0.3em; }
+body.ui26 .ui-etat .ui-ico { width: 1.05em; height: 1.05em; stroke-width: 1.5; }
+body.ui26 .ui-etat-ok { color: #2D6A4F; }
+body.ui26 .ui-etat-ko { color: #A33A2E; }
+body.ui26 .ui-etat-al { color: #7D6139; }
+body.ui26 #toast .ui-etat, body.ui26 .topbar .ui-etat { color: #D9C29A; }
