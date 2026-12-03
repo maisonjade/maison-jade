@@ -11,6 +11,7 @@
 (function (g) {
   const FONCTION = 'https://lvfncstosaaqgtfozthw.supabase.co/functions/v1/beds24-lecture';
   const FONCTION_SYNC = 'https://lvfncstosaaqgtfozthw.supabase.co/functions/v1/beds24-sync';
+  const FONCTION_PRIX = 'https://lvfncstosaaqgtfozthw.supabase.co/functions/v1/beds24-prix';
   const CLE_PUBLIQUE = 'sb_publishable_UrB6X04fyAOhnN7aHropFQ_mwubBip2';
   const JOURS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
   const STATUTS = { confirmed: 'Confirmée', new: 'Nouvelle', request: 'Demande', cancelled: 'Annulée', black: 'Bloquée', inquiry: 'Demande d\'info' };
@@ -31,7 +32,13 @@
     if (document.getElementById('cm-style')) return;
     const s = document.createElement('style');
     s.id = 'cm-style';
-    s.textContent = `
+    s.textContent = `.cm-prix-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px;align-items:end;margin:10px 0}
+.cm-prix-f label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink3,#6E4E55)}
+.cm-prix-f input,.cm-prix-f select{min-height:44px;padding:8px 10px;border:1px solid var(--border,#EAE1D6);border-radius:8px;font:inherit;font-size:15px;background:#fff;color:inherit;width:100%;box-sizing:border-box}
+.cm-prix-f button{min-height:44px}
+.cm-sous{font-size:13px;margin:14px 0 6px}
+.cm-journal{list-style:none;margin:0;padding:0;font-size:13px}.cm-journal li{padding:6px 0;border-bottom:1px solid var(--border,#EAE1D6)}.cm-journal span{color:var(--ink3,#6E4E55);font-size:12px;margin-left:4px}
+
 .cm{--cm-card:#FBF8F3;--cm-line:#EAE1D6;--cm-ink:#43222A;--cm-ink3:#6E4E55;--cm-acc:#542C35;--cm-acc-bg:#F3E8E6;--cm-gold:#7D6139;--cm-ok:#2D6A4F;--cm-ok-bg:#E8F5EE;--cm-warn:#7D6139;--cm-warn-bg:#FBF3DD;--cm-off:#6E4E55;--cm-off-bg:#F3E8E6;display:flex;flex-direction:column;gap:16px;color:var(--cm-ink)}
 .cm-bandeau{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--cm-card);border:1px solid var(--cm-line);border-radius:12px;padding:12px 16px}
 .cm-bandeau .cm-sync{font-size:13px;color:var(--cm-ink3)}
@@ -266,6 +273,81 @@
       ${desc ? `<p class="cm-desc">${esc(desc)}</p>` : '<p class="cm-desc cm-note"><i>Pas encore de description : à saisir dans le dossier, Notes annonce.</i></p>'}
       <div class="cm-plats">${PLATEFORMES.map(pl => { const e = etatPlateforme(dos, pl, canaux); return `<div class="cm-plat"><span>${esc(pl.nom)}</span><span class="cm-pill ${e.cls}">${esc(e.txt)}</span></div>`; }).join('')}</div>`;
   }
+  // ══ PRIX (03/12, priorité de Mélanie) : prix par nuit, durée minimale, ouverture des dates, envoyés à Beds24 ══
+  // Fourchette du propriétaire = emin à emax de la fiche du logement (refus hors fourchette, côté serveur aussi).
+  // Chaque envoi est inscrit dans beds24_journal ; les 10 derniers sont affichés sous le formulaire.
+  let prixCtx = null;
+  const SYMB = { EUR: '€', USD: '$', GBP: '£', AED: 'AED', TZS: 'TSh' };
+  async function prixCharger(sb, d) {
+    const zone = document.getElementById('cm-prix');
+    if (!zone) return;
+    try {
+      const { data: liens, error: e1 } = await sb.from('beds24_liens').select('dossier_id').eq('property_id', Number(d.propriete)).limit(1);
+      if (e1) throw e1;
+      const id = liens && liens[0] && liens[0].dossier_id;
+      if (!id) { zone.innerHTML = '<h2>Modifier les prix</h2><div class="cm-vide">Logement relié à aucun dossier de l\'intranet.</div>'; return; }
+      const { data: ds, error: e2 } = await sb.from('dossiers').select('data').eq('id', id).limit(1);
+      if (e2) throw e2;
+      const f = (ds && ds[0] && ds[0].data) || {};
+      const min = Number(f.emin), max = Number(f.emax), dev = f.devise || (d.fiche && d.fiche.currency) || 'EUR';
+      prixCtx = { sb, d, id, min, max, dev };
+      const auj = new Date().toISOString().slice(0, 10);
+      const fourchette = min > 0 && max >= min;
+      zone.innerHTML = `<h2>Modifier les prix</h2>
+        <p class="cm-note">${fourchette ? `Fourchette validée par le propriétaire : <b>${esc(min)} à ${esc(max)} ${esc(SYMB[dev] || dev)}</b> par nuit. Un prix en dehors est refusé.` : 'Fourchette du propriétaire non renseignée dans la fiche du logement : les prix ne peuvent pas être modifiés.'}</p>
+        <form class="cm-prix-f" id="cm-prix-f" novalidate>
+          <label>Du<input type="date" id="cm-p-debut" min="${auj}" value="${auj}" required></label>
+          <label>Au (dernière nuit)<input type="date" id="cm-p-fin" min="${auj}" value="${auj}" required></label>
+          <label>Prix par nuit (${esc(SYMB[dev] || dev)})<input type="number" id="cm-p-prix" inputmode="decimal" step="1" ${fourchette ? `min="${esc(min)}" max="${esc(max)}" placeholder="${esc(min)} à ${esc(max)}"` : 'disabled'}></label>
+          <label>Nuits minimum<input type="number" id="cm-p-min" inputmode="numeric" min="1" max="30" step="1" placeholder="inchangé"></label>
+          <label>Réservation<select id="cm-p-ouvert"><option value="">inchangée</option><option value="1">ouvrir ces dates</option><option value="0">fermer ces dates</option></select></label>
+          <button type="submit" class="btn btn-primary btn-sm" id="cm-p-envoyer">Envoyer à Beds24</button>
+        </form>
+        <p class="cm-note" id="cm-p-msg" role="status"></p>
+        <p class="cm-note">Tant qu'Airbnb et Booking ne sont pas reliés en direct à Beds24, ces prix restent dans Beds24 et ne changent pas les annonces.</p>
+        <div id="cm-p-journal"></div>`;
+      document.getElementById('cm-prix-f').addEventListener('submit', e => { e.preventDefault(); prixEnvoyer(); });
+      prixJournal();
+    } catch (e) {
+      zone.innerHTML = `<h2>Modifier les prix</h2><div class="cm-erreur">Indisponible : ${esc(e.message || e)}</div>`;
+    }
+  }
+  async function prixJournal() {
+    const z = document.getElementById('cm-p-journal'); if (!z || !prixCtx) return;
+    const { data } = await prixCtx.sb.from('beds24_journal').select('cree_le,user_email,champs,statut').eq('dossier_id', prixCtx.id).order('cree_le', { ascending: false }).limit(10);
+    const ls = (data || []).filter(x => x.champs && x.champs.type === 'calendrier');
+    if (!ls.length) { z.innerHTML = '<div class="cm-vide">Aucune modification pour l\'instant.</div>'; return; }
+    const fr = s => new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+    z.innerHTML = '<h3 class="cm-sous">Dernières modifications</h3><ul class="cm-journal">' + ls.map(x => {
+      const c = x.champs, quoi = [c.prix != null ? `${c.prix} ${SYMB[c.devise] || c.devise || ''}` : '', c.min_nuits ? `${c.min_nuits} nuit(s) min.` : '', c.ouvert === true ? 'ouvert' : c.ouvert === false ? 'fermé' : ''].filter(Boolean).join(' · ');
+      return `<li><b>${esc(fr(c.debut))}${c.fin !== c.debut ? ' → ' + esc(fr(c.fin)) : ''}</b> : ${esc(quoi)} <span>${x.statut === 'ok' ? '✅' : '❌'} ${esc(new Date(x.cree_le).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))} · ${esc((x.user_email || '').split('@')[0])}</span></li>`;
+    }).join('') + '</ul>';
+  }
+  async function prixEnvoyer() {
+    const v = id => document.getElementById(id).value.trim();
+    const msg = document.getElementById('cm-p-msg'), btn = document.getElementById('cm-p-envoyer');
+    const corps = { dossier_id: prixCtx.id, debut: v('cm-p-debut'), fin: v('cm-p-fin') };
+    if (v('cm-p-prix')) corps.prix = Number(v('cm-p-prix'));
+    if (v('cm-p-min')) corps.min_nuits = Number(v('cm-p-min'));
+    if (v('cm-p-ouvert')) corps.ouvert = v('cm-p-ouvert') === '1';
+    if (!corps.debut || !corps.fin || corps.fin < corps.debut) { msg.textContent = 'Vérifiez les dates : la dernière nuit doit être après la première.'; return; }
+    if (corps.prix === undefined && corps.min_nuits === undefined && corps.ouvert === undefined) { msg.textContent = 'Indiquez un prix, une durée minimale ou l\'ouverture.'; return; }
+    if (corps.prix !== undefined && (corps.prix < prixCtx.min || corps.prix > prixCtx.max)) { msg.textContent = `Prix hors de la fourchette du propriétaire (${prixCtx.min} à ${prixCtx.max}).`; return; }
+    btn.disabled = true; msg.textContent = 'Envoi à Beds24…';
+    try {
+      const { data: { session } } = await prixCtx.sb.auth.getSession();
+      if (!session) throw new Error('Session expirée : reconnectez-vous.');
+      const r = await fetch(FONCTION_PRIX, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLE_PUBLIQUE, Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify(corps) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.erreur || 'Beds24 ne répond pas (HTTP ' + r.status + ').');
+      msg.textContent = `✅ Enregistré dans Beds24 (${j.nuits} nuit${j.nuits > 1 ? 's' : ''}). Le calendrier se met à jour…`;
+      if (ctx) setTimeout(() => charger(ctx.sb, ctx.zoneId, true), 600);
+    } catch (e) {
+      msg.textContent = '❌ ' + (e.message || e);
+      prixJournal();
+    } finally { btn.disabled = false; }
+  }
+
   async function annonceCharger(sb, d) {
     const zone = document.getElementById('cm-annonce');
     if (!zone) return;
@@ -297,7 +379,7 @@
       </div>
       ${err}
       ${d.role === 'admin' ? '<div id="cm-sync-zone"></div>' : ''}
-      <div class="cm-grille"><section class="cm-carte" id="cm-annonce"><h2>Annonce</h2><div class="cm-vide">Lecture du dossier…</div></section>${carteFiche(d)}${carteResas(d)}${carteCalendrier(d)}</div>
+      <div class="cm-grille"><section class="cm-carte" id="cm-annonce"><h2>Annonce</h2><div class="cm-vide">Lecture du dossier…</div></section>${carteFiche(d)}${carteResas(d)}${carteCalendrier(d)}<section class="cm-carte" id="cm-prix" style="grid-column:1/-1"><h2>Modifier les prix</h2><div class="cm-vide">Lecture de la fiche…</div></section></div>
       <p class="cm-note">Données lues dans Beds24 pour ${esc(nomLogement(d))} (n° ${esc(d.propriete)}). Elles sont gardées 10 minutes pour économiser les crédits de l'API${num(d.credits) ? ` (crédits restants sur 5 minutes : ${esc(Math.round(d.credits))})` : ''}. Aucun canal (Airbnb, Booking) n'est connecté.</p>
     </div>`;
   }
@@ -322,6 +404,7 @@
       }
       rendre(zone, d);
       annonceCharger(sb, d);
+      prixCharger(sb, d);
       if (d.role === 'admin') syncDemarrer();
     } catch (e) {
       zone.innerHTML = `<div class="cm"><div class="cm-erreur">${esc(e.message || e)}</div></div>`;
