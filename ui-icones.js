@@ -44,6 +44,15 @@
     telephone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
     point: '<circle cx="12" cy="12" r="4"/>',
     loupe: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+    // Pictogrammes du Directeur marketing (03/12) : parcours « Enregistrer un bien » et fiches logement
+    lit: '<path d="M3 19V6M3 15h18v4M21 15v-3.5A2.5 2.5 0 0 0 18.5 9H11v6"/><circle cx="7" cy="11.5" r="1.8"/>',
+    baignoire: '<path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V6a2 2 0 0 1 3.6-1.2M8 19l-1 2M16 19l1 2"/>',
+    voyageurs: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.5 14.2A4.8 4.8 0 0 1 21.5 19"/>',
+    porte: '<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21M4 21h16"/><path d="M14.5 12h.01"/>',
+    moins: '<path d="M5 12h14"/>',
+    chevrong: '<path d="M14.5 6l-6 6 6 6"/>',
+    chevrond: '<path d="M9.5 6l6 6-6 6"/>',
+    valide: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   };
   const E = {
     '🎯': 'cible', '🧮': 'calcul', '📊': 'graphe', '📋': 'kanban', '✦': 'plus', '📁': 'dossier', '📂': 'envoyer',
@@ -52,6 +61,7 @@
     '✅': 'coche', '🏠': 'maison', '🏡': 'maison', '💰': 'pieces', '⚙': 'reglages', '👤': 'profil', '🎓': 'diplome', '🚪': 'sortie',
     '⋯': 'plusmenu', '☰': 'menu', '🔔': 'cloche', '📝': 'crayon', '🔒': 'cadenas', '💾': 'telecharger', '👁': 'oeil',
     '📍': 'epingle', '📄': 'document', '🚀': 'fusee', '🤝': 'poignee', '📞': 'telephone', '🟢': 'point', '🔍': 'loupe', '🔑': 'cle', '⏱': 'horloge', '⏳': 'cycle', '💼': 'immeuble',
+    '🛏': 'lit', '🛁': 'baignoire', '🧳': 'voyageurs',
   };
   const svg = (n) => `<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[n]}</svg>`;
   const nettoie = (t) => (t || '').replace(/[️‍]/g, '').trim();
@@ -74,6 +84,11 @@
     if (garder && nom) n.parentNode.insertBefore(document.createRange().createContextualFragment(svg(nom)), n);
   }
   function passer(racine) {
+    // Emplacements explicites : <span data-ico="lit"></span> (pictogramme seul, la page garde son texte)
+    racine.querySelectorAll('[data-ico]').forEach(el => {
+      const n = el.dataset.ico;
+      if (P[n] && el.dataset.icoFait !== n) { el.dataset.icoFait = n; el.innerHTML = svg(n); }
+    });
     racine.querySelectorAll('.pi, .ni-icon, .md-ico, .mt-ico, .m-tab-icon, #demo-icon, .scard-hd > span:first-child, .drawer-item-icon').forEach(icone);
     racine.querySelectorAll('.sb-lbl').forEach(el => tete(el, false));
     racine.querySelectorAll('.tcard-title, .card-title, .scard-title, .modal-title, .btn, .md-item').forEach(el => tete(el, true));
@@ -115,5 +130,6 @@
       requestAnimationFrame(() => { attente = false; passer(document); etiquetterTableaux(document); ouvrirGroupeActif(); });
     }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   }
+  window.MJIcone = (n) => (P[n] ? svg(n) : '');
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
 })();
