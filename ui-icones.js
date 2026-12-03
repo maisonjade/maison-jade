@@ -55,6 +55,8 @@
     valide: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     avion: '<path d="M10.5 13.5L3 11l1.5-1.5 8 .5 4.5-4.5a2.1 2.1 0 0 1 3 3L15.5 13l.5 8-1.5 1.5-2.5-7.5-3 3v2.5L7.5 22l-1-3.5-3.5-1 1.5-1.5H7z"/>',
     valise: '<rect x="4" y="7" width="16" height="13" rx="2.5"/><path d="M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M9 11v5M15 11v5"/>',
+    etiquette: '<path d="M3 12.2V4.5A1.5 1.5 0 0 1 4.5 3h7.7l8.3 8.3a1.7 1.7 0 0 1 0 2.4l-6.8 6.8a1.7 1.7 0 0 1-2.4 0z"/><circle cx="8" cy="8" r="1.5"/>',
+    bulle: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4.2A2.5 2.5 0 0 1 4 13.5z"/>',
     croix: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
     alerte: '<path d="M12 3.8l9.2 15.9a1 1 0 0 1-.9 1.5H3.7a1 1 0 0 1-.9-1.5z"/><path d="M12 10v4.5M12 17.6h.01"/>',
   };
@@ -88,7 +90,7 @@
     '✅': 'coche', '🏠': 'maison', '🏡': 'maison', '💰': 'pieces', '⚙': 'reglages', '👤': 'profil', '🎓': 'diplome', '🚪': 'sortie',
     '⋯': 'plusmenu', '☰': 'menu', '🔔': 'cloche', '📝': 'crayon', '🔒': 'cadenas', '💾': 'telecharger', '👁': 'oeil',
     '📍': 'epingle', '📄': 'document', '🚀': 'fusee', '🤝': 'poignee', '📞': 'telephone', '🟢': 'point', '🔍': 'loupe', '🔑': 'cle', '⏱': 'horloge', '⏳': 'cycle', '💼': 'immeuble',
-    '🛏': 'lit', '🛁': 'baignoire', '🧳': 'valise', '✈': 'avion',
+    '🛏': 'lit', '📣': 'etiquette', '💬': 'bulle', '🛁': 'baignoire', '🧳': 'valise', '✈': 'avion',
   };
   const svg = (n) => `<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[n]}</svg>`;
   const nettoie = (t) => (t || '').replace(/[️‍]/g, '').trim();

@@ -869,7 +869,7 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
     </button>
     <button class="drawer-item" onclick="window.open('chat.html','_blank');closeMobileDrawer()">
       <div class="drawer-item-icon">💬</div>
-      <div class="drawer-item-label">Chatbot</div>
+      <div class="drawer-item-label">Assistant voyageur</div>
     </button>
     <button class="drawer-item" onclick="exportData();closeMobileDrawer()">
       <div class="drawer-item-icon">💾</div>
@@ -5564,7 +5564,14 @@ openDos = function(id) {
 };
 
 // ══ CALENDRIER iCal ══
-const CAL_COLORS = ['#7D6139','#4A7C9A','#7A4A9A','#4A9A7C','#9A4A4A','#7A9A4A','#9A7A4A','#4A4A9A'];
+// Couleurs des logements (Directeur marketing, 03/12) : toutes lisibles avec un chiffre blanc (contraste > 5,5).
+const CAL_COLORS = ['#542C35','#7D6139','#3F6680','#4F6F52','#6B4A7A','#9A4A3A','#2F3E5C','#6E5E52'];
+// La couleur reste attachée au logement : ordre de création des dossiers, pas ordre d'affichage.
+function calCouleur(dos) {
+  const ids = (D.dossiers || []).map(x => x.id).sort((a, b) => (Number(a) || 0) - (Number(b) || 0));
+  const i = Math.max(0, ids.indexOf(dos.id));
+  return CAL_COLORS[i % CAL_COLORS.length];
+}
 let calYear = new Date().getFullYear();
 let calMonth = new Date().getMonth();
 let calReservations = {};
@@ -5806,29 +5813,36 @@ function renderCalMobile(biensFiltres, dosBiens) {
   const frc = x => new Date(x).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
   window.__calMob = {};
   z.innerHTML = biensFiltres.map(dos => {
-    const color = CAL_COLORS[dosBiens.indexOf(dos) % CAL_COLORS.length];
+    const color = calCouleur(dos);
     const resas = calReservations[dos.id] || [];
     let cases = ['L','M','M','J','V','S','D'].map(j => `<div class="cm2-jt" aria-hidden="true">${j}</div>`).join('');
     for (let k = 0; k < decal; k++) cases += '<div class="cm2-j vide" aria-hidden="true"></div>';
     for (let d = 1; d <= daysInMonth; d++) {
       const date = new Date(calYear, calMonth, d); date.setHours(0,0,0,0);
-      const r = resas.find(x => { const a = new Date(x.start), b = new Date(x.end); a.setHours(0,0,0,0); b.setHours(0,0,0,0); return date >= a && date < b; });
+      const jourDe = x => { const t = new Date(x); t.setHours(0,0,0,0); return t.getTime(); };
+      const r = resas.find(x => date.getTime() >= jourDe(x.start) && date.getTime() < jourDe(x.end));
+      const part = resas.find(x => jourDe(x.end) === date.getTime() && !voyageurName(x.summary).includes('Bloqué'));
       const bloque = r && voyageurName(r.summary).includes('Bloqué');
-      const debut = r && new Date(r.start).setHours(0,0,0,0) === date.getTime();
+      const debut = r && jourDe(r.start) === date.getTime();
       const cle = dos.id + '-' + d;
-      let lib = date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' : ';
-      if (r) {
-        const qui = bloque ? 'Bloqué' : voyageurName(r.summary);
-        const txt = `${qui}${r.platformLabel && !bloque ? ' · ' + r.platformLabel : ''} · du ${frc(r.start)} au ${frc(r.end)}`;
-        window.__calMob[cle] = txt; lib += txt;
-      } else { window.__calMob[cle] = 'Libre'; lib += 'libre'; }
-      const st = r ? (bloque ? `background:repeating-linear-gradient(45deg,${color}33 0 4px,transparent 4px 8px);color:var(--ink)` : `background:${color};color:#fff`) : '';
+      const qui = x => voyageurName(x.summary);
+      let txt;
+      if (r && bloque) txt = `Bloqué · du ${frc(r.start)} au ${frc(r.end)}`;
+      else if (r && part && debut) txt = `Départ de ${qui(part)} · ménage · arrivée de ${qui(r)}${r.platformLabel ? ' (' + r.platformLabel + ')' : ''}, jusqu'au ${frc(r.end)}`;
+      else if (r) txt = `${qui(r)}${r.platformLabel ? ' · ' + r.platformLabel : ''} · du ${frc(r.start)} au ${frc(r.end)}`;
+      else if (part) txt = `Départ de ${qui(part)} · ménage`;
+      else txt = 'Libre';
+      window.__calMob[cle] = txt;
+      const lib = date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' : ' + txt;
+      const st = r ? (bloque ? 'background:repeating-linear-gradient(45deg,#B9A99A 0 3px,#fff 3px 7px);color:var(--ink)' : `background:${color};color:#fff`) : (part ? `box-shadow:inset 0 -4px 0 ${color}` : '');
       cases += `<button type="button" class="cm2-j${date.getTime() === today.getTime() ? ' auj' : ''}${date < today ? ' passe' : ''}" style="${st}" data-cal-mob="${cle}" data-dos="${dos.id}" aria-label="${esc(lib)}">${d}${debut && !bloque ? '<i aria-hidden="true"></i>' : ''}</button>`;
     }
     const nb = aVenir(dos.id).length;
     return `<section class="cm2"><header><span class="cm2-pt" style="background:${color}"></span><b>${esc(bienLabel(dos))}</b><span>${nb} à venir</span></header>
       <div class="cm2-g">${cases}</div><p class="cm2-info" id="cm2-info-${dos.id}">Touchez un jour pour voir la réservation.</p></section>`;
-  }).join('') || '<p style="color:var(--ink3);font-size:13px">Aucun bien en annonce ou en ligne.</p>';
+  }).join('');
+  z.innerHTML = z.innerHTML ? '<p class="cm2-leg"><span><i class="lg-pt"></i>arrivée</span><span><i class="lg-dep"></i>départ (ménage)</span><span><i class="lg-bl"></i>bloqué</span><span><i class="lg-auj"></i>aujourd\'hui</span></p>' + z.innerHTML
+    : '<p style="color:var(--ink3);font-size:13px">Aucun bien en annonce ou en ligne.</p>';
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-cal-mob]'); if (!b) return;
@@ -5859,7 +5873,7 @@ function renderCal() {
   // Légende cliquable
   const legend = document.getElementById('cal-legend');
   legend.innerHTML = dosBiens.map((d, i) => {
-    const color = CAL_COLORS[i % CAL_COLORS.length];
+    const color = calCouleur(d);
     const active = calFocusDos === d.id;
     const nbRes = aVenir(d.id).length;
     return `<div onclick="calFocus(${active?'null':d.id})" style="display:flex;align-items:center;gap:7px;padding:6px 14px;background:${active?color:'var(--surface)'};border:1.5px solid ${active?color:color+'88'};border-radius:20px;cursor:pointer;transition:all 0.15s">
@@ -5893,7 +5907,7 @@ function renderCal() {
   const listItems = [];
 
   biensFiltres.forEach((dos, idx) => {
-    const color = CAL_COLORS[dosBiens.indexOf(dos) % CAL_COLORS.length];
+    const color = calCouleur(dos);
     const reservations = (calReservations[dos.id] || []).filter(r => {
       const e = new Date(r.end); e.setHours(0,0,0,0);
       const s = new Date(r.start); s.setHours(0,0,0,0);
@@ -5989,7 +6003,7 @@ function renderCal() {
   const titreListe = document.getElementById('cal-list-titre');
   if (titreListe) titreListe.textContent = dosFocus ? '📋 Réservations à venir · ' + bienLabel(dosFocus) : '📋 Réservations du mois';
   const listeFiltre = dosFocus
-    ? aVenir(dosFocus.id).map(r => ({ dos: dosFocus, r, color: CAL_COLORS[dosBiens.indexOf(dosFocus) % CAL_COLORS.length] }))
+    ? aVenir(dosFocus.id).map(r => ({ dos: dosFocus, r, color: calCouleur(dosFocus) }))
     : listItems;
   const listeClean = listeFiltre.filter(x => !voyageurName(x.r.summary).includes('Bloqué'));
   if (!listeClean.length) {
