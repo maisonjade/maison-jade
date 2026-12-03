@@ -786,10 +786,10 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
 
 <!-- ── TAB BAR MOBILE ── -->
 <div id="mobile-tabbar">
-  <button class="m-tab active" id="mtab-simulateur" onclick="mobileNav('simulateur',this)">
+  <button class="m-tab" id="mtab-calendrier" onclick="mobileNav('calendrier',this)">
     <div class="m-tab-dot"></div>
-    <div class="m-tab-icon">🧮</div>
-    <div class="m-tab-label">Simu</div>
+    <div class="m-tab-icon">📅</div>
+    <div class="m-tab-label">Calendrier</div>
   </button>
   <button class="m-tab" id="mtab-kanban" onclick="mobileNav('kanban',this)">
     <div class="m-tab-dot"></div>
@@ -819,9 +819,9 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
   <div class="drawer-handle"></div>
   <div class="drawer-title">Toutes les sections</div>
   <div class="drawer-grid">
-    <button class="drawer-item" onclick="mobileNav('calendrier',null);closeMobileDrawer()">
-      <div class="drawer-item-icon">📅</div>
-      <div class="drawer-item-label">Calendrier</div>
+    <button class="drawer-item" onclick="mobileNav('simulateur',null);closeMobileDrawer()">
+      <div class="drawer-item-icon">🧮</div>
+      <div class="drawer-item-label">Simulateur</div>
     </button>
     <button class="drawer-item" onclick="mobileNav('annonces',null);closeMobileDrawer()">
       <div class="drawer-item-icon">📣</div>
@@ -1677,6 +1677,9 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
       </table>
     </div>
   </div>
+
+  <!-- Téléphone : un mois en grille par logement (la frise de 31 jours ne tient pas sur 390 px) -->
+  <div id="cal-mobile" aria-live="polite"></div>
 
   <!-- Liste réservations -->
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-top:1.25rem;box-shadow:0 2px 12px rgba(26,23,16,0.06)">
@@ -3650,8 +3653,9 @@ async function loadFromSupabase() {
     refreshAll();
     renderKanban();
   }
-  // Vue par défaut : simulateur
-  sv('simulateur', document.getElementById('nav-simulateur'));
+  // Vue par défaut : simulateur sur ordinateur, Calendrier sur téléphone (demande de Mélanie, 03/12)
+  if (window.matchMedia && window.matchMedia('(max-width: 768px)').matches && typeof mobileNav === 'function') mobileNav('calendrier', null);
+  else sv('simulateur', document.getElementById('nav-simulateur'));
   setSaveStatus('loading');
   try {
     const [{ data: dos, error: e1 }, { data: prev, error: e2 }] = await Promise.all([
@@ -5792,6 +5796,47 @@ function bienLabel(dos) {
 }
 
 // Nom du voyageur nettoyé
+// Calendrier sur téléphone (03/12, demande de Mélanie) : une grille L-M-M-J-V-S-D par logement, nuits réservées
+// colorées ; toucher un jour affiche le voyageur, la plateforme et les dates juste dessous.
+function renderCalMobile(biensFiltres, dosBiens) {
+  const z = document.getElementById('cal-mobile'); if (!z) return;
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const decal = (new Date(calYear, calMonth, 1).getDay() + 6) % 7;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const frc = x => new Date(x).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  window.__calMob = {};
+  z.innerHTML = biensFiltres.map(dos => {
+    const color = CAL_COLORS[dosBiens.indexOf(dos) % CAL_COLORS.length];
+    const resas = calReservations[dos.id] || [];
+    let cases = ['L','M','M','J','V','S','D'].map(j => `<div class="cm2-jt" aria-hidden="true">${j}</div>`).join('');
+    for (let k = 0; k < decal; k++) cases += '<div class="cm2-j vide" aria-hidden="true"></div>';
+    for (let d = 1; d <= daysInMonth; d++) {
+      const date = new Date(calYear, calMonth, d); date.setHours(0,0,0,0);
+      const r = resas.find(x => { const a = new Date(x.start), b = new Date(x.end); a.setHours(0,0,0,0); b.setHours(0,0,0,0); return date >= a && date < b; });
+      const bloque = r && voyageurName(r.summary).includes('Bloqué');
+      const debut = r && new Date(r.start).setHours(0,0,0,0) === date.getTime();
+      const cle = dos.id + '-' + d;
+      let lib = date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' : ';
+      if (r) {
+        const qui = bloque ? 'Bloqué' : voyageurName(r.summary);
+        const txt = `${qui}${r.platformLabel && !bloque ? ' · ' + r.platformLabel : ''} · du ${frc(r.start)} au ${frc(r.end)}`;
+        window.__calMob[cle] = txt; lib += txt;
+      } else { window.__calMob[cle] = 'Libre'; lib += 'libre'; }
+      const st = r ? (bloque ? `background:repeating-linear-gradient(45deg,${color}33 0 4px,transparent 4px 8px);color:var(--ink)` : `background:${color};color:#fff`) : '';
+      cases += `<button type="button" class="cm2-j${date.getTime() === today.getTime() ? ' auj' : ''}${date < today ? ' passe' : ''}" style="${st}" data-cal-mob="${cle}" data-dos="${dos.id}" aria-label="${esc(lib)}">${d}${debut && !bloque ? '<i aria-hidden="true"></i>' : ''}</button>`;
+    }
+    const nb = aVenir(dos.id).length;
+    return `<section class="cm2"><header><span class="cm2-pt" style="background:${color}"></span><b>${esc(bienLabel(dos))}</b><span>${nb} à venir</span></header>
+      <div class="cm2-g">${cases}</div><p class="cm2-info" id="cm2-info-${dos.id}">Touchez un jour pour voir la réservation.</p></section>`;
+  }).join('') || '<p style="color:var(--ink3);font-size:13px">Aucun bien en annonce ou en ligne.</p>';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-cal-mob]'); if (!b) return;
+  const info = document.getElementById('cm2-info-' + b.dataset.dos);
+  if (info) info.textContent = (window.__calMob || {})[b.dataset.calMob] || '';
+  document.querySelectorAll('.cm2-j.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel');
+});
+
 function voyageurName(summary) {
   if (!summary) return 'Réservation';
   if (summary.toLowerCase().includes('reserved') || summary.toLowerCase().includes('airbnb')) return 'Voyageur Airbnb';
@@ -5936,6 +5981,7 @@ function renderCal() {
   document.getElementById('cal-tbody').innerHTML = tbody;
   document.getElementById('cal-loading').style.display = 'none';
   document.getElementById('cal-grid').style.display = 'block';
+  renderCalMobile(biensFiltres, dosBiens);
 
   // Liste réservations
   const calList = document.getElementById('cal-list');
