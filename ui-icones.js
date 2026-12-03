@@ -53,12 +53,15 @@
     chevrong: '<path d="M14.5 6l-6 6 6 6"/>',
     chevrond: '<path d="M9.5 6l6 6-6 6"/>',
     valide: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    avion: '<path d="M10.5 13.5L3 11l1.5-1.5 8 .5 4.5-4.5a2.1 2.1 0 0 1 3 3L15.5 13l.5 8-1.5 1.5-2.5-7.5-3 3v2.5L7.5 22l-1-3.5-3.5-1 1.5-1.5H7z"/>',
+    valise: '<rect x="4" y="7" width="16" height="13" rx="2.5"/><path d="M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M9 11v5M15 11v5"/>',
     croix: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
     alerte: '<path d="M12 3.8l9.2 15.9a1 1 0 0 1-.9 1.5H3.7a1 1 0 0 1-.9-1.5z"/><path d="M12 10v4.5M12 17.6h.01"/>',
   };
   // États dans les textes (messages, tableaux, statuts) : coche simple, croix, triangle (Directeur marketing, 03/12)
-  const ETATS = { '✅': ['valide', 'ok'], '✔': ['valide', 'ok'], '❌': ['croix', 'ko'], '⚠': ['alerte', 'al'] };
-  const RE_ETAT = /(✅|✔|❌|⚠)[\uFE0F]?\s?/;
+  const ETATS = { '✅': ['valide', 'ok'], '✔': ['valide', 'ok'], '✓': ['valide', 'ok'], '❌': ['croix', 'ko'], '⚠': ['alerte', 'al'],
+    '✈': ['avion', 'neutre'], '🧳': ['valise', 'neutre'], '📄': ['document', 'neutre'] };
+  const RE_ETAT = /(✅|✔|✓|❌|⚠|✈|🧳|📄)[\uFE0F]?\s?/u;
   const SAUTER = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'OPTION', 'SELECT', 'TITLE', 'svg']);
   function etats(racine) {
     const w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, { acceptNode: n =>
@@ -85,7 +88,7 @@
     '✅': 'coche', '🏠': 'maison', '🏡': 'maison', '💰': 'pieces', '⚙': 'reglages', '👤': 'profil', '🎓': 'diplome', '🚪': 'sortie',
     '⋯': 'plusmenu', '☰': 'menu', '🔔': 'cloche', '📝': 'crayon', '🔒': 'cadenas', '💾': 'telecharger', '👁': 'oeil',
     '📍': 'epingle', '📄': 'document', '🚀': 'fusee', '🤝': 'poignee', '📞': 'telephone', '🟢': 'point', '🔍': 'loupe', '🔑': 'cle', '⏱': 'horloge', '⏳': 'cycle', '💼': 'immeuble',
-    '🛏': 'lit', '🛁': 'baignoire', '🧳': 'voyageurs',
+    '🛏': 'lit', '🛁': 'baignoire', '🧳': 'valise', '✈': 'avion',
   };
   const svg = (n) => `<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[n]}</svg>`;
   const nettoie = (t) => (t || '').replace(/[️‍]/g, '').trim();
@@ -113,7 +116,8 @@
       const n = el.dataset.ico;
       if (P[n] && el.dataset.icoFait !== n) { el.dataset.icoFait = n; el.innerHTML = svg(n); }
     });
-    racine.querySelectorAll('.pi, .ni-icon, .md-ico, .mt-ico, .m-tab-icon, #demo-icon, .scard-hd > span:first-child, .drawer-item-icon').forEach(icone);
+    racine.querySelectorAll('.pi, .ni-icon, .md-ico, .mt-ico, .m-tab-icon, #demo-icon, .scard-hd > span:first-child, .drawer-item-icon, .kpi-icon, .empty-icon').forEach(icone);
+    racine.querySelectorAll('.nav-tab, .bien-selector label').forEach(el => tete(el, true));
     racine.querySelectorAll('.sb-lbl').forEach(el => tete(el, false));
     racine.querySelectorAll('.tcard-title, .card-title, .scard-title, .modal-title, .btn, .md-item').forEach(el => tete(el, true));
     // Bouton Déconnexion de la barre du haut : icône + texte (texte masqué sur téléphone)

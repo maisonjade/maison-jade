@@ -340,3 +340,13 @@ body.ui26 .ui-etat-ok { color: #2D6A4F; }
 body.ui26 .ui-etat-ko { color: #A33A2E; }
 body.ui26 .ui-etat-al { color: #7D6139; }
 body.ui26 #toast .ui-etat, body.ui26 .topbar .ui-etat { color: #D9C29A; }
+/* Espace propriétaire : pictogrammes au trait (03/12) */
+body.ui26 .nav-tab { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+body.ui26 .nav-tab .ui-ico { width: 16px; height: 16px; stroke-width: 1.5; }
+body.ui26 .kpi-icon .ui-ico { width: 24px; height: 24px; stroke-width: 1.5; color: var(--ui-accent, #7D6139); }
+body.ui26 .empty-icon .ui-ico { width: 32px; height: 32px; stroke-width: 1.5; margin: 0 auto; color: var(--ui-accent, #7D6139); }
+body.ui26 .bien-selector label { display: inline-flex; align-items: center; gap: 6px; }
+body.ui26 .bien-selector label .ui-ico { width: 16px; height: 16px; }
+body.ui26 .card-title .ui-ico { width: 20px; height: 20px; stroke-width: 1.5; }
+body.ui26 .card-title { display: inline-flex; align-items: center; gap: 8px; }
+body.ui26 .welcome-text h2 { color: #F5EFE7; }
