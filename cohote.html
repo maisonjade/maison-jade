@@ -411,6 +411,16 @@ tr:hover td { background: var(--ivoire); }
 .eb-cpt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
 .eb-cpt div { display: flex; align-items: center; gap: 12px; }
 .eb-cpt button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: #fff; font-size: 22px; line-height: 1; color: var(--jade); cursor: pointer; }
+.eb-lab { display: inline-flex; align-items: center; gap: 10px; }
+.eb-pi { color: var(--jade); display: inline-flex; }
+.eb-pi .ui-ico { width: 20px; height: 20px; }
+.eb-cpt button { display: inline-flex; align-items: center; justify-content: center; }
+.eb-cpt button .ui-ico { width: 18px; height: 18px; }
+.eb-pi-s { display: inline-flex; vertical-align: -3px; margin: 0 4px; }
+.eb-pi-s .ui-ico { width: 16px; height: 16px; }
+#eb-sauve { display: inline-flex; align-items: center; white-space: nowrap; }
+#eb-sauve .eb-pi-s { margin: 0 4px 0 0; }
+#eb-suiv, #eb-prec { display: inline-flex; align-items: center; justify-content: center; }
 .eb-cpt output { min-width: 28px; text-align: center; font-weight: 600; font-size: 17px; }
 .eb-coches { display: flex; flex-wrap: wrap; gap: 8px; }
 .eb-coches label { flex-direction: row; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-height: 44px; }
@@ -1529,7 +1539,7 @@ tr:hover td { background: var(--ivoire); }
 
 <!-- SAISIE DU TEMPS -->
 <dialog id="eb-dlg" class="eb-dlg" aria-labelledby="eb-titre">
-  <div class="eb-hd"><h2 id="eb-titre">Enregistrer un bien</h2><div class="eb-pas" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><div class="eb-etat"><span id="eb-ou">Étape 1 sur 5</span><span id="eb-sauve" class="eb-ok">Enregistré</span></div></div>
+  <div class="eb-hd"><h2 id="eb-titre">Enregistrer un bien</h2><div class="eb-pas" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><div class="eb-etat"><span id="eb-ou">Étape 1 sur 5</span><span id="eb-sauve" class="eb-ok"><span class="eb-pi-s" data-ico="valide" aria-hidden="true"></span>Enregistré</span></div></div>
   <div class="eb-bd">
     <section data-eb="1"><p class="eb-q">Quel logement enregistrez-vous ?</p><p class="eb-aide">Son nom court sert partout : intranet, Beds24, contrats.</p>
       <div class="eb-g">
@@ -1542,9 +1552,9 @@ tr:hover td { background: var(--ivoire); }
       </div></section>
     <section data-eb="2" hidden><p class="eb-q">Qui peut-on accueillir ?</p><p class="eb-aide">Ce que les voyageurs verront.</p>
       <div class="eb-g"><label class="plein">Type<select id="eb-type"><option>Studio</option><option>T1</option><option>T2</option><option>T3</option><option>T4 et plus</option><option>Maison</option><option>Villa</option><option>Duplex</option></select></label></div>
-      <div class="eb-cpt"><span>Voyageurs <span class="eb-req">*</span></span><div><button type="button" aria-label="Un voyageur de moins" data-cpt="voy" data-d="-1">−</button><output id="eb-voy-v">2</output><button type="button" aria-label="Un voyageur de plus" data-cpt="voy" data-d="1">+</button></div></div>
-      <div class="eb-cpt"><span>Chambres</span><div><button type="button" aria-label="Une chambre de moins" data-cpt="ch" data-d="-1">−</button><output id="eb-ch-v">1</output><button type="button" aria-label="Une chambre de plus" data-cpt="ch" data-d="1">+</button></div></div>
-      <div class="eb-cpt"><span>Salles de bain</span><div><button type="button" aria-label="Une salle de bain de moins" data-cpt="sdb" data-d="-1">−</button><output id="eb-sdb-v">1</output><button type="button" aria-label="Une salle de bain de plus" data-cpt="sdb" data-d="1">+</button></div></div>
+      <div class="eb-cpt"><span class="eb-lab"><span class="eb-pi" data-ico="voyageurs" aria-hidden="true"></span>Voyageurs <span class="eb-req">*</span></span><div><button type="button" aria-label="Un voyageur de moins" data-cpt="voy" data-d="-1"><span data-ico="moins" aria-hidden="true">−</span></button><output id="eb-voy-v">2</output><button type="button" aria-label="Un voyageur de plus" data-cpt="voy" data-d="1"><span data-ico="plus" aria-hidden="true">+</span></button></div></div>
+      <div class="eb-cpt"><span class="eb-lab"><span class="eb-pi" data-ico="lit" aria-hidden="true"></span>Chambres</span><div><button type="button" aria-label="Une chambre de moins" data-cpt="ch" data-d="-1"><span data-ico="moins" aria-hidden="true">−</span></button><output id="eb-ch-v">1</output><button type="button" aria-label="Une chambre de plus" data-cpt="ch" data-d="1"><span data-ico="plus" aria-hidden="true">+</span></button></div></div>
+      <div class="eb-cpt"><span class="eb-lab"><span class="eb-pi" data-ico="baignoire" aria-hidden="true"></span>Salles de bain</span><div><button type="button" aria-label="Une salle de bain de moins" data-cpt="sdb" data-d="-1"><span data-ico="moins" aria-hidden="true">−</span></button><output id="eb-sdb-v">1</output><button type="button" aria-label="Une salle de bain de plus" data-cpt="sdb" data-d="1"><span data-ico="plus" aria-hidden="true">+</span></button></div></div>
       <input type="hidden" id="eb-voy" value="2"><input type="hidden" id="eb-ch" value="1"><input type="hidden" id="eb-sdb" value="1">
       <div class="eb-g" style="margin-top:10px"><label>Surface (m²)<input id="eb-surface" type="number" min="0" max="2000" inputmode="numeric"></label></div></section>
     <section data-eb="3" hidden><p class="eb-q">À qui appartient-il ?</p><p class="eb-aide">Ses coordonnées servent au contrat et aux comptes rendus.</p>
@@ -2168,7 +2178,7 @@ const EB_NOMS = ['Le logement', 'Capacité', 'Propriétaire', 'Déjà en ligne ?
 let ebEtape = 1, ebEnCours = false;
 const ebCle = () => 'mj-eb-brouillon-' + (currentUser ? currentUser.id : '');
 const ebV = k => { const e = document.getElementById('eb-' + k); if (!e) return ''; return e.type === 'checkbox' ? (e.checked ? 'oui' : '') : (e.value || '').trim(); };
-function ebSauver() { try { localStorage.setItem(ebCle(), JSON.stringify(Object.fromEntries(EB_CHAMPS.map(k => [k, ebV(k)])))); const m = document.getElementById('eb-sauve'); if (m) { m.textContent = 'Enregistré'; } } catch (_) {} }
+function ebSauver() { try { localStorage.setItem(ebCle(), JSON.stringify(Object.fromEntries(EB_CHAMPS.map(k => [k, ebV(k)])))); const m = document.getElementById('eb-sauve'); if (m) { m.innerHTML = '<span class="eb-pi-s" data-ico="valide" aria-hidden="true"></span>Enregistré'; } } catch (_) {} }
 function ebCpt(k) { const v = document.getElementById('eb-' + k + '-v'); if (v) v.textContent = ebV(k) || '0'; }
 function ebOuvrir() {
   let b = {}; try { b = JSON.parse(localStorage.getItem(ebCle()) || '{}'); } catch (_) {}
@@ -2180,8 +2190,8 @@ function ebOuvrir() {
 function ebAfficher() {
   document.querySelectorAll('#eb-dlg [data-eb]').forEach(x => { x.hidden = Number(x.dataset.eb) !== ebEtape; });
   document.querySelectorAll('#eb-dlg .eb-pas span').forEach((x, i) => x.classList.toggle('on', i < ebEtape));
-  document.getElementById('eb-prec').textContent = ebEtape === 1 ? 'Fermer' : 'Retour';
-  document.getElementById('eb-suiv').textContent = ebEtape === 5 ? 'Enregistrer le bien' : 'Continuer';
+  document.getElementById('eb-prec').innerHTML = ebEtape === 1 ? 'Fermer' : '<span class="eb-pi-s" data-ico="chevrong" aria-hidden="true"></span>Retour';
+  document.getElementById('eb-suiv').innerHTML = ebEtape === 5 ? 'Enregistrer le bien' : 'Continuer<span class="eb-pi-s" data-ico="chevrond" aria-hidden="true"></span>';
   document.getElementById('eb-ou').textContent = 'Étape ' + ebEtape + ' sur 5 · ' + EB_NOMS[ebEtape - 1] + (ebEtape < 5 ? ' · Ensuite : ' + EB_NOMS[ebEtape] : '');
   if (ebEtape === 5) {
     const sym = { EUR: '€', USD: '$', GBP: '£', AED: 'AED', TZS: 'TSh' }[ebV('devise')] || '€';
