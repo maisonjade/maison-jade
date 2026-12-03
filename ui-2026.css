@@ -369,7 +369,14 @@ body.ui26 .cm2-jt { text-align: center; font-size: 11px; font-weight: 600; color
 body.ui26 .cm2-j { position: relative; min-height: 44px; border: 1px solid var(--ui-line, #EAE1D6); border-radius: 8px; background: #fff; font: inherit; font-size: 14px; color: var(--ink, #43222A); cursor: pointer; padding: 0; }
 body.ui26 .cm2-j.vide { border: none; background: none; cursor: default; }
 body.ui26 .cm2-j.passe { opacity: .55; }
-body.ui26 .cm2-j.auj { outline: 2px solid #7D6139; outline-offset: 1px; font-weight: 700; }
+body.ui26 .cm2-j.auj { outline: 2px solid #542C35; outline-offset: 1px; font-weight: 700; }
 body.ui26 .cm2-j.sel { box-shadow: 0 0 0 2px #542C35 inset; }
 body.ui26 .cm2-j i { position: absolute; left: 4px; top: 4px; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
 body.ui26 .cm2-info { margin: 8px 0 0; font-size: 13px; color: var(--ui-ink3, #6E4E55); min-height: 1.4em; }
+body.ui26 .cm2-leg { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; font-size: 12px; color: var(--ui-ink3, #6E4E55); }
+body.ui26 .cm2-leg span { display: inline-flex; align-items: center; gap: 5px; }
+body.ui26 .cm2-leg i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--ui-line, #EAE1D6); background: #fff; position: relative; }
+body.ui26 .cm2-leg .lg-pt::after { content: ""; position: absolute; left: 2px; top: 2px; width: 5px; height: 5px; border-radius: 50%; background: #542C35; }
+body.ui26 .cm2-leg .lg-dep { box-shadow: inset 0 -3px 0 #542C35; }
+body.ui26 .cm2-leg .lg-bl { background: repeating-linear-gradient(45deg,#B9A99A 0 3px,#fff 3px 7px); }
+body.ui26 .cm2-leg .lg-auj { outline: 2px solid #542C35; outline-offset: 0; }
