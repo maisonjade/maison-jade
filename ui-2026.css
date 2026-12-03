@@ -325,6 +325,13 @@ body.ui26 .sidebar { scrollbar-width: thin; scrollbar-color: var(--mj-filet) tra
   body.ui26 .cm-table, body.ui26 .tcard > div[style*="overflow-x"] { overflow-x: visible !important; }
   /* Calendrier multi-biens : la frise de 31 jours ne tient pas sur un téléphone ; la liste des réservations du mois, juste dessous, la remplace */
   body.ui26 #view-calendrier div:has(> #cal-grid) { display: none !important; }
+  body.ui26 #cal-mobile { display: block; }
+  body.ui26 #view-calendrier .ph > div:last-child { display: grid !important; grid-template-columns: 48px 1fr 48px; gap: 8px; align-items: center; width: 100%; }
+  body.ui26 #view-calendrier .ph > div:last-child > button:nth-of-type(1), body.ui26 #view-calendrier .ph > div:last-child > button:nth-of-type(2) { width: 48px; min-height: 44px; padding: 0; justify-content: center; }
+  body.ui26 #view-calendrier .ph > div:last-child > #cal-title { text-align: center; font-weight: 600; }
+  body.ui26 #view-calendrier .ph > div:last-child > button:nth-of-type(3), body.ui26 #view-calendrier .ph > div:last-child > button:nth-of-type(4) { grid-column: span 3; }
+  body.ui26 #view-calendrier .ph > div:last-child > button:nth-of-type(2) { grid-column: 3; grid-row: 1; }
+  body.ui26 #view-calendrier .ph > div:last-child > #cal-title { grid-column: 2; grid-row: 1; }
   body.ui26 #cal-title { min-width: 0 !important; }
 }
 
@@ -350,3 +357,19 @@ body.ui26 .bien-selector label .ui-ico { width: 16px; height: 16px; }
 body.ui26 .card-title .ui-ico { width: 20px; height: 20px; stroke-width: 1.5; }
 body.ui26 .card-title { display: inline-flex; align-items: center; gap: 8px; }
 body.ui26 .welcome-text h2 { color: #F5EFE7; }
+
+/* Calendrier sur téléphone : un mois en grille par logement (03/12) */
+#cal-mobile { display: none; }
+body.ui26 .cm2 { background: var(--ui-card, #FBF8F3); border: 1px solid var(--ui-line, #EAE1D6); border-radius: 12px; padding: 12px; margin: 0 0 12px; }
+body.ui26 .cm2 header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 14px; }
+body.ui26 .cm2 header span:last-child { margin-left: auto; font-size: 12px; color: var(--ui-ink3, #6E4E55); }
+body.ui26 .cm2-pt { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+body.ui26 .cm2-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+body.ui26 .cm2-jt { text-align: center; font-size: 11px; font-weight: 600; color: var(--ui-ink3, #6E4E55); padding: 2px 0; }
+body.ui26 .cm2-j { position: relative; min-height: 44px; border: 1px solid var(--ui-line, #EAE1D6); border-radius: 8px; background: #fff; font: inherit; font-size: 14px; color: var(--ink, #43222A); cursor: pointer; padding: 0; }
+body.ui26 .cm2-j.vide { border: none; background: none; cursor: default; }
+body.ui26 .cm2-j.passe { opacity: .55; }
+body.ui26 .cm2-j.auj { outline: 2px solid #7D6139; outline-offset: 1px; font-weight: 700; }
+body.ui26 .cm2-j.sel { box-shadow: 0 0 0 2px #542C35 inset; }
+body.ui26 .cm2-j i { position: absolute; left: 4px; top: 4px; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+body.ui26 .cm2-info { margin: 8px 0 0; font-size: 13px; color: var(--ui-ink3, #6E4E55); min-height: 1.4em; }
