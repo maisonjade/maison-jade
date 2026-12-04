@@ -348,6 +348,51 @@
     } finally { btn.disabled = false; }
   }
 
+  // ══ LIAISON DES CALENDRIERS (iCal, dates seulement) — administration, lecture seule ══
+  // Pour chaque logement relié : dernière date importée par Beds24 (lignes « b24-… » de la table reservations,
+  // copiées par sync-planning), séjours et blocages à venir, blocages en double (même période importée deux fois).
+  // But : voir tout de suite un import arrêté (constat du 4/12 : studio sans nouvelle date depuis le 2/12).
+  const ICAL_ALERTE_H = 24;
+  function icalResume(lignes, maintenant) {
+    const auj = new Date(maintenant).toISOString().slice(0, 10);
+    const b24 = lignes.filter(r => String(r.uid_ical || '').startsWith('b24-'));
+    const avenir = lignes.filter(r => r.statut !== 'annulee' && String(r.date_fin) > auj);
+    const blocs = avenir.filter(r => r.bloque).sort((a, b) => String(a.date_debut).localeCompare(String(b.date_debut)));
+    let doubles = 0;
+    for (let i = 1; i < blocs.length; i++) if (blocs.slice(0, i).some(x => x.date_debut < blocs[i].date_fin && blocs[i].date_debut < x.date_fin)) doubles++;
+    const dernier = b24.reduce((m, r) => (r.created_at > m ? r.created_at : m), '');
+    const heures = dernier ? (maintenant - Date.parse(dernier)) / 36e5 : null;
+    return { sejours: avenir.filter(r => !r.bloque).length, blocs: blocs.length, doubles, dernier, alerte: heures == null || heures > ICAL_ALERTE_H };
+  }
+  async function icalCharger(sb) {
+    const zone = document.getElementById('cm-ical');
+    if (!zone) return;
+    try {
+      const { data: liens, error: e1 } = await sb.from('beds24_liens').select('dossier_id,property_id,note').order('property_id');
+      if (e1) throw e1;
+      const ids = (liens || []).map(l => l.dossier_id);
+      const { data: resas, error: e2 } = ids.length
+        ? await sb.from('reservations').select('dossier_id,uid_ical,statut,date_debut,date_fin,bloque,created_at').in('dossier_id', ids)
+        : { data: [], error: null };
+      if (e2) throw e2;
+      const maintenant = Date.now();
+      const lignes = (liens || []).map(l => {
+        const r = icalResume((resas || []).filter(x => String(x.dossier_id) === String(l.dossier_id)), maintenant);
+        const nom = (l.note || ('Logement ' + l.property_id)).split(',')[0];
+        return `<tr><td>${esc(nom)}<br><span class="cm-note">n° ${esc(l.property_id)}</span></td>
+          <td>${r.dernier ? esc(heure(r.dernier)) : '—'}${r.alerte ? '<br><span class="cm-pill warn">À vérifier</span>' : ''}</td>
+          <td>${esc(r.sejours)}</td><td>${esc(r.blocs)}${r.doubles ? ` <span class="cm-note">(${esc(r.doubles)} en double)</span>` : ''}</td></tr>`;
+      }).join('');
+      zone.innerHTML = `<h2>Liaison des calendriers</h2>
+        <p class="cm-note" style="margin-bottom:10px">Mode actuel : iCal, dates et réservations seulement. Beds24 lit le calendrier Airbnb (et Booking pour le studio) ; Airbnb lit celui de Beds24. Aucun prix ni contenu ne part vers les plateformes.</p>
+        ${lignes ? `<div class="cm-table"><table><thead><tr><th>Logement</th><th>Dernière date importée</th><th>Séjours à venir</th><th>Blocages à venir</th></tr></thead><tbody>${lignes}</tbody></table></div>`
+          : '<div class="cm-vide">Aucun logement relié à Beds24.</div>'}
+        <p class="cm-note" style="margin-top:10px">« À vérifier » : aucune nouvelle date importée depuis plus de ${ICAL_ALERTE_H} heures. Ce n'est pas forcément une panne (calendrier calme), mais si une réservation récente manque, regarder dans Beds24 le mode de l'import (Settings, Channel manager, iCal import) et les disponibilités du logement. Les blocages « en double » viennent de la façon dont Airbnb décale chaque jour ses périodes bloquées : sans effet sur les dates, ils se recouvrent.</p>`;
+    } catch (e) {
+      zone.innerHTML = `<h2>Liaison des calendriers</h2><div class="cm-erreur">Lecture impossible : ${esc(e.message || e)}</div>`;
+    }
+  }
+
   async function annonceCharger(sb, d) {
     const zone = document.getElementById('cm-annonce');
     if (!zone) return;
@@ -379,7 +424,7 @@
       </div>
       ${err}
       ${d.role === 'admin' ? '<div id="cm-sync-zone"></div>' : ''}
-      <div class="cm-grille"><section class="cm-carte" id="cm-annonce"><h2>Annonce</h2><div class="cm-vide">Lecture du dossier…</div></section>${carteFiche(d)}${carteResas(d)}${carteCalendrier(d)}<section class="cm-carte" id="cm-prix" style="grid-column:1/-1"><h2>Modifier les prix</h2><div class="cm-vide">Lecture de la fiche…</div></section></div>
+      <div class="cm-grille"><section class="cm-carte" id="cm-annonce"><h2>Annonce</h2><div class="cm-vide">Lecture du dossier…</div></section>${carteFiche(d)}${carteResas(d)}${carteCalendrier(d)}<section class="cm-carte" id="cm-prix" style="grid-column:1/-1"><h2>Modifier les prix</h2><div class="cm-vide">Lecture de la fiche…</div></section>${d.role === 'admin' ? '<section class="cm-carte" id="cm-ical" style="grid-column:1/-1"><h2>Liaison des calendriers</h2><div class="cm-vide">Lecture des imports…</div></section>' : ''}</div>
       <p class="cm-note">Données lues dans Beds24 pour ${esc(nomLogement(d))} (n° ${esc(d.propriete)}). Elles sont gardées 10 minutes pour économiser les crédits de l'API${num(d.credits) ? ` (crédits restants sur 5 minutes : ${esc(Math.round(d.credits))})` : ''}. Aucun canal (Airbnb, Booking) n'est connecté.</p>
     </div>`;
   }
@@ -405,7 +450,7 @@
       rendre(zone, d);
       annonceCharger(sb, d);
       prixCharger(sb, d);
-      if (d.role === 'admin') syncDemarrer();
+      if (d.role === 'admin') { syncDemarrer(); icalCharger(sb); }
     } catch (e) {
       zone.innerHTML = `<div class="cm"><div class="cm-erreur">${esc(e.message || e)}</div></div>`;
     } finally {
@@ -605,5 +650,5 @@
     if (e.target && e.target.id === 'cm-sync-dos') { SYNC.dossier = e.target.value; SYNC.apercu = null; SYNC.message = null; syncRendre(); etapesCharger(SYNC.dossier).then(syncRendre); }
   });
 
-  g.MJChannel = { charger, _rendre: (zoneId, d) => { style(); rendre(document.getElementById(zoneId), d); }, _sync: SYNC, _syncRendre: syncRendre, _ctx: c => { ctx = c; }, _etapesCharger: etapesCharger, _annonce: annonceCharger };
+  g.MJChannel = { charger, _rendre: (zoneId, d) => { style(); rendre(document.getElementById(zoneId), d); }, _sync: SYNC, _syncRendre: syncRendre, _ctx: c => { ctx = c; }, _etapesCharger: etapesCharger, _annonce: annonceCharger, _icalResume: icalResume, _ical: icalCharger };
 })(window);
