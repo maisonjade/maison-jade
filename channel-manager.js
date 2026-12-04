@@ -291,6 +291,12 @@
       const f = (ds && ds[0] && ds[0].data) || {};
       const min = Number(f.emin), max = Number(f.emax), dev = f.devise || (d.fiche && d.fiche.currency) || 'EUR';
       prixCtx = { sb, d, id, min, max, dev };
+      // Règle de Mélanie (04/12) : les 3 biens existants gardent leurs prix dans Airbnb (Tarification intelligente,
+      // réductions) ; seuls les nouveaux biens ont leurs prix gérés via Beds24. Fiche : prix_source = 'airbnb'.
+      if (f.prix_source === 'airbnb') {
+        zone.innerHTML = `<h2>Prix</h2><p class="cm-note"><b>Prix gérés dans Airbnb</b> pour ce logement (Tarification intelligente et réductions d'Airbnb), sur décision de Maison Jayla. Ils ne se modifient pas ici, et Beds24 n'envoie aucun prix vers Airbnb.</p><p class="cm-note">Fourchette validée par le propriétaire : ${min > 0 ? esc(min) + ' à ' + esc(max) + ' ' + esc(SYMB[dev] || dev) : 'non renseignée'} par nuit.</p>`;
+        return;
+      }
       const auj = new Date().toISOString().slice(0, 10);
       const fourchette = min > 0 && max >= min;
       zone.innerHTML = `<h2>Modifier les prix</h2>
