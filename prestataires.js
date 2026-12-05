@@ -92,6 +92,20 @@
         <div class="pr-a">${m.statut === 'planifie' && m.reponse !== 'acceptee' ? `<select aria-label="Autre prestataire" data-pr-re="${esc(m.id)}">${optionsValides(null)}</select>` : ''}</div>
       </div>`).join('') : '<div class="pr-v">Aucun ménage à venir. Ils se créent tout seuls après chaque départ, dès qu\'un prestataire attitré est choisi.</div>';
 
+    // Décision de Mélanie du 3/12 : la co-hôte ajoute elle-même un ménage (hors départ automatique), sous le plafond.
+    h += `<h2>Ajouter un ménage</h2>
+      <form class="pr-c" id="pr-ajout" style="grid-template-columns:1fr" novalidate>
+        <div class="pr-f">
+          <select name="dossier" required aria-label="Logement"><option value="">Logement…</option>${ctx.liste.map(b => `<option value="${esc(b.id)}">${esc(b.nom)}</option>`).join('')}</select>
+          <input name="date" type="date" required aria-label="Date" min="${new Date().toISOString().slice(0, 10)}">
+          <input name="heure" type="time" value="11:00" aria-label="Heure">
+          <select name="prestataire" aria-label="Prestataire">${optionsValides(null)}</select>
+          <input name="prix" type="number" min="1" step="0.5" placeholder="Prix" aria-label="Prix">
+          <input name="notes" maxlength="300" placeholder="Note (facultatif)" aria-label="Note">
+        </div>
+        <div class="pr-a" style="justify-content:space-between"><span class="pr-m" id="pr-ajout-msg" role="status"></span><button class="btn btn-primary btn-sm" type="submit">Ajouter</button></div>
+      </form>`;
+
     h += '<h2>Prestataire attitré, prix et plafond</h2>';
     h += ctx.liste.length ? ctx.liste.map(b => {
       const at = ctx.attitres.find(x => String(x.dossier_id) === String(b.id));
@@ -222,6 +236,22 @@
   });
 
   document.addEventListener('submit', async e => {
+    if (ctx && e.target.id === 'pr-ajout') {
+      e.preventDefault();
+      const f = new FormData(e.target), msg = document.getElementById('pr-ajout-msg');
+      const dos = String(f.get('dossier') || ''), date = String(f.get('date') || ''), pres = String(f.get('prestataire') || '');
+      const prix = f.get('prix') === '' ? null : Number(f.get('prix'));
+      if (!dos || !date) { msg.textContent = 'Logement et date obligatoires.'; return; }
+      const pfd = plafondDe(dos);
+      if (prix != null && pfd && prix > Number(pfd.plafond)) { msg.textContent = 'Au-dessus du plafond (' + euros(pfd.plafond, pfd.devise) + ').'; return; }
+      const p = ctx.prest.find(x => x.id === pres);
+      const { error } = await ctx.sb.from('menages_proprio').insert({ dossier_id: dos, date, heure: String(f.get('heure') || '11:00'), statut: 'planifie', type: 'menage', source: 'manuel',
+        prestataire_uuid: p ? p.id : null, prestataire_id: p ? p.id : null, prestataire_nom: p ? (p.entreprise || p.nom) : null,
+        reponse: p ? 'attente' : null, propose_le: p ? new Date().toISOString() : null, cout: prix, notes: String(f.get('notes') || '').trim() || null });
+      if (error) { msg.textContent = String(error.message || 'Ajout impossible.').replace(/^.*?:\s*/, ''); return; }
+      charger(ctx.sb, ctx.zoneId, ctx.biens, { admin: ctx.admin, espace: ctx.espace });
+      return;
+    }
     if (!ctx || e.target.id !== 'pr-form') return;
     e.preventDefault();
     const f = new FormData(e.target), msg = document.getElementById('pr-msg');
