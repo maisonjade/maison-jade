@@ -78,7 +78,7 @@ h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mj-t
 .doc input[type=file]{display:none}
 
 /* Barre du bas */
-nav.bas{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--mj-ivoire-clair);border-top:1px solid var(--mj-filet);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.bas{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--mj-ivoire-clair);border-top:1px solid var(--mj-filet);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
 nav.bas button{background:none;border:0;padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mj-texte-3);cursor:pointer;position:relative}
 nav.bas button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6}
 nav.bas button[aria-current=page]{color:var(--mj-bordeaux);font-weight:600}
@@ -154,6 +154,27 @@ nav.bas button[aria-current=page]{color:var(--mj-bordeaux);font-weight:600}
       <h1>Mes documents</h1>
       <p class="info" style="margin-bottom:14px">PDF ou photo, 5 Mo maximum. La direction Maison Jayla vérifie chaque document.</p>
       <div id="l-docs"></div>
+      <h2>Mes informations de facturation</h2>
+      <form class="carte" id="f-fiche" novalidate>
+        <p class="info" style="margin:0 0 12px">Elles figurent sur les factures éditées à votre nom après chaque ménage.</p>
+        <label for="fi-adresse">Adresse de l'entreprise</label>
+        <input class="champ" id="fi-adresse" maxlength="300" autocomplete="street-address">
+        <label for="fi-tel">Téléphone</label>
+        <input class="champ" id="fi-tel" type="tel" maxlength="30" autocomplete="tel">
+        <label for="fi-tva">TVA</label>
+        <select class="champ" id="fi-tva">
+          <option value="franchise">Non assujetti (micro-entreprise, franchise en base)</option>
+          <option value="20">Assujetti, TVA 20 %</option>
+          <option value="10">Assujetti, TVA 10 %</option>
+        </select>
+        <button class="btn btn-plein" type="submit">Enregistrer</button>
+      </form>
+    </div>
+
+    <div id="v-factures" class="cache">
+      <h1>Mes factures</h1>
+      <p class="info" style="margin-bottom:14px">Éditées par Maison Jayla à votre nom, pour le propriétaire, après chaque ménage validé.</p>
+      <div id="l-factures"></div>
     </div>
   </main>
 
@@ -166,6 +187,9 @@ nav.bas button[aria-current=page]{color:var(--mj-bordeaux);font-weight:600}
     </button>
     <button type="button" data-vue="documents">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Documents
+    </button>
+    <button type="button" data-vue="factures">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Factures
     </button>
   </nav>
 </section>
@@ -227,7 +251,9 @@ sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') { modeRecup 
 function afficherConnexion(m) { $('ecran-app').classList.add('cache'); $('ecran-connexion').classList.remove('cache'); mode(m || 'connexion'); }
 
 // ── Données ──
-let fiche = null, missions = [], docs = [];
+let fiche = null, missions = [], docs = [], factures = [];
+const SYM = { EUR: '€', USD: '$', GBP: '£' };
+const prixTxt = (v, dev) => v == null ? '' : Number(v).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' ' + (SYM[dev] || dev || '€');
 
 async function demarrer() {
   const { data: { session } } = await sb.auth.getSession();
@@ -241,15 +267,17 @@ async function demarrer() {
 }
 
 async function charger() {
-  const [f, m, d] = await Promise.all([
-    sb.from('prestataires').select('id, nom, entreprise, statut, motif').maybeSingle(),
+  const [f, m, d, fa] = await Promise.all([
+    sb.from('prestataires').select('id, nom, entreprise, statut, motif, adresse, telephone, tva_franchise, taux_tva').maybeSingle(),
     sb.rpc('mes_prestations', { p_depuis: auj() }),
     sb.from('prestataire_documents').select('id, type, statut, motif, created_at').order('created_at', { ascending: false }),
+    sb.from('factures_prestataire').select('id, numero, date_emission, date_prestation, montant_ttc, devise, statut, client').order('date_emission', { ascending: false }).limit(100),
   ]);
   if (f.error || m.error) { toast('Chargement impossible. Réessayez.'); return; }
-  fiche = f.data; missions = m.data || []; docs = d.data || [];
+  fiche = f.data; missions = m.data || []; docs = d.data || []; factures = fa.data || [];
   $('qui-nom').textContent = fiche?.entreprise || fiche?.nom || '';
-  rendreFiche(); rendreMissions(); rendrePlanning(); rendreDocs();
+  rendreFiche(); rendreMissions(); rendrePlanning(); rendreDocs(); rendreFactures();
+  if (fiche) { $('fi-adresse').value = fiche.adresse || ''; $('fi-tel').value = fiche.telephone || ''; $('fi-tva').value = fiche.tva_franchise ? 'franchise' : String(Number(fiche.taux_tva) || 20); }
 }
 
 function rendreFiche() {
@@ -282,6 +310,7 @@ function carte(m) {
     <div class="ligne1"><span class="date">${esc(fmtJour(m.date))}</span>${pastille(m)}</div>
     <div class="logement">${esc(m.logement)}</div>
     <div class="adresse">${esc(m.adresse || '')}</div>
+    ${m.prix != null ? `<div class="info"><b>${esc(prixTxt(m.prix, m.devise))}</b> pour ce ménage</div>` : ''}
     <div class="info">Ménage après départ${m.heure ? ' · à partir de ' + esc(m.heure) : ''}${m.arrivee_suivante ? ' · prochaine arrivée ' + (m.arrivee_suivante === m.date ? '<b>le jour même</b>' : 'le ' + esc(new Date(m.arrivee_suivante + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }))) : ''}</div>
     ${m.notes ? `<div class="info">${esc(m.notes)}</div>` : ''}
     ${m.reponse === 'acceptee' && m.acces ? `<div class="acces"><b>Accès</b>\n${esc(m.acces)}</div>` : ''}
@@ -312,6 +341,23 @@ function rendrePlanning() {
   $('l-planning').innerHTML = html;
 }
 
+function rendreFactures() {
+  const ST = { emise: ['Émise', 'p-fait'], payee: ['Payée', 'p-ok'], contestee: ['Contestée', 'p-ko'], annulee: ['Annulée', 'p-ko'] };
+  $('l-factures').innerHTML = factures.length ? factures.map((f) => `<div class="carte doc"><div>
+      <div class="t">${esc(f.numero)} · ${esc(prixTxt(f.montant_ttc, f.devise))}</div>
+      <div class="s"><span class="pastille ${ST[f.statut][1]}">${ST[f.statut][0]}</span> Ménage du ${esc(new Date(f.date_prestation + 'T12:00:00').toLocaleDateString('fr-FR'))} · ${esc(f.client?.logement || '')}</div></div>
+      <a class="btn btn-ligne" style="flex:none" href="facture.html?id=${encodeURIComponent(f.id)}&espace=prestataire" target="_blank" rel="noopener">Voir</a></div>`).join('')
+    : '<div class="vide">Aucune facture pour le moment. Elle est éditée automatiquement quand votre rapport de ménage est validé.</div>';
+}
+
+$('f-fiche').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const t = $('fi-tva').value;
+  const { error } = await sb.rpc('maj_ma_fiche', { p_adresse: $('fi-adresse').value, p_tva_franchise: t === 'franchise', p_taux: t === 'franchise' ? 0 : Number(t), p_telephone: $('fi-tel').value });
+  if (error) return toast(msgErreur(error));
+  toast('Informations enregistrées.'); charger();
+});
+
 const TYPES = [
   { cle: 'siret', nom: 'Extrait SIRET (avis INSEE ou Kbis)' },
   { cle: 'urssaf', nom: 'Attestation de vigilance URSSAF' },
@@ -334,7 +380,7 @@ document.addEventListener('click', async (ev) => {
   if (v) {
     document.querySelectorAll('nav.bas button').forEach((b) => b.removeAttribute('aria-current'));
     v.setAttribute('aria-current', 'page');
-    ['missions', 'planning', 'documents'].forEach((x) => $('v-' + x).classList.toggle('cache', x !== v.dataset.vue));
+    ['missions', 'planning', 'documents', 'factures'].forEach((x) => $('v-' + x).classList.toggle('cache', x !== v.dataset.vue));
     window.scrollTo(0, 0); return;
   }
   const ok = ev.target.closest('[data-ok]');

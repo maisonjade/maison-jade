@@ -6175,7 +6175,7 @@ sv = function(id, btn) {
   if (id === 'kanban') renderKanban();
   if (id === 'cockpit') renderCockpit();
   if (id === 'menages') renderMenages();
-  if (id === 'prestataires') { renderPrestatairesView(); MJPrestataires.charger(sb, 'pr-zone', () => (D.dossiers || []).map(d => ({ id: d.id, nom: bienLabel(d) })), { admin: true }); }
+  if (id === 'prestataires') { renderPrestatairesView(); MJPrestataires.charger(sb, 'pr-zone', () => (D.dossiers || []).map(d => ({ id: d.id, nom: bienLabel(d), devise: d.devise })), { admin: true }); }
   if (id === 'maintenance') renderTickets();
   if (id === 'facturation') { renderFactures(); showFactTab('proprio'); }
 };

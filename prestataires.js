@@ -50,24 +50,29 @@
 
   async function charger(sb, zoneId, biens, opts) {
     const zone = document.getElementById(zoneId); if (!zone) return;
-    style(); ctx = { sb, zoneId, biens, admin: !!(opts && opts.admin) };
+    style(); ctx = { sb, zoneId, biens, admin: !!(opts && opts.admin), espace: (opts && opts.espace) || ((opts && opts.admin) ? 'admin' : 'cohote') };
     try { const { data } = await sb.auth.getUser(); ctx.moi = data && data.user && data.user.id; } catch (e) {}
     zone.innerHTML = '<div class="pr-v">Chargement…</div>';
     const liste = (biens() || []).filter(b => b.id);
     const ids = liste.map(b => String(b.id));
     const auj = new Date().toISOString().slice(0, 10);
-    const [p, a, m, d] = await Promise.all([
+    const [p, a, m, d, pl, fa] = await Promise.all([
       sb.from('prestataires').select('id, nom, entreprise, email, telephone, siret, statut, motif, cree_par, user_id, created_at').order('nom'),
-      sb.from('logement_prestataire').select('dossier_id, prestataire_id'),
-      ids.length ? sb.from('menages_proprio').select('id, dossier_id, date, heure, statut, reponse, motif_refus, propose_le, prestataire_uuid, prestataire_nom, annule, source')
+      sb.from('logement_prestataire').select('dossier_id, prestataire_id, prix'),
+      ids.length ? sb.from('menages_proprio').select('id, dossier_id, date, heure, statut, reponse, motif_refus, propose_le, prestataire_uuid, prestataire_nom, annule, source, cout')
         .in('dossier_id', ids).gte('date', auj).order('date') : Promise.resolve({ data: [] }),
       ctx.admin ? sb.from('prestataire_documents').select('id, prestataire_id, type, chemin, statut, motif, created_at').order('created_at', { ascending: false }) : Promise.resolve({ data: [] }),
+      sb.from('plafonds_menage').select('dossier_id, plafond, devise'),
+      sb.from('factures_prestataire').select('id, numero, dossier_id, date_prestation, montant_ttc, devise, statut, emetteur').order('date_emission', { ascending: false }).limit(30),
     ]);
     if (p.error || a.error || m.error) { zone.innerHTML = '<div class="pr-v">Prestataires indisponibles pour le moment (mise à jour de la base en attente).</div>'; return; }
-    Object.assign(ctx, { prest: p.data || [], attitres: a.data || [], menages: (m.data || []).filter(x => !x.annule), docs: d.data || [], liste });
+    Object.assign(ctx, { prest: p.data || [], attitres: a.data || [], menages: (m.data || []).filter(x => !x.annule), docs: d.data || [], liste, plafonds: pl.data || [], factures: fa.data || [] });
     rendre();
   }
 
+  const SYM = { EUR: '€', USD: '$', GBP: '£' };
+  const euros = (v, dev) => v == null || v === '' ? '' : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' ' + (SYM[dev] || dev || '€');
+  const plafondDe = id => (ctx.plafonds || []).find(x => String(x.dossier_id) === String(id));
   function nomBien(id) { const b = ctx.liste.find(x => String(x.id) === String(id)); return b ? b.nom : 'Logement'; }
   function optionsValides(sel) {
     return '<option value="">Choisir…</option>' + ctx.prest.filter(p => p.statut === 'valide')
@@ -83,15 +88,23 @@
     h += '<h2>Ménages à venir</h2>';
     h += ctx.menages.length ? ctx.menages.map(m => `<div class="pr-c${enAlerte(m) ? ' alerte' : ''}">
         <div><h3>${esc(fr(m.date))} · ${esc(nomBien(m.dossier_id))}</h3>
-        <p>${esc(m.prestataire_nom || 'Aucun prestataire')} ${badge(m)}${m.motif_refus ? ' · ' + esc(m.motif_refus) : ''}</p></div>
+        <p>${esc(m.prestataire_nom || 'Aucun prestataire')}${m.cout != null ? ' · ' + esc(euros(m.cout, (plafondDe(m.dossier_id) || {}).devise)) : ''} ${badge(m)}${m.motif_refus ? ' · ' + esc(m.motif_refus) : ''}</p></div>
         <div class="pr-a">${m.statut === 'planifie' && m.reponse !== 'acceptee' ? `<select aria-label="Autre prestataire" data-pr-re="${esc(m.id)}">${optionsValides(null)}</select>` : ''}</div>
       </div>`).join('') : '<div class="pr-v">Aucun ménage à venir. Ils se créent tout seuls après chaque départ, dès qu\'un prestataire attitré est choisi.</div>';
 
-    h += '<h2>Prestataire attitré par logement</h2>';
+    h += '<h2>Prestataire attitré, prix et plafond</h2>';
     h += ctx.liste.length ? ctx.liste.map(b => {
       const at = ctx.attitres.find(x => String(x.dossier_id) === String(b.id));
-      return `<div class="pr-c"><div><h3>${esc(b.nom)}</h3><p>Reçoit automatiquement le ménage après chaque départ.</p></div>
-        <div class="pr-a"><select aria-label="Prestataire attitré de ${esc(b.nom)}" data-pr-at="${esc(b.id)}">${optionsValides(at && at.prestataire_id)}</select></div></div>`;
+      const pf = plafondDe(b.id), dev = (pf && pf.devise) || b.devise || 'EUR';
+      const plaf = ctx.admin
+        ? `<label style="display:flex;align-items:center;gap:6px;font-size:13px">Plafond propriétaire <input type="number" min="1" max="5000" step="0.5" style="width:90px" value="${pf ? esc(pf.plafond) : ''}" data-pr-plaf="${esc(b.id)}" aria-label="Plafond du ménage pour ${esc(b.nom)}"> ${esc(SYM[dev] || dev)}</label>`
+        : `<span class="pr-b${pf ? '' : ' ko'}">${pf ? 'Plafond propriétaire : ' + esc(euros(pf.plafond, dev)) : 'Plafond à saisir par la direction'}</span>`;
+      return `<div class="pr-c"><div><h3>${esc(b.nom)}</h3><p>Reçoit automatiquement le ménage après chaque départ, au prix convenu (jamais au-dessus du plafond).</p></div>
+        <div class="pr-a" style="flex-direction:column;align-items:flex-end">${plaf}
+          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+          <select aria-label="Prestataire attitré de ${esc(b.nom)}" data-pr-at="${esc(b.id)}">${optionsValides(at && at.prestataire_id)}</select>
+          <input type="number" min="1" step="0.5" style="width:90px" placeholder="Prix" value="${at && at.prix != null ? esc(at.prix) : ''}" data-pr-prix="${esc(b.id)}" aria-label="Prix du ménage pour ${esc(b.nom)}" ${pf ? `max="${esc(pf.plafond)}"` : 'disabled title="Plafond à saisir d\'abord"'}>
+          <button class="btn btn-primary btn-sm" data-pr-at-ok="${esc(b.id)}">Enregistrer</button></div></div></div>`;
     }).join('') : '<div class="pr-v">Aucun logement.</div>';
 
     const enAtt = ctx.prest.filter(p => p.statut === 'en_attente');
@@ -110,6 +123,12 @@
                ${d.statut === 'depose' ? `<button class="btn btn-outline btn-sm" data-pr-dok="${esc(d.id)}">OK</button><button class="btn btn-outline btn-sm" data-pr-dko="${esc(d.id)}">Refuser</button>` : ''}`).join(' ')}</div></div>`;
       }).join('');
     }
+
+    h += '<h2>Factures des prestataires</h2>';
+    h += ctx.factures.length ? ctx.factures.map(f => `<div class="pr-c"><div><h3>${esc(f.numero)} · ${esc(euros(f.montant_ttc, f.devise))}</h3>
+        <p>${esc((f.emetteur || {}).entreprise || (f.emetteur || {}).nom || '')} · ${esc(nomBien(f.dossier_id))} · ménage du ${esc(fr(f.date_prestation))}</p></div>
+        <div class="pr-a"><a class="btn btn-outline btn-sm" href="facture.html?id=${encodeURIComponent(f.id)}&espace=${ctx.espace}" target="_blank" rel="noopener">Voir</a></div></div>`).join('')
+      : '<div class="pr-v">Aucune facture. Elle est éditée automatiquement au nom du prestataire quand le rapport de ménage est validé.</div>';
 
     h += '<h2>Annuaire des prestataires</h2>';
     h += ctx.prest.length ? ctx.prest.filter(p => ctx.admin || p.statut === 'valide' || p.statut === 'en_attente').map(p => `<div class="pr-c">
@@ -152,21 +171,39 @@
 
   document.addEventListener('change', e => {
     if (!ctx) return;
-    const at = e.target.closest('[data-pr-at]');
-    if (at) {
-      const d = Number(at.dataset.prAt);
-      if (!at.value) return agir(() => ctx.sb.from('logement_prestataire').delete().eq('dossier_id', d));
-      return agir(() => ctx.sb.from('logement_prestataire').upsert({ dossier_id: d, prestataire_id: at.value, maj: new Date().toISOString() }));
+    const pf = e.target.closest('[data-pr-plaf]');
+    if (pf) {
+      const v = Number(pf.value), d = Number(pf.dataset.prPlaf);
+      if (!(v > 0) || !ctx.liste || Number((plafondDe(d) || {}).plafond) === v) return;
+      const dev = ((plafondDe(d) || {}).devise) || (ctx.liste.find(b => String(b.id) === String(d)) || {}).devise || 'EUR';
+      return agir(() => ctx.sb.from('plafonds_menage').upsert({ dossier_id: d, plafond: v, devise: dev, maj: new Date().toISOString() }));
     }
     const re = e.target.closest('[data-pr-re]');
-    if (re && re.value) return agir(() => ctx.sb.rpc('reattribuer_menage', { p_id: re.dataset.prRe, p_prestataire: re.value }));
+    if (re && re.value) {
+      const m = ctx.menages.find(x => x.id === re.dataset.prRe) || {};
+      const at = ctx.attitres.find(x => String(x.dossier_id) === String(m.dossier_id) && x.prestataire_id === re.value);
+      const pfm = plafondDe(m.dossier_id);
+      const saisi = prompt(`Prix convenu avec ce prestataire${pfm ? ' (plafond ' + euros(pfm.plafond, pfm.devise) + ')' : ''} :`, at && at.prix != null ? at.prix : (m.cout ?? ''));
+      if (saisi === null) { re.value = ''; return; }
+      const prix = saisi === '' ? null : Number(String(saisi).replace(',', '.'));
+      return agir(() => ctx.sb.rpc('reattribuer_menage', { p_id: re.dataset.prRe, p_prestataire: re.value, p_prix: prix }));
+    }
   });
 
   document.addEventListener('click', async e => {
     if (!ctx) return;
-    const b = e.target.closest('[data-pr-val],[data-pr-ref],[data-pr-sus],[data-pr-dok],[data-pr-dko],[data-pr-voir],[data-pr-inv]');
+    const b = e.target.closest('[data-pr-val],[data-pr-ref],[data-pr-sus],[data-pr-dok],[data-pr-dko],[data-pr-voir],[data-pr-inv],[data-pr-at-ok]');
     if (!b) return;
     const sb = ctx.sb;
+    if (b.dataset.prAtOk) {
+      const d = Number(b.dataset.prAtOk), z = document.getElementById(ctx.zoneId);
+      const sel = z.querySelector(`[data-pr-at="${d}"]`), px = z.querySelector(`[data-pr-prix="${d}"]`);
+      if (!sel.value) return agir(() => sb.from('logement_prestataire').delete().eq('dossier_id', d));
+      const prix = px.value === '' ? null : Number(px.value);
+      const pfd = plafondDe(d);
+      if (prix != null && pfd && prix > Number(pfd.plafond)) { alert('Prix au-dessus du plafond fixé par le propriétaire (' + euros(pfd.plafond, pfd.devise) + ' maximum).'); return; }
+      return agir(() => sb.from('logement_prestataire').upsert({ dossier_id: d, prestataire_id: sel.value, prix, maj: new Date().toISOString() }), () => alert('Enregistré. Les ménages à venir sont mis à jour.'));
+    }
     if (b.dataset.prInv) {
       b.disabled = true;
       const r = await inviter(b.dataset.prInv);

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://lvfncstosaaqgtfozthw.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none';">
+<meta name="robots" content="noindex">
+<title>Facture de ménage · Maison Jayla</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="charte.css">
+<style>
+/* Facture au nom du prestataire (autofacturation) — 06/12. Données figées à l'émission (table factures_prestataire).
+   Mentions provisoires : à remplacer par le texte du Responsable juridique (jur-contrat-prestataire-0512). */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--mj-font-texte);background:var(--mj-ivoire);color:var(--mj-texte);font-size:14px;line-height:1.5}
+.barre{max-width:800px;margin:0 auto;padding:16px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.barre button{background:var(--mj-bordeaux);color:#fff;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer;min-height:44px}
+.feuille{max-width:800px;margin:0 auto 32px;background:#fff;border:1px solid var(--mj-filet);border-radius:6px;padding:40px 36px}
+.tete{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;border-bottom:2px solid var(--mj-bordeaux);padding-bottom:18px;margin-bottom:22px}
+h1{font-family:var(--mj-font-titre);font-weight:500;font-size:30px;color:var(--mj-bordeaux)}
+.num{font-size:13px;color:var(--mj-texte-3)}
+.blocs{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:26px}
+.bloc h2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mj-texte-3);margin-bottom:6px}
+table{width:100%;border-collapse:collapse;margin-bottom:18px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--mj-filet)}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mj-texte-3)}
+td.m,th.m{text-align:right;white-space:nowrap}
+.totaux{margin-left:auto;width:min(320px,100%)}
+.totaux div{display:flex;justify-content:space-between;padding:5px 8px}
+.totaux .ttc{border-top:2px solid var(--mj-bordeaux);font-weight:600;font-size:16px;margin-top:4px;padding-top:10px}
+.mentions{margin-top:26px;font-size:12px;color:var(--mj-texte-2);border-top:1px solid var(--mj-filet);padding-top:14px}
+.mentions p{margin-bottom:6px}
+.erreur{max-width:520px;margin:60px auto;text-align:center;padding:0 16px}
+@media (max-width:600px){.feuille{padding:22px 16px;border-radius:0;border-left:0;border-right:0}.blocs{grid-template-columns:1fr}}
+@media print{body{background:#fff}.barre{display:none}.feuille{border:0;margin:0;padding:0;max-width:none}}
+</style>
+</head>
+<body>
+<div class="barre"><a href="javascript:history.back()" style="color:var(--mj-bordeaux)">Retour</a><button type="button" id="b-imprimer" disabled>Télécharger en PDF</button></div>
+<main id="zone"><p class="erreur">Chargement…</p></main>
+<script>
+const CLES = { prestataire: 'mj-auth-prestataire', proprio: 'mj-auth-proprio', cohote: 'mj-auth-cohote', admin: 'mj-auth-admin' };
+const q = new URLSearchParams(location.search);
+const cle = CLES[q.get('espace')] || CLES.prestataire;
+const sb = window.supabase.createClient('https://lvfncstosaaqgtfozthw.supabase.co', 'sb_publishable_UrB6X04fyAOhnN7aHropFQ_mwubBip2',
+  { auth: { storageKey: cle, lock: async (n, t, fn) => await fn(), detectSessionInUrl: false } });
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SYM = { EUR: '€', USD: '$', GBP: '£' };
+const d = (x) => new Date(x + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+async function afficher() {
+  const z = document.getElementById('zone');
+  const id = q.get('id') || '';
+  if (!/^[0-9a-f-]{36}$/i.test(id)) { z.innerHTML = '<p class="erreur">Lien de facture incomplet.</p>'; return; }
+  const { data: s } = await sb.auth.getSession();
+  if (!s.session) { z.innerHTML = '<p class="erreur">Connectez-vous à votre espace Maison Jayla, puis rouvrez la facture.</p>'; return; }
+  const { data: f, error } = await sb.from('factures_prestataire').select('*').eq('id', id).maybeSingle();
+  if (error || !f) { z.innerHTML = '<p class="erreur">Facture introuvable ou non accessible depuis ce compte.</p>'; return; }
+  const e = f.emetteur || {}, c = f.client || {};
+  const m = (v) => Number(v).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + (SYM[f.devise] || f.devise);
+  const tva = Number(f.taux_tva) || 0;
+  document.title = `Facture ${f.numero} · ${e.entreprise || e.nom}`;
+  z.innerHTML = `<article class="feuille">
+    <div class="tete"><div><h1>Facture</h1><div class="num">N° ${esc(f.numero)}</div></div>
+      <div style="text-align:right"><div>Date d'émission : <b>${esc(d(f.date_emission))}</b></div><div class="num">${f.statut === 'annulee' ? '<b style="color:#A33A2E">ANNULÉE</b>' : f.statut === 'payee' ? 'Payée' : ''}</div></div></div>
+    <div class="blocs">
+      <div class="bloc"><h2>Prestataire</h2>
+        <div><b>${esc(e.entreprise || e.nom)}</b></div>${e.entreprise ? `<div>${esc(e.nom)}</div>` : ''}
+        ${e.adresse ? `<div>${esc(e.adresse)}</div>` : '<div style="color:#A33A2E">Adresse à compléter</div>'}
+        ${e.siret ? `<div>SIRET ${esc(e.siret)}</div>` : '<div style="color:#A33A2E">SIRET à compléter</div>'}
+        ${e.email ? `<div>${esc(e.email)}</div>` : ''}</div>
+      <div class="bloc"><h2>Client</h2>
+        <div><b>${esc(c.nom || 'Propriétaire')}</b></div>
+        <div>Logement : ${esc(c.logement || '')}</div>${c.adresse_logement ? `<div>${esc(c.adresse_logement)}</div>` : ''}</div>
+    </div>
+    <table><thead><tr><th>Désignation</th><th class="m">Qté</th><th class="m">Prix unitaire HT</th><th class="m">Total HT</th></tr></thead>
+      <tbody><tr><td>Ménage de fin de séjour<br><span class="num">${esc(c.logement || '')}, le ${esc(d(f.date_prestation))}</span></td><td class="m">1</td><td class="m">${m(f.montant_ht)}</td><td class="m">${m(f.montant_ht)}</td></tr></tbody></table>
+    <div class="totaux">
+      <div><span>Total HT</span><span>${m(f.montant_ht)}</span></div>
+      <div><span>TVA ${tva ? tva.toLocaleString('fr-FR') + ' %' : ''}</span><span>${tva ? m(f.montant_ttc - f.montant_ht) : '—'}</span></div>
+      <div class="ttc"><span>Total à payer</span><span>${m(f.montant_ttc)}</span></div>
+    </div>
+    <div class="mentions">
+      <p><b>Facture émise par MAISON J LTD au nom et pour le compte de ${esc(e.entreprise || e.nom)}</b> (autofacturation, mandat de facturation prévu au contrat entre le prestataire et Maison Jayla).</p>
+      ${e.tva_franchise !== false ? '<p>TVA non applicable, article 293 B du CGI.</p>' : ''}
+      <p>Paiement par prélèvement, directement du client au prestataire. Maison Jayla n'encaisse aucune somme.</p>
+      <p>Échéance : à réception. En cas de retard : pénalités au taux légal en vigueur et indemnité forfaitaire de recouvrement de 40 € (clients professionnels).</p>
+    </div>
+  </article>`;
+  document.getElementById('b-imprimer').disabled = false;
+}
+document.getElementById('b-imprimer').addEventListener('click', () => window.print());
+afficher();
+</script>
+</body>
+</html>

@@ -370,6 +370,10 @@ html,body{height:100%;font-family:var(--mj-font-texte);background:var(--ivoire);
           <div class="loading"><div class="spinner"></div> Chargement…</div>
         </div>
       </div>
+      <div class="card" style="margin-top:1rem">
+        <div class="card-hd"><span class="card-title">Factures de ménage</span></div>
+        <div class="card-body" id="factures-menage"></div>
+      </div>
     </div>
 
     <!-- REVENUS -->
@@ -455,6 +459,7 @@ let currentUser = null;
 let proprioProfile = null;
 let biensDossiers = []; // dossiers assignés à ce propriétaire
 let selectedDossierId = null;
+let allFactures = [];
 let calDate = new Date();
 let allReservations = {}; // {dossierId: [...reservations]}
 let allMenages = [];
@@ -622,7 +627,10 @@ async function loadReservationsProprio() {
   // Charger les ménages
   const { data: menages, error: e2 } = await sb.from('menages_proprio').select('*');
   if (e2) console.warn('Échec chargement ménages', e2);
-  allMenages = menages || [];
+  allMenages = (menages || []).filter(m => !m.annule);
+  // Factures émises au nom des prestataires (06/12) : lecture seule, uniquement celles de mes logements (règles RLS).
+  const { data: fact } = await sb.from('factures_prestataire').select('id, numero, dossier_id, date_prestation, montant_ttc, devise, statut, emetteur').order('date_emission', { ascending: false });
+  allFactures = fact || [];
 
   if (e1 || e2) toast('⚠️ Problème de connexion — planning/ménages peut-être incomplets.', 5000);
 }
@@ -825,7 +833,20 @@ function changeMonth(dir) {
 }
 
 // ── MÉNAGES ──
+function renderFacturesProprio() {
+  const el = document.getElementById('factures-menage'); if (!el) return;
+  const f = allFactures.filter(x => String(x.dossier_id) === String(selectedDossierId));
+  const SYMB = { EUR: '€', USD: '$', GBP: '£' };
+  const ST = { emise: 'À régler', payee: 'Payée', contestee: 'Contestée', annulee: 'Annulée' };
+  el.innerHTML = f.length ? f.map(x => `<div class="menage-row"><div>
+      <div class="menage-date">${esc(x.numero)} · ${Number(x.montant_ttc).toLocaleString('fr-FR', { minimumFractionDigits: 2 })} ${SYMB[x.devise] || esc(x.devise)}</div>
+      <div class="menage-info">${esc((x.emetteur || {}).entreprise || (x.emetteur || {}).nom || '')} · ménage du ${new Date(x.date_prestation + 'T12:00:00').toLocaleDateString('fr-FR')} · ${ST[x.statut] || ''}</div></div>
+      <a class="badge badge-valide" style="text-decoration:none" href="facture.html?id=${encodeURIComponent(x.id)}&espace=proprio" target="_blank" rel="noopener">Voir</a></div>`).join('')
+    : '<div class="empty">Aucune facture de ménage pour ce logement.</div>';
+}
+
 function renderMenagesProprio() {
+  renderFacturesProprio();
   const el = document.getElementById('menages-list');
   const filter = document.getElementById('menage-filter').value;
   let m = allMenages.filter(men => String(men.dossier_id) === String(selectedDossierId));
