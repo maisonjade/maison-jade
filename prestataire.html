@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://lvfncstosaaqgtfozthw.supabase.co; connect-src 'self' https://lvfncstosaaqgtfozthw.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#542C35">
+<title>Maison Jayla · Espace Prestataire</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="charte.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;font-family:var(--mj-font-texte);background:var(--mj-ivoire);color:var(--mj-texte);-webkit-font-smoothing:antialiased;font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+.cache{display:none!important}
+
+/* Connexion */
+#ecran-connexion{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:var(--mj-bordeaux)}
+.carte-cx{background:var(--mj-ivoire-clair);border-radius:16px;padding:28px 22px;width:100%;max-width:380px}
+.logo{font-family:var(--mj-font-titre);font-size:30px;color:var(--mj-bordeaux);text-align:center}
+.logo em{color:var(--mj-dore);font-style:italic}
+.sous{text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mj-texte-3);margin:4px 0 22px}
+label{display:block;font-size:13px;font-weight:500;color:var(--mj-texte-2);margin:0 0 6px}
+.champ{width:100%;padding:12px 14px;border:1px solid var(--mj-filet-fort);border-radius:10px;background:#fff;margin-bottom:14px;font-size:16px}
+.champ:focus{outline:2px solid var(--mj-bordeaux);outline-offset:0;border-color:var(--mj-bordeaux)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 16px;border-radius:10px;border:1px solid transparent;font-weight:600;font-size:15px;cursor:pointer}
+.btn-plein{background:var(--mj-bordeaux);color:#fff;width:100%}
+.btn-plein:active{background:var(--mj-bordeaux-clair)}
+.btn-ligne{background:#fff;border-color:var(--mj-filet-fort);color:var(--mj-texte)}
+.btn-ok{background:#2D6A4F;color:#fff}
+.btn-non{background:#fff;border-color:#A33A2E;color:#A33A2E}
+.btn[disabled]{opacity:.55;cursor:default}
+a.btn{text-decoration:none}
+.lien{background:none;border:0;color:var(--mj-bordeaux);text-decoration:underline;cursor:pointer;font-size:14px;padding:8px 0}
+.msg{font-size:14px;margin-top:10px;min-height:20px;text-align:center}
+.msg.err{color:#A33A2E}.msg.ok{color:#2D6A4F}
+.liens-cx{display:flex;justify-content:space-between;margin-top:8px}
+
+/* Application */
+header{position:sticky;top:0;z-index:5;background:var(--mj-bordeaux);color:var(--mj-ivoire);padding:14px 16px calc(12px);padding-top:max(14px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between}
+header .logo{color:var(--mj-ivoire);font-size:22px;text-align:left}
+header .logo em{color:var(--mj-dore-sur-bordeaux)}
+header .qui{font-size:12px;color:var(--mj-dore-sur-bordeaux);text-align:right}
+header .lien{color:var(--mj-ivoire);font-size:12px;padding:0}
+main{max-width:640px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+h1{font-family:var(--mj-font-titre);font-weight:500;font-size:26px;color:var(--mj-bordeaux);margin:4px 0 12px}
+h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mj-texte-3);margin:22px 0 10px;font-weight:600}
+.bandeau{border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px;line-height:1.45}
+.bandeau.attente{background:#F5EDE3;border:1px solid #DCC6A6;color:#5E4526}
+.bandeau.ko{background:#FBEDEB;border:1px solid #E5B9B3;color:#7A2A20}
+.carte{background:var(--mj-ivoire-clair);border:1px solid var(--mj-filet);border-radius:14px;padding:14px;margin-bottom:12px}
+.carte.a-repondre{border-color:var(--mj-bordeaux);box-shadow:0 0 0 1px var(--mj-bordeaux) inset}
+.ligne1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.date{font-weight:600;font-size:16px}
+.heure{font-size:13px;color:var(--mj-texte-3)}
+.logement{font-family:var(--mj-font-titre);font-size:21px;color:var(--mj-bordeaux);margin:4px 0 2px}
+.adresse{font-size:14px;color:var(--mj-texte-2)}
+.info{font-size:13px;color:var(--mj-texte-3);margin-top:6px}
+.acces{margin-top:10px;background:#fff;border:1px dashed var(--mj-filet-fort);border-radius:10px;padding:10px;font-size:14px;white-space:pre-wrap}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.actions .large{grid-column:1/-1}
+.pastille{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;padding:3px 8px;border-radius:999px;text-transform:uppercase}
+.p-attente{background:var(--mj-bordeaux);color:#fff}
+.p-ok{background:#E8F5EE;color:#2D6A4F}
+.p-ko{background:#FBEDEB;color:#A33A2E}
+.p-fait{background:var(--mj-filet);color:var(--mj-texte-2)}
+.vide{text-align:center;color:var(--mj-texte-3);padding:28px 10px;font-size:14px}
+.mois{font-family:var(--mj-font-titre);font-size:20px;color:var(--mj-bordeaux);margin:18px 0 8px;text-transform:capitalize}
+.jour{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--mj-filet)}
+.jour .j{text-align:center;background:var(--mj-bordeaux-voile);border-radius:10px;padding:6px 0}
+.jour .j b{display:block;font-size:20px;color:var(--mj-bordeaux)}
+.jour .j span{font-size:11px;text-transform:uppercase;color:var(--mj-texte-3)}
+.doc{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.doc .t{font-weight:600}
+.doc .s{font-size:13px;color:var(--mj-texte-3);margin-top:2px}
+.doc input[type=file]{display:none}
+
+/* Barre du bas */
+nav.bas{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--mj-ivoire-clair);border-top:1px solid var(--mj-filet);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.bas button{background:none;border:0;padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mj-texte-3);cursor:pointer;position:relative}
+nav.bas button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6}
+nav.bas button[aria-current=page]{color:var(--mj-bordeaux);font-weight:600}
+.badge{position:absolute;top:6px;left:calc(50% + 6px);background:#A33A2E;color:#fff;border-radius:999px;font-size:10px;min-width:17px;height:17px;line-height:17px;padding:0 4px}
+
+/* Fenêtre refus */
+.voile{position:fixed;inset:0;background:rgba(40,20,25,.5);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.feuille{background:var(--mj-ivoire-clair);border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:640px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;background:var(--mj-bordeaux);color:var(--mj-ivoire);border-radius:12px;padding:12px 14px;font-size:14px;z-index:11;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- ── Connexion ── -->
+<section id="ecran-connexion" class="cache">
+  <div class="carte-cx">
+    <div class="logo">Maison <em>Jayla</em></div>
+    <div class="sous">Espace prestataire</div>
+
+    <form id="f-connexion" novalidate>
+      <label for="cx-email">E-mail</label>
+      <input class="champ" id="cx-email" type="email" autocomplete="email" required>
+      <label for="cx-mdp">Mot de passe</label>
+      <input class="champ" id="cx-mdp" type="password" autocomplete="current-password" required>
+      <button class="btn btn-plein" type="submit">Se connecter</button>
+      <div class="liens-cx">
+        <button class="lien" type="button" data-mode="creer">Créer mon compte</button>
+        <button class="lien" type="button" data-mode="oubli">Mot de passe oublié</button>
+      </div>
+    </form>
+
+    <form id="f-creer" class="cache" novalidate>
+      <p class="info" style="margin-bottom:14px">Utilisez l'e-mail donné à votre co-hôte Maison Jayla. Vous recevrez un e-mail de confirmation.</p>
+      <label for="cr-email">E-mail</label>
+      <input class="champ" id="cr-email" type="email" autocomplete="email" required>
+      <label for="cr-mdp">Mot de passe (10 caractères minimum)</label>
+      <input class="champ" id="cr-mdp" type="password" autocomplete="new-password" minlength="10" required>
+      <button class="btn btn-plein" type="submit">Créer mon compte</button>
+      <div class="liens-cx"><button class="lien" type="button" data-mode="connexion">J'ai déjà un compte</button></div>
+    </form>
+
+    <form id="f-oubli" class="cache" novalidate>
+      <label for="ou-email">E-mail</label>
+      <input class="champ" id="ou-email" type="email" autocomplete="email" required>
+      <button class="btn btn-plein" type="submit">Recevoir un lien</button>
+      <div class="liens-cx"><button class="lien" type="button" data-mode="connexion">Retour</button></div>
+    </form>
+
+    <form id="f-nouveau" class="cache" novalidate>
+      <label for="nv-mdp">Nouveau mot de passe (10 caractères minimum)</label>
+      <input class="champ" id="nv-mdp" type="password" autocomplete="new-password" minlength="10" required>
+      <button class="btn btn-plein" type="submit">Enregistrer</button>
+    </form>
+
+    <div class="msg" id="cx-msg" role="status" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ── Application ── -->
+<section id="ecran-app" class="cache">
+  <header>
+    <div class="logo">Maison <em>Jayla</em></div>
+    <div class="qui"><div id="qui-nom"></div><button class="lien" id="b-deconnexion" type="button">Se déconnecter</button></div>
+  </header>
+  <main>
+    <div id="bandeau-fiche"></div>
+
+    <div id="v-missions">
+      <h1>Mes ménages</h1>
+      <div id="l-repondre"></div>
+      <h2>À venir</h2>
+      <div id="l-avenir"></div>
+    </div>
+
+    <div id="v-planning" class="cache">
+      <h1>Planning</h1>
+      <div id="l-planning"></div>
+    </div>
+
+    <div id="v-documents" class="cache">
+      <h1>Mes documents</h1>
+      <p class="info" style="margin-bottom:14px">PDF ou photo, 5 Mo maximum. La direction Maison Jayla vérifie chaque document.</p>
+      <div id="l-docs"></div>
+    </div>
+  </main>
+
+  <nav class="bas" aria-label="Navigation">
+    <button type="button" data-vue="missions" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 20V9l6-5 6 5v11M10 20v-6h4v6"/></svg>Ménages<span class="badge cache" id="badge"></span>
+    </button>
+    <button type="button" data-vue="planning">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Planning
+    </button>
+    <button type="button" data-vue="documents">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Documents
+    </button>
+  </nav>
+</section>
+
+<div id="zone-feuille"></div>
+<div class="toast cache" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const SUPABASE_URL = 'https://lvfncstosaaqgtfozthw.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_UrB6X04fyAOhnN7aHropFQ_mwubBip2';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storageKey: 'mj-auth-prestataire', lock: async (n, t, fn) => await fn() } });
+const PAGE = location.origin + location.pathname;
+
+const $ = (id) => document.getElementById(id);
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.remove('cache'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add('cache'), 3500); }
+const fmtJour = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const auj = () => new Date().toISOString().slice(0, 10);
+function msgErreur(e) {
+  const m = String(e?.message || e || '');
+  if (/Invalid login/i.test(m)) return 'E-mail ou mot de passe incorrect.';
+  if (/Email not confirmed/i.test(m)) return 'Confirmez d\'abord votre e-mail (lien reçu par e-mail).';
+  if (/already registered/i.test(m)) return 'Un compte existe déjà avec cet e-mail : connectez-vous.';
+  return m.replace(/^.*?:\s*/, '') || 'Une erreur est survenue.';
+}
+
+// ── Connexion ──
+let modeRecup = /type=recovery/.test(location.hash);
+function mode(m) {
+  ['connexion', 'creer', 'oubli', 'nouveau'].forEach((x) => $('f-' + x).classList.toggle('cache', x !== m));
+  $('cx-msg').textContent = ''; $('cx-msg').className = 'msg';
+}
+function msgCx(t, ok) { const e = $('cx-msg'); e.textContent = t; e.className = 'msg ' + (ok ? 'ok' : 'err'); }
+document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => mode(b.dataset.mode)));
+
+$('f-connexion').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const { error } = await sb.auth.signInWithPassword({ email: $('cx-email').value.trim(), password: $('cx-mdp').value });
+  if (error) return msgCx(msgErreur(error));
+  demarrer();
+});
+$('f-creer').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const email = $('cr-email').value.trim(), mdp = $('cr-mdp').value;
+  if (mdp.length < 10) return msgCx('Mot de passe trop court (10 caractères minimum).');
+  const { error } = await sb.auth.signUp({ email, password: mdp, options: { emailRedirectTo: PAGE, data: { role: 'prestataire' } } });
+  if (error) return msgCx(msgErreur(error));
+  msgCx('Compte créé. Ouvrez l\'e-mail de confirmation, puis revenez vous connecter.', true);
+});
+$('f-oubli').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const { error } = await sb.auth.resetPasswordForEmail($('ou-email').value.trim(), { redirectTo: PAGE });
+  if (error) return msgCx(msgErreur(error));
+  msgCx('Si un compte existe, un lien vient d\'être envoyé.', true);
+});
+$('f-nouveau').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const mdp = $('nv-mdp').value;
+  if (mdp.length < 10) return msgCx('Mot de passe trop court (10 caractères minimum).');
+  const { error } = await sb.auth.updateUser({ password: mdp });
+  if (error) return msgCx(msgErreur(error));
+  modeRecup = false; history.replaceState(null, '', PAGE); demarrer();
+});
+$('b-deconnexion').addEventListener('click', async () => { await sb.auth.signOut(); location.replace(PAGE); });
+sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') { modeRecup = true; afficherConnexion('nouveau'); } });
+
+function afficherConnexion(m) { $('ecran-app').classList.add('cache'); $('ecran-connexion').classList.remove('cache'); mode(m || 'connexion'); }
+
+// ── Données ──
+let fiche = null, missions = [], docs = [];
+
+async function demarrer() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return afficherConnexion();
+  if (modeRecup) return afficherConnexion('nouveau');
+  const { data: pid, error } = await sb.rpc('lier_compte_prestataire');
+  if (error || !pid) { afficherConnexion(); return msgCx(msgErreur(error)); }
+  if (/type=(signup|invite|magiclink)/.test(location.hash)) history.replaceState(null, '', PAGE);
+  $('ecran-connexion').classList.add('cache'); $('ecran-app').classList.remove('cache');
+  await charger();
+}
+
+async function charger() {
+  const [f, m, d] = await Promise.all([
+    sb.from('prestataires').select('id, nom, entreprise, statut, motif').maybeSingle(),
+    sb.rpc('mes_prestations', { p_depuis: auj() }),
+    sb.from('prestataire_documents').select('id, type, statut, motif, created_at').order('created_at', { ascending: false }),
+  ]);
+  if (f.error || m.error) { toast('Chargement impossible. Réessayez.'); return; }
+  fiche = f.data; missions = m.data || []; docs = d.data || [];
+  $('qui-nom').textContent = fiche?.entreprise || fiche?.nom || '';
+  rendreFiche(); rendreMissions(); rendrePlanning(); rendreDocs();
+}
+
+function rendreFiche() {
+  const b = $('bandeau-fiche');
+  if (!fiche || fiche.statut === 'valide') { b.innerHTML = ''; return; }
+  if (fiche.statut === 'en_attente') {
+    const manquants = TYPES.filter((t) => !docs.some((x) => x.type === t.cle && x.statut !== 'refuse')).length;
+    b.innerHTML = `<div class="bandeau attente">Votre inscription est en cours de vérification par Maison Jayla.${manquants ? ` Il manque <b>${manquants} document${manquants > 1 ? 's' : ''}</b> : onglet Documents.` : ' Tous vos documents sont déposés.'}</div>`;
+  } else {
+    b.innerHTML = `<div class="bandeau ko">Votre compte est ${fiche.statut === 'suspendu' ? 'suspendu' : 'refusé'}.${fiche.motif ? ' Motif : ' + esc(fiche.motif) : ''} Contactez votre co-hôte.</div>`;
+  }
+}
+
+function pastille(m) {
+  if (m.statut === 'valide') return '<span class="pastille p-fait">Terminé</span>';
+  if (m.reponse === 'acceptee') return '<span class="pastille p-ok">Accepté</span>';
+  if (m.reponse === 'refusee') return '<span class="pastille p-ko">Refusé</span>';
+  return '<span class="pastille p-attente">À confirmer</span>';
+}
+
+function carte(m) {
+  const attente = m.reponse === 'attente' || !m.reponse;
+  const itin = m.adresse ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(m.adresse)}` : '';
+  let actions = '';
+  if (attente) actions = `<div class="actions"><button class="btn btn-ok" data-ok="${m.id}">Accepter</button><button class="btn btn-non" data-non="${m.id}">Refuser</button></div>`;
+  else if (m.reponse === 'acceptee' && m.statut !== 'valide') actions = `<div class="actions">
+      ${itin ? `<a class="btn btn-ligne" href="${itin}" target="_blank" rel="noopener">Itinéraire</a>` : ''}
+      <button class="btn btn-plein" data-rapport="${m.id}" style="${itin ? '' : 'grid-column:1/-1'}">Rapport photo</button></div>`;
+  return `<article class="carte${attente ? ' a-repondre' : ''}">
+    <div class="ligne1"><span class="date">${esc(fmtJour(m.date))}</span>${pastille(m)}</div>
+    <div class="logement">${esc(m.logement)}</div>
+    <div class="adresse">${esc(m.adresse || '')}</div>
+    <div class="info">Ménage après départ${m.heure ? ' · à partir de ' + esc(m.heure) : ''}${m.arrivee_suivante ? ' · prochaine arrivée ' + (m.arrivee_suivante === m.date ? '<b>le jour même</b>' : 'le ' + esc(new Date(m.arrivee_suivante + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }))) : ''}</div>
+    ${m.notes ? `<div class="info">${esc(m.notes)}</div>` : ''}
+    ${m.reponse === 'acceptee' && m.acces ? `<div class="acces"><b>Accès</b>\n${esc(m.acces)}</div>` : ''}
+    ${actions}
+  </article>`;
+}
+
+function rendreMissions() {
+  const aRep = missions.filter((m) => m.reponse === 'attente' || !m.reponse);
+  const avenir = missions.filter((m) => m.reponse === 'acceptee' && m.statut !== 'valide');
+  $('l-repondre').innerHTML = aRep.length ? `<h2>À confirmer</h2>` + aRep.map(carte).join('') : '';
+  $('l-avenir').innerHTML = avenir.length ? avenir.map(carte).join('') : '<div class="vide">Aucun ménage accepté à venir.</div>';
+  const b = $('badge'); b.textContent = aRep.length; b.classList.toggle('cache', !aRep.length);
+}
+
+function rendrePlanning() {
+  const liste = missions.filter((m) => m.reponse !== 'refusee');
+  if (!liste.length) { $('l-planning').innerHTML = '<div class="vide">Rien de prévu pour le moment.</div>'; return; }
+  let html = '', mois = '';
+  for (const m of liste) {
+    const d = new Date(m.date + 'T12:00:00');
+    const mm = d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    if (mm !== mois) { html += `<div class="mois">${esc(mm)}</div>`; mois = mm; }
+    html += `<div class="jour"><div class="j"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString('fr-FR', { weekday: 'short' }))}</span></div>
+      <div><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(m.logement)}</b>${pastille(m)}</div>
+      <div class="info" style="margin-top:2px">${esc(m.heure || '')} · ${esc(m.adresse || '')}</div></div></div>`;
+  }
+  $('l-planning').innerHTML = html;
+}
+
+const TYPES = [
+  { cle: 'siret', nom: 'Extrait SIRET (avis INSEE ou Kbis)' },
+  { cle: 'urssaf', nom: 'Attestation de vigilance URSSAF' },
+  { cle: 'rc_pro', nom: 'Attestation RC professionnelle' },
+  { cle: 'rib', nom: 'RIB professionnel' },
+];
+function rendreDocs() {
+  $('l-docs').innerHTML = TYPES.map((t) => {
+    const d = docs.find((x) => x.type === t.cle);
+    const etat = !d ? 'Non déposé' : d.statut === 'valide' ? '' : d.statut === 'refuse' ? 'Refusé' + (d.motif ? ' : ' + d.motif : '') + '. Déposez-en un nouveau.' : 'Déposé le ' + new Date(d.created_at).toLocaleDateString('fr-FR') + ', en vérification';
+    const p = !d ? '' : d.statut === 'valide' ? '<span class="pastille p-ok">Validé</span>' : d.statut === 'refuse' ? '<span class="pastille p-ko">Refusé</span>' : '<span class="pastille p-fait">En vérification</span>';
+    return `<div class="carte doc"><div><div class="t">${esc(t.nom)}</div><div class="s">${p} ${esc(etat)}</div></div>
+      <label class="btn btn-ligne" style="margin:0;flex:none">${d ? 'Remplacer' : 'Déposer'}<input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-doc="${t.cle}"></label></div>`;
+  }).join('');
+}
+
+// ── Actions ──
+document.addEventListener('click', async (ev) => {
+  const v = ev.target.closest('[data-vue]');
+  if (v) {
+    document.querySelectorAll('nav.bas button').forEach((b) => b.removeAttribute('aria-current'));
+    v.setAttribute('aria-current', 'page');
+    ['missions', 'planning', 'documents'].forEach((x) => $('v-' + x).classList.toggle('cache', x !== v.dataset.vue));
+    window.scrollTo(0, 0); return;
+  }
+  const ok = ev.target.closest('[data-ok]');
+  if (ok) {
+    ok.disabled = true;
+    const { error } = await sb.rpc('repondre_prestation', { p_id: ok.dataset.ok, p_accepte: true });
+    if (error) { ok.disabled = false; return toast(msgErreur(error)); }
+    toast('Ménage accepté. Merci !'); return charger();
+  }
+  const non = ev.target.closest('[data-non]');
+  if (non) return ouvrirRefus(non.dataset.non);
+  const r = ev.target.closest('[data-rapport]');
+  if (r) {
+    r.disabled = true;
+    const fen = window.open('', '_blank');
+    const { data, error } = await sb.functions.invoke('rapport-menage', { body: { action: 'creer_lien', menage_id: r.dataset.rapport } });
+    r.disabled = false;
+    if (error || !data?.url) { if (fen) fen.close(); return toast('Le rapport photo n\'a pas pu s\'ouvrir. Réessayez.'); }
+    if (fen) fen.location = data.url; else location.href = data.url;
+  }
+});
+
+function ouvrirRefus(id) {
+  $('zone-feuille').innerHTML = `<div class="voile" id="voile"><div class="feuille" role="dialog" aria-modal="true" aria-labelledby="t-refus">
+    <h1 id="t-refus" style="font-size:22px">Refuser ce ménage ?</h1>
+    <p class="info" style="margin-bottom:12px">Votre co-hôte sera prévenu et choisira un autre prestataire.</p>
+    <label for="motif">Motif (facultatif)</label>
+    <textarea class="champ" id="motif" rows="2" maxlength="300" placeholder="Ex. : déjà pris ce jour-là"></textarea>
+    <div class="actions"><button class="btn btn-ligne" id="r-annuler">Annuler</button><button class="btn btn-non" id="r-ok">Refuser</button></div>
+  </div></div>`;
+  const fermer = () => { $('zone-feuille').innerHTML = ''; };
+  $('r-annuler').onclick = fermer;
+  $('voile').addEventListener('click', (e) => { if (e.target.id === 'voile') fermer(); });
+  $('r-ok').onclick = async () => {
+    $('r-ok').disabled = true;
+    const { error } = await sb.rpc('repondre_prestation', { p_id: id, p_accepte: false, p_motif: $('motif').value.trim() || null });
+    fermer();
+    if (error) return toast(msgErreur(error));
+    toast('Refus envoyé à votre co-hôte.'); charger();
+  };
+}
+
+document.addEventListener('change', async (ev) => {
+  const inp = ev.target.closest('input[data-doc]');
+  if (!inp || !inp.files[0] || !fiche) return;
+  const f = inp.files[0];
+  if (f.size > 5 * 1024 * 1024) { inp.value = ''; return toast('Fichier trop lourd (5 Mo maximum).'); }
+  const ext = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[f.type];
+  if (!ext) { inp.value = ''; return toast('Format accepté : PDF, JPEG, PNG ou WebP.'); }
+  toast('Envoi en cours…');
+  const chemin = `${fiche.id}/${inp.dataset.doc}-${Date.now()}.${ext}`;
+  const up = await sb.storage.from('prestataires-docs').upload(chemin, f, { contentType: f.type, upsert: false });
+  if (up.error) { inp.value = ''; return toast('Envoi impossible. Réessayez.'); }
+  const { error } = await sb.from('prestataire_documents').insert({ prestataire_id: fiche.id, type: inp.dataset.doc, chemin });
+  inp.value = '';
+  if (error) return toast('Document envoyé mais non enregistré. Réessayez.');
+  toast('Document déposé. Maison Jayla va le vérifier.'); charger();
+});
+
+demarrer();
+</script>
+</body>
+</html>
