@@ -13,6 +13,7 @@
 <script src="annonce-commun.js"></script>
 <script src="channel-manager.js"></script>
 <script src="contrats.js"></script>
+<script src="prestataires.js"></script>
 <script src="annonces.js"></script>
 <script src="photos-logements.js"></script>
 <link rel="stylesheet" href="charte.css">
@@ -1761,9 +1762,11 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
 <!-- ══ PRESTATAIRES ══ -->
 <div class="view" id="view-prestataires">
   <div class="ph">
-    <div><h1>Prestataires <em>ménage</em></h1><p>Gestion · Assignation aux biens · Notifications automatiques</p></div>
-    <button class="btn btn-primary" onclick="openModalPresta()">+ Ajouter un prestataire</button>
+    <div><h1>Prestataires <em>ménage</em></h1><p>Validation · Prestataire attitré · Ménages après chaque départ</p></div>
   </div>
+  <div id="pr-zone" style="margin-bottom:2rem"></div>
+  <details style="margin-bottom:1rem"><summary style="cursor:pointer;font-size:13px;color:var(--ink3)">Ancienne liste (sur cet appareil uniquement)</summary>
+    <button class="btn btn-outline btn-sm" style="margin:10px 0" onclick="openModalPresta()">+ Ajouter (ancienne liste)</button>
 
   <!-- KPIs -->
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:2rem">
@@ -1808,6 +1811,7 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
       <div id="sync-result" style="font-size:13px;color:var(--ink3)">Cliquez sur "Synchroniser" pour détecter les nouvelles réservations et planifier les ménages.</div>
     </div>
   </div>
+  </details>
 </div>
 
 <!-- MODAL PRESTATAIRE -->
@@ -6171,7 +6175,7 @@ sv = function(id, btn) {
   if (id === 'kanban') renderKanban();
   if (id === 'cockpit') renderCockpit();
   if (id === 'menages') renderMenages();
-  if (id === 'prestataires') renderPrestatairesView();
+  if (id === 'prestataires') { renderPrestatairesView(); MJPrestataires.charger(sb, 'pr-zone', () => (D.dossiers || []).map(d => ({ id: d.id, nom: bienLabel(d) })), { admin: true }); }
   if (id === 'maintenance') renderTickets();
   if (id === 'facturation') { renderFactures(); showFactTab('proprio'); }
 };

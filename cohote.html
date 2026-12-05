@@ -12,6 +12,7 @@
 <script src="academie.js"></script>
 <script src="channel-manager.js"></script>
 <script src="contrats.js"></script>
+<script src="prestataires.js"></script>
 <script src="photos-logements.js"></script>
 <script src="annonce-commun.js"></script>
 <link rel="stylesheet" href="charte.css">
@@ -564,6 +565,7 @@ tr:hover td { background: var(--ivoire); }
       <button class="ni" onclick="sv('calendrier',this)"><span class="ni-icon">📅</span> Calendrier</button>
       <button class="ni" onclick="sv('contrats',this)"><span class="ni-icon">📄</span> Contrats voyageurs</button>
       <button class="ni" onclick="sv('channel',this)"><span class="ni-icon">🔄</span> Channel manager</button>
+      <button class="ni" onclick="sv('prestas',this)"><span class="ni-icon">🧹</span> Ménages et prestataires</button>
       <button class="ni" onclick="sv('checklists',this)"><span class="ni-icon">✅</span> Checklists terrain</button>
       <button class="ni" onclick="sv('revenus',this)"><span class="ni-icon">💰</span> Mes revenus</button>
     </div>
@@ -768,6 +770,11 @@ tr:hover td { background: var(--ivoire); }
     </div>
 
     <!-- CHECKLISTS -->
+    <div class="view" id="view-prestas">
+      <div class="ph"><div><h1>Ménages et <em>prestataires</em></h1><p>Prestataire attitré · Ménages après chaque départ · Annuaire</p></div></div>
+      <div id="pr-zone"></div>
+    </div>
+
     <div class="view" id="view-checklists">
       <div class="ph">
         <div><h1>Checklists <em>terrain</em></h1><p>Opérations par bien · Inter-séjour · Pré-lancement</p></div>
@@ -1613,6 +1620,7 @@ tr:hover td { background: var(--ivoire); }
     <button class="md-item" onclick="svMobile('avis')"><span class="md-ico">📊</span> Avis de valeur</button>
     <button class="md-item" onclick="svMobile('prospects')"><span class="md-ico">📋</span> Mes prospects</button>
     <button class="md-item" onclick="svMobile('documents')"><span class="md-ico">📁</span> Mes documents</button>
+    <button class="md-item" onclick="svMobile('prestas')"><span class="md-ico">🧹</span> Ménages et prestataires</button>
     <button class="md-item" onclick="svMobile('checklists')"><span class="md-ico">🧹</span> Checklists ménage</button>
     <button class="md-item" onclick="svMobile('channel')"><span class="md-ico">🔄</span> Channel manager</button>
     <button class="md-item" onclick="svMobile('todo')"><span class="md-ico">✅</span> Ma to-do</button>
@@ -1880,6 +1888,7 @@ function sv(id, btn) {
   if (id === 'todo') tdCharger();
   if (id === 'temps') tpCharger();
   if (id === 'channel') MJChannel.charger(sb, 'cm-zone');
+  if (id === 'prestas') MJPrestataires.charger(sb, 'pr-zone', () => (mesBiens || []).map(b => { const d = b.dossier || {}; return { id: d.id || b.dossier_id, nom: d.surnom || d.codeMJ || (d.adresse || '').split(',')[0] || 'Logement' }; }), { admin: currentProfile?.role === 'admin' });
   if (id === 'contrats') MJContrats.charger(sb, 'ct-zone', dosId => { const b = mesBiens.find(x => String((x.dossier || {}).id || x.dossier_id) === String(dosId)); const d = b && b.dossier || {}; return d.surnom || (d.adresse || '').split(',')[0] || 'Logement'; });
 }
 

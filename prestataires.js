@@ -1,0 +1,187 @@
+// ══ PRESTATAIRES MÉNAGE — module commun (cohote.html et index.html), 05/12 ══
+// Co-hôte : prestataire attitré par logement, suivi des ménages (accepté / refusé / sans réponse) et réattribution,
+//           inscription d'un prestataire (fiche « en attente » jusqu'à validation par la direction), annuaire partagé.
+// Admin   : en plus, validation des fiches et des documents (SIRET, URSSAF, RC pro, RIB) déposés dans le coffre privé.
+// Règles d'accès en base (RLS + fonctions) ; ici toutes les valeurs affichées passent par esc().
+// Règle « sans réponse » (Mélanie, 05/12) : 24 h pour répondre ; si le ménage a lieu dans moins de 48 h, l'alerte est immédiate.
+(function (g) {
+  const SEAU = 'prestataires-docs';
+  const DOCS = { siret: 'SIRET', urssaf: 'URSSAF', rc_pro: 'RC pro', rib: 'RIB' };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fr = d => d ? new Date(String(d).slice(0, 10) + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+  const H = 3600e3;
+  let ctx = null;
+
+  function style() {
+    if (document.getElementById('pr-style')) return;
+    const s = document.createElement('style'); s.id = 'pr-style';
+    s.textContent = `.pr{display:flex;flex-direction:column;gap:10px}
+.pr h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3,#6E4E55);margin:18px 0 4px;font-weight:600}
+.pr-c{background:var(--surface,#FBF8F3);border:1px solid var(--border,#EAE1D6);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}
+.pr-c.alerte{border-color:#A33A2E;box-shadow:0 0 0 1px #A33A2E inset}
+.pr-c h3{margin:0;font-size:15px}.pr-c p{margin:2px 0 0;font-size:13px;color:var(--ink3,#6E4E55)}
+.pr-b{display:inline-block;font-size:12px;padding:3px 10px;border-radius:20px;background:#FBF3DD;color:#7D6139;white-space:nowrap}
+.pr-b.ok{background:#E8F5EE;color:#2D6A4F}.pr-b.ko{background:#FBEDEB;color:#A33A2E}
+.pr-a{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.pr select,.pr input{padding:9px 10px;border:1px solid var(--border,#EAE1D6);border-radius:8px;background:#fff;font:inherit;font-size:14px;min-height:42px;max-width:100%}
+.pr-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.pr-v{color:var(--ink3,#6E4E55);font-size:13px;padding:6px 2px}.pr-m{font-size:13px;min-height:18px}
+.pr-docs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+@media (max-width:560px){.pr-c{grid-template-columns:minmax(0,1fr)}.pr-a{justify-content:flex-start}}`;
+    document.head.appendChild(s);
+  }
+
+  // Ménage sans réponse : plus de 24 h après la proposition, ou ménage dans moins de 48 h.
+  function enAlerte(m) {
+    if (m.annule || m.statut !== 'planifie') return false;
+    if (m.reponse === 'refusee') return true;
+    if (m.reponse !== 'attente') return false;
+    const maintenant = Date.now();
+    const prop = m.propose_le ? Date.parse(m.propose_le) : maintenant;
+    const quand = Date.parse(m.date + 'T11:00:00');
+    return maintenant - prop > 24 * H || quand - maintenant < 48 * H;
+  }
+  function badge(m) {
+    if (m.reponse === 'acceptee') return '<span class="pr-b ok">Accepté</span>';
+    if (m.reponse === 'refusee') return '<span class="pr-b ko">Refusé</span>';
+    if (enAlerte(m)) return '<span class="pr-b ko">Sans réponse</span>';
+    return '<span class="pr-b">En attente</span>';
+  }
+
+  async function charger(sb, zoneId, biens, opts) {
+    const zone = document.getElementById(zoneId); if (!zone) return;
+    style(); ctx = { sb, zoneId, biens, admin: !!(opts && opts.admin) };
+    zone.innerHTML = '<div class="pr-v">Chargement…</div>';
+    const liste = (biens() || []).filter(b => b.id);
+    const ids = liste.map(b => String(b.id));
+    const auj = new Date().toISOString().slice(0, 10);
+    const [p, a, m, d] = await Promise.all([
+      sb.from('prestataires').select('id, nom, entreprise, email, telephone, siret, statut, motif, cree_par, created_at').order('nom'),
+      sb.from('logement_prestataire').select('dossier_id, prestataire_id'),
+      ids.length ? sb.from('menages_proprio').select('id, dossier_id, date, heure, statut, reponse, motif_refus, propose_le, prestataire_uuid, prestataire_nom, annule, source')
+        .in('dossier_id', ids).gte('date', auj).order('date') : Promise.resolve({ data: [] }),
+      ctx.admin ? sb.from('prestataire_documents').select('id, prestataire_id, type, chemin, statut, motif, created_at').order('created_at', { ascending: false }) : Promise.resolve({ data: [] }),
+    ]);
+    if (p.error || a.error || m.error) { zone.innerHTML = '<div class="pr-v">Prestataires indisponibles pour le moment (mise à jour de la base en attente).</div>'; return; }
+    Object.assign(ctx, { prest: p.data || [], attitres: a.data || [], menages: (m.data || []).filter(x => !x.annule), docs: d.data || [], liste });
+    rendre();
+  }
+
+  function nomBien(id) { const b = ctx.liste.find(x => String(x.id) === String(id)); return b ? b.nom : 'Logement'; }
+  function optionsValides(sel) {
+    return '<option value="">Choisir…</option>' + ctx.prest.filter(p => p.statut === 'valide')
+      .map(p => `<option value="${esc(p.id)}"${p.id === sel ? ' selected' : ''}>${esc(p.entreprise || p.nom)}</option>`).join('');
+  }
+
+  function rendre() {
+    const z = document.getElementById(ctx.zoneId); if (!z) return;
+    const alertes = ctx.menages.filter(enAlerte);
+    let h = '<div class="pr">';
+    if (alertes.length) h += `<div class="pr-b ko" style="white-space:normal;padding:10px 12px;border-radius:10px">${alertes.length} ménage${alertes.length > 1 ? 's' : ''} à réattribuer : refusé ou sans réponse.</div>`;
+
+    h += '<h2>Ménages à venir</h2>';
+    h += ctx.menages.length ? ctx.menages.map(m => `<div class="pr-c${enAlerte(m) ? ' alerte' : ''}">
+        <div><h3>${esc(fr(m.date))} · ${esc(nomBien(m.dossier_id))}</h3>
+        <p>${esc(m.prestataire_nom || 'Aucun prestataire')} ${badge(m)}${m.motif_refus ? ' · ' + esc(m.motif_refus) : ''}</p></div>
+        <div class="pr-a">${m.statut === 'planifie' && m.reponse !== 'acceptee' ? `<select aria-label="Autre prestataire" data-pr-re="${esc(m.id)}">${optionsValides(null)}</select>` : ''}</div>
+      </div>`).join('') : '<div class="pr-v">Aucun ménage à venir. Ils se créent tout seuls après chaque départ, dès qu\'un prestataire attitré est choisi.</div>';
+
+    h += '<h2>Prestataire attitré par logement</h2>';
+    h += ctx.liste.length ? ctx.liste.map(b => {
+      const at = ctx.attitres.find(x => String(x.dossier_id) === String(b.id));
+      return `<div class="pr-c"><div><h3>${esc(b.nom)}</h3><p>Reçoit automatiquement le ménage après chaque départ.</p></div>
+        <div class="pr-a"><select aria-label="Prestataire attitré de ${esc(b.nom)}" data-pr-at="${esc(b.id)}">${optionsValides(at && at.prestataire_id)}</select></div></div>`;
+    }).join('') : '<div class="pr-v">Aucun logement.</div>';
+
+    const enAtt = ctx.prest.filter(p => p.statut === 'en_attente');
+    if (ctx.admin && enAtt.length) {
+      h += '<h2>À valider par la direction</h2>';
+      h += enAtt.map(p => {
+        const ds = ctx.docs.filter(d => d.prestataire_id === p.id);
+        const parType = Object.keys(DOCS).map(t => { const d = ds.find(x => x.type === t); return { t, d }; });
+        const complet = parType.every(x => x.d && x.d.statut === 'valide');
+        return `<div class="pr-c"><div><h3>${esc(p.entreprise || p.nom)}</h3><p>${esc(p.nom)} · ${esc(p.email)}${p.telephone ? ' · ' + esc(p.telephone) : ''}${p.siret ? ' · SIRET ' + esc(p.siret) : ''}</p></div>
+          <div class="pr-a"><button class="btn btn-primary btn-sm" data-pr-val="${esc(p.id)}" ${complet ? '' : 'disabled title="Validez d\'abord les 4 documents"'}>Valider</button>
+          <button class="btn btn-outline btn-sm" data-pr-ref="${esc(p.id)}">Refuser</button></div>
+          <div class="pr-docs">${parType.map(({ t, d }) => !d ? `<span class="pr-b ko">${DOCS[t]} manquant</span>`
+            : `<span class="pr-b ${d.statut === 'valide' ? 'ok' : d.statut === 'refuse' ? 'ko' : ''}">${DOCS[t]}</span>
+               <button class="btn btn-outline btn-sm" data-pr-voir="${esc(d.chemin)}">Voir</button>
+               ${d.statut === 'depose' ? `<button class="btn btn-outline btn-sm" data-pr-dok="${esc(d.id)}">OK</button><button class="btn btn-outline btn-sm" data-pr-dko="${esc(d.id)}">Refuser</button>` : ''}`).join(' ')}</div></div>`;
+      }).join('');
+    }
+
+    h += '<h2>Annuaire des prestataires</h2>';
+    h += ctx.prest.length ? ctx.prest.filter(p => ctx.admin || p.statut === 'valide' || p.statut === 'en_attente').map(p => `<div class="pr-c">
+        <div><h3>${esc(p.entreprise || p.nom)}</h3><p>${esc(p.nom)}${p.telephone ? ' · ' + esc(p.telephone) : ''}</p></div>
+        <div class="pr-a"><span class="pr-b ${p.statut === 'valide' ? 'ok' : p.statut === 'en_attente' ? '' : 'ko'}">${{ valide: 'Validé', en_attente: 'En vérification', refuse: 'Refusé', suspendu: 'Suspendu' }[p.statut]}</span>
+        ${ctx.admin && p.statut === 'valide' ? `<button class="btn btn-outline btn-sm" data-pr-sus="${esc(p.id)}">Suspendre</button>` : ''}</div></div>`).join('')
+      : '<div class="pr-v">Aucun prestataire pour le moment.</div>';
+
+    h += `<h2>Inscrire un prestataire</h2>
+      <form class="pr-c" id="pr-form" style="grid-template-columns:1fr" novalidate>
+        <div class="pr-f">
+          <input name="nom" placeholder="Nom et prénom" required maxlength="120" aria-label="Nom et prénom">
+          <input name="entreprise" placeholder="Entreprise (facultatif)" maxlength="160" aria-label="Entreprise">
+          <input name="email" type="email" placeholder="E-mail" required aria-label="E-mail">
+          <input name="telephone" type="tel" placeholder="Téléphone" maxlength="30" aria-label="Téléphone">
+          <input name="siret" inputmode="numeric" placeholder="SIRET (14 chiffres)" maxlength="17" aria-label="SIRET">
+        </div>
+        <div class="pr-a" style="justify-content:space-between"><span class="pr-m" id="pr-msg" role="status"></span><button class="btn btn-primary btn-sm" type="submit">Inscrire</button></div>
+        <p>Le prestataire crée ensuite son compte sur <b>app.maison-jayla.com/prestataire.html</b> avec cet e-mail et dépose ses 4 documents. La direction valide, puis il apparaît dans l'annuaire.</p>
+      </form>`;
+    z.innerHTML = h + '</div>';
+  }
+
+  async function agir(fn, ok) {
+    const { error } = await fn();
+    if (error) { alert(String(error.message || 'Action impossible').replace(/^.*?:\s*/, '')); return; }
+    if (ok) ok();
+    charger(ctx.sb, ctx.zoneId, ctx.biens, { admin: ctx.admin });
+  }
+
+  document.addEventListener('change', e => {
+    if (!ctx) return;
+    const at = e.target.closest('[data-pr-at]');
+    if (at) {
+      const d = Number(at.dataset.prAt);
+      if (!at.value) return agir(() => ctx.sb.from('logement_prestataire').delete().eq('dossier_id', d));
+      return agir(() => ctx.sb.from('logement_prestataire').upsert({ dossier_id: d, prestataire_id: at.value, maj: new Date().toISOString() }));
+    }
+    const re = e.target.closest('[data-pr-re]');
+    if (re && re.value) return agir(() => ctx.sb.rpc('reattribuer_menage', { p_id: re.dataset.prRe, p_prestataire: re.value }));
+  });
+
+  document.addEventListener('click', async e => {
+    if (!ctx) return;
+    const b = e.target.closest('[data-pr-val],[data-pr-ref],[data-pr-sus],[data-pr-dok],[data-pr-dko],[data-pr-voir]');
+    if (!b) return;
+    const sb = ctx.sb;
+    if (b.dataset.prVoir) {
+      const { data } = await sb.storage.from(SEAU).createSignedUrl(b.dataset.prVoir, 60);
+      if (data && data.signedUrl) window.open(data.signedUrl, '_blank', 'noopener'); else alert('Document introuvable.');
+      return;
+    }
+    if (b.dataset.prVal) return agir(() => sb.from('prestataires').update({ statut: 'valide', motif: null, valide_le: new Date().toISOString() }).eq('id', b.dataset.prVal));
+    if (b.dataset.prSus) { if (!confirm('Suspendre ce prestataire ? Il ne recevra plus de ménages.')) return; return agir(() => sb.from('prestataires').update({ statut: 'suspendu' }).eq('id', b.dataset.prSus)); }
+    if (b.dataset.prRef) { const m = prompt('Motif du refus (visible par le prestataire) :'); if (m === null) return; return agir(() => sb.from('prestataires').update({ statut: 'refuse', motif: m.slice(0, 500) }).eq('id', b.dataset.prRef)); }
+    if (b.dataset.prDok) return agir(() => sb.from('prestataire_documents').update({ statut: 'valide', motif: null }).eq('id', b.dataset.prDok));
+    if (b.dataset.prDko) { const m = prompt('Motif (visible par le prestataire) :'); if (m === null) return; return agir(() => sb.from('prestataire_documents').update({ statut: 'refuse', motif: m.slice(0, 500) }).eq('id', b.dataset.prDko)); }
+  });
+
+  document.addEventListener('submit', async e => {
+    if (!ctx || e.target.id !== 'pr-form') return;
+    e.preventDefault();
+    const f = new FormData(e.target), msg = document.getElementById('pr-msg');
+    const v = k => String(f.get(k) || '').trim();
+    const siret = v('siret').replace(/\s/g, '');
+    if (v('nom').length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))) { msg.textContent = 'Nom et e-mail obligatoires.'; return; }
+    if (siret && !/^\d{14}$/.test(siret)) { msg.textContent = 'Le SIRET compte 14 chiffres.'; return; }
+    const { data: { user } } = await ctx.sb.auth.getUser();
+    const { error } = await ctx.sb.from('prestataires').insert({ nom: v('nom'), entreprise: v('entreprise') || null, email: v('email').toLowerCase(),
+      telephone: v('telephone') || null, siret: siret || null, cree_par: user && user.id });
+    if (error) { msg.textContent = /duplicate|unique/i.test(error.message) ? 'Ce prestataire est déjà inscrit.' : 'Inscription impossible.'; return; }
+    charger(ctx.sb, ctx.zoneId, ctx.biens, { admin: ctx.admin });
+  });
+
+  g.MJPrestataires = { charger, enAlerte };
+})(window);
