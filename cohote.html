@@ -1888,7 +1888,7 @@ function sv(id, btn) {
   if (id === 'todo') tdCharger();
   if (id === 'temps') tpCharger();
   if (id === 'channel') MJChannel.charger(sb, 'cm-zone');
-  if (id === 'prestas') MJPrestataires.charger(sb, 'pr-zone', () => (mesBiens || []).map(b => { const d = b.dossier || {}; return { id: d.id || b.dossier_id, nom: d.surnom || d.codeMJ || (d.adresse || '').split(',')[0] || 'Logement' }; }), { admin: currentProfile?.role === 'admin' });
+  if (id === 'prestas') MJPrestataires.charger(sb, 'pr-zone', () => (mesBiens || []).map(b => { const d = b.dossier || {}; return { id: d.id || b.dossier_id, nom: d.surnom || d.codeMJ || (d.adresse || '').split(',')[0] || 'Logement', devise: d.devise }; }), { admin: currentProfile?.role === 'admin' });
   if (id === 'contrats') MJContrats.charger(sb, 'ct-zone', dosId => { const b = mesBiens.find(x => String((x.dossier || {}).id || x.dossier_id) === String(dosId)); const d = b && b.dossier || {}; return d.surnom || (d.adresse || '').split(',')[0] || 'Logement'; });
 }
 
