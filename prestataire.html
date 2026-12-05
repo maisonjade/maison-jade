@@ -105,20 +105,11 @@ nav.bas button[aria-current=page]{color:var(--mj-bordeaux);font-weight:600}
       <input class="champ" id="cx-mdp" type="password" autocomplete="current-password" required>
       <button class="btn btn-plein" type="submit">Se connecter</button>
       <div class="liens-cx">
-        <button class="lien" type="button" data-mode="creer">Créer mon compte</button>
         <button class="lien" type="button" data-mode="oubli">Mot de passe oublié</button>
       </div>
+      <p class="info" style="margin-top:10px;text-align:center">Pas encore de compte ? Votre co-hôte Maison Jayla vous envoie une invitation par e-mail.</p>
     </form>
 
-    <form id="f-creer" class="cache" novalidate>
-      <p class="info" style="margin-bottom:14px">Utilisez l'e-mail donné à votre co-hôte Maison Jayla. Vous recevrez un e-mail de confirmation.</p>
-      <label for="cr-email">E-mail</label>
-      <input class="champ" id="cr-email" type="email" autocomplete="email" required>
-      <label for="cr-mdp">Mot de passe (10 caractères minimum)</label>
-      <input class="champ" id="cr-mdp" type="password" autocomplete="new-password" minlength="10" required>
-      <button class="btn btn-plein" type="submit">Créer mon compte</button>
-      <div class="liens-cx"><button class="lien" type="button" data-mode="connexion">J'ai déjà un compte</button></div>
-    </form>
 
     <form id="f-oubli" class="cache" novalidate>
       <label for="ou-email">E-mail</label>
@@ -128,7 +119,8 @@ nav.bas button[aria-current=page]{color:var(--mj-bordeaux);font-weight:600}
     </form>
 
     <form id="f-nouveau" class="cache" novalidate>
-      <label for="nv-mdp">Nouveau mot de passe (10 caractères minimum)</label>
+      <p class="info" style="margin-bottom:12px">Bienvenue ! Choisissez votre mot de passe pour accéder à votre espace.</p>
+      <label for="nv-mdp">Mot de passe (10 caractères minimum)</label>
       <input class="champ" id="nv-mdp" type="password" autocomplete="new-password" minlength="10" required>
       <button class="btn btn-plein" type="submit">Enregistrer</button>
     </form>
@@ -201,9 +193,9 @@ function msgErreur(e) {
 }
 
 // ── Connexion ──
-let modeRecup = /type=recovery/.test(location.hash);
+let modeRecup = /type=(recovery|invite)/.test(location.hash);
 function mode(m) {
-  ['connexion', 'creer', 'oubli', 'nouveau'].forEach((x) => $('f-' + x).classList.toggle('cache', x !== m));
+  ['connexion', 'oubli', 'nouveau'].forEach((x) => $('f-' + x).classList.toggle('cache', x !== m));
   $('cx-msg').textContent = ''; $('cx-msg').className = 'msg';
 }
 function msgCx(t, ok) { const e = $('cx-msg'); e.textContent = t; e.className = 'msg ' + (ok ? 'ok' : 'err'); }
@@ -214,14 +206,6 @@ $('f-connexion').addEventListener('submit', async (ev) => {
   const { error } = await sb.auth.signInWithPassword({ email: $('cx-email').value.trim(), password: $('cx-mdp').value });
   if (error) return msgCx(msgErreur(error));
   demarrer();
-});
-$('f-creer').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  const email = $('cr-email').value.trim(), mdp = $('cr-mdp').value;
-  if (mdp.length < 10) return msgCx('Mot de passe trop court (10 caractères minimum).');
-  const { error } = await sb.auth.signUp({ email, password: mdp, options: { emailRedirectTo: PAGE, data: { role: 'prestataire' } } });
-  if (error) return msgCx(msgErreur(error));
-  msgCx('Compte créé. Ouvrez l\'e-mail de confirmation, puis revenez vous connecter.', true);
 });
 $('f-oubli').addEventListener('submit', async (ev) => {
   ev.preventDefault();

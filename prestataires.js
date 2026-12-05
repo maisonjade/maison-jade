@@ -51,12 +51,13 @@
   async function charger(sb, zoneId, biens, opts) {
     const zone = document.getElementById(zoneId); if (!zone) return;
     style(); ctx = { sb, zoneId, biens, admin: !!(opts && opts.admin) };
+    try { const { data } = await sb.auth.getUser(); ctx.moi = data && data.user && data.user.id; } catch (e) {}
     zone.innerHTML = '<div class="pr-v">Chargement…</div>';
     const liste = (biens() || []).filter(b => b.id);
     const ids = liste.map(b => String(b.id));
     const auj = new Date().toISOString().slice(0, 10);
     const [p, a, m, d] = await Promise.all([
-      sb.from('prestataires').select('id, nom, entreprise, email, telephone, siret, statut, motif, cree_par, created_at').order('nom'),
+      sb.from('prestataires').select('id, nom, entreprise, email, telephone, siret, statut, motif, cree_par, user_id, created_at').order('nom'),
       sb.from('logement_prestataire').select('dossier_id, prestataire_id'),
       ids.length ? sb.from('menages_proprio').select('id, dossier_id, date, heure, statut, reponse, motif_refus, propose_le, prestataire_uuid, prestataire_nom, annule, source')
         .in('dossier_id', ids).gte('date', auj).order('date') : Promise.resolve({ data: [] }),
@@ -114,6 +115,8 @@
     h += ctx.prest.length ? ctx.prest.filter(p => ctx.admin || p.statut === 'valide' || p.statut === 'en_attente').map(p => `<div class="pr-c">
         <div><h3>${esc(p.entreprise || p.nom)}</h3><p>${esc(p.nom)}${p.telephone ? ' · ' + esc(p.telephone) : ''}</p></div>
         <div class="pr-a"><span class="pr-b ${p.statut === 'valide' ? 'ok' : p.statut === 'en_attente' ? '' : 'ko'}">${{ valide: 'Validé', en_attente: 'En vérification', refuse: 'Refusé', suspendu: 'Suspendu' }[p.statut]}</span>
+        ${!p.user_id && p.statut === 'en_attente' ? '<span class="pr-b">Compte non activé</span>' : ''}
+        ${!p.user_id && ['en_attente', 'valide'].includes(p.statut) && (ctx.admin || p.cree_par === ctx.moi) ? `<button class="btn btn-outline btn-sm" data-pr-inv="${esc(p.id)}">Renvoyer l'invitation</button>` : ''}
         ${ctx.admin && p.statut === 'valide' ? `<button class="btn btn-outline btn-sm" data-pr-sus="${esc(p.id)}">Suspendre</button>` : ''}</div></div>`).join('')
       : '<div class="pr-v">Aucun prestataire pour le moment.</div>';
 
@@ -127,9 +130,17 @@
           <input name="siret" inputmode="numeric" placeholder="SIRET (14 chiffres)" maxlength="17" aria-label="SIRET">
         </div>
         <div class="pr-a" style="justify-content:space-between"><span class="pr-m" id="pr-msg" role="status"></span><button class="btn btn-primary btn-sm" type="submit">Inscrire</button></div>
-        <p>Le prestataire crée ensuite son compte sur <b>app.maison-jayla.com/prestataire.html</b> avec cet e-mail et dépose ses 4 documents. La direction valide, puis il apparaît dans l'annuaire.</p>
+        <p>Le prestataire reçoit aussitôt un e-mail d'invitation : il choisit son mot de passe puis dépose ses 4 documents. La direction valide, puis il apparaît dans l'annuaire.</p>
       </form>`;
     z.innerHTML = h + '</div>';
+  }
+
+  async function inviter(id) {
+    const { data, error } = await ctx.sb.functions.invoke('inviter-prestataire', { body: { prestataire_id: id } });
+    if (data && data.ok) return 'Invitation envoyée par e-mail au prestataire.';
+    let m = data && data.erreur;
+    if (!m && error && error.context && error.context.json) { try { m = (await error.context.json()).erreur; } catch (e) {} }
+    return m || 'L\'invitation n\'a pas pu être envoyée. Réessayez avec « Renvoyer l\'invitation ».';
   }
 
   async function agir(fn, ok) {
@@ -153,9 +164,14 @@
 
   document.addEventListener('click', async e => {
     if (!ctx) return;
-    const b = e.target.closest('[data-pr-val],[data-pr-ref],[data-pr-sus],[data-pr-dok],[data-pr-dko],[data-pr-voir]');
+    const b = e.target.closest('[data-pr-val],[data-pr-ref],[data-pr-sus],[data-pr-dok],[data-pr-dko],[data-pr-voir],[data-pr-inv]');
     if (!b) return;
     const sb = ctx.sb;
+    if (b.dataset.prInv) {
+      b.disabled = true;
+      const r = await inviter(b.dataset.prInv);
+      b.disabled = false; alert(r); return;
+    }
     if (b.dataset.prVoir) {
       const { data } = await sb.storage.from(SEAU).createSignedUrl(b.dataset.prVoir, 60);
       if (data && data.signedUrl) window.open(data.signedUrl, '_blank', 'noopener'); else alert('Document introuvable.');
@@ -177,9 +193,12 @@
     if (v('nom').length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))) { msg.textContent = 'Nom et e-mail obligatoires.'; return; }
     if (siret && !/^\d{14}$/.test(siret)) { msg.textContent = 'Le SIRET compte 14 chiffres.'; return; }
     const { data: { user } } = await ctx.sb.auth.getUser();
-    const { error } = await ctx.sb.from('prestataires').insert({ nom: v('nom'), entreprise: v('entreprise') || null, email: v('email').toLowerCase(),
+    const id = crypto.randomUUID();
+    const { error } = await ctx.sb.from('prestataires').insert({ id, nom: v('nom'), entreprise: v('entreprise') || null, email: v('email').toLowerCase(),
       telephone: v('telephone') || null, siret: siret || null, cree_par: user && user.id });
     if (error) { msg.textContent = /duplicate|unique/i.test(error.message) ? 'Ce prestataire est déjà inscrit.' : 'Inscription impossible.'; return; }
+    msg.textContent = 'Inscrit. Envoi de l\'invitation…';
+    alert(await inviter(id));
     charger(ctx.sb, ctx.zoneId, ctx.biens, { admin: ctx.admin });
   });
 
