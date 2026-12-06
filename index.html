@@ -10,6 +10,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script src="fin1.js"></script>
 <script src="synchro.js"></script>
+<script src="calendrier-bandes.js"></script>
+<style>@media (max-width:768px){#view-calendrier [onclick="calPrev()"],#view-calendrier [onclick="calNext()"],#cal-title{display:none!important}}</style>
 <script src="avis-commun.js"></script>
 <script src="annonce-commun.js"></script>
 <script src="channel-manager.js"></script>
@@ -5578,6 +5580,8 @@ function calCouleur(dos) {
 let calYear = new Date().getFullYear();
 let calMonth = new Date().getMonth();
 let calReservations = {};
+let calFiches = {};   // fiche Beds24 par logement (heures d'arrivée et de départ)
+let calSuivi = null; // prénom de la co-hôte qui suit chaque logement
 let calLoading = false;
 let calFocusDos = null; // null = vue globale, sinon id du bien focalisé
 
@@ -5664,6 +5668,7 @@ async function refreshCal() {
       try {
         if (lectures[i].e) throw lectures[i].e;
         const d = lectures[i].d;
+        calFiches[dos.id] = d.fiche || {};
         (d.resas || []).filter(r => r.status !== 'cancelled' && r.arrival && r.departure).forEach(r => {
           const plat = plateformeB24(r);
           const bloque = r.status === 'black';
@@ -5808,51 +5813,35 @@ function bienLabel(dos) {
 // Nom du voyageur nettoyé
 // Calendrier sur téléphone (03/12, demande de Mélanie) : une grille L-M-M-J-V-S-D par logement, nuits réservées
 // colorées ; toucher un jour affiche le voyageur, la plateforme et les dates juste dessous.
-function renderCalMobile(biensFiltres, dosBiens) {
-  const z = document.getElementById('cal-mobile'); if (!z) return;
-  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-  const decal = (new Date(calYear, calMonth, 1).getDay() + 6) % 7;
-  const today = new Date(); today.setHours(0,0,0,0);
-  const frc = x => new Date(x).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-  window.__calMob = {};
-  z.innerHTML = biensFiltres.map(dos => {
-    const color = calCouleur(dos);
-    const resas = calReservations[dos.id] || [];
-    let cases = ['L','M','M','J','V','S','D'].map(j => `<div class="cm2-jt" aria-hidden="true">${j}</div>`).join('');
-    for (let k = 0; k < decal; k++) cases += '<div class="cm2-j vide" aria-hidden="true"></div>';
-    for (let d = 1; d <= daysInMonth; d++) {
-      const date = new Date(calYear, calMonth, d); date.setHours(0,0,0,0);
-      const jourDe = x => { const t = new Date(x); t.setHours(0,0,0,0); return t.getTime(); };
-      const r = resas.find(x => date.getTime() >= jourDe(x.start) && date.getTime() < jourDe(x.end));
-      const part = resas.find(x => jourDe(x.end) === date.getTime() && !voyageurName(x.summary).includes('Bloqué'));
-      const bloque = r && voyageurName(r.summary).includes('Bloqué');
-      const debut = r && jourDe(r.start) === date.getTime();
-      const cle = dos.id + '-' + d;
-      const qui = x => voyageurName(x.summary);
-      let txt;
-      if (r && bloque) txt = `Bloqué · du ${frc(r.start)} au ${frc(r.end)}`;
-      else if (r && part && debut) txt = `Départ de ${qui(part)} · ménage · arrivée de ${qui(r)}${r.platformLabel ? ' (' + r.platformLabel + ')' : ''}, jusqu'au ${frc(r.end)}`;
-      else if (r) txt = `${qui(r)}${r.platformLabel ? ' · ' + r.platformLabel : ''} · du ${frc(r.start)} au ${frc(r.end)}`;
-      else if (part) txt = `Départ de ${qui(part)} · ménage`;
-      else txt = 'Libre';
-      window.__calMob[cle] = txt;
-      const lib = date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' : ' + txt;
-      const st = r ? (bloque ? 'background:repeating-linear-gradient(45deg,#B9A99A 0 3px,#fff 3px 7px);color:var(--ink)' : `background:${color};color:#fff`) : (part ? `box-shadow:inset 0 -4px 0 ${color}` : '');
-      cases += `<button type="button" class="cm2-j${date.getTime() === today.getTime() ? ' auj' : ''}${date < today ? ' passe' : ''}" style="${st}" data-cal-mob="${cle}" data-dos="${dos.id}" aria-label="${esc(lib)}">${d}${debut && !bloque ? '<i aria-hidden="true"></i>' : ''}</button>`;
-    }
-    const nb = aVenir(dos.id).length;
-    return `<section class="cm2"><header><span class="cm2-pt" style="background:${color}"></span><b>${esc(bienLabel(dos))}</b><span>${nb} à venir</span></header>
-      <div class="cm2-g">${cases}</div><p class="cm2-info" id="cm2-info-${dos.id}">Touchez un jour pour voir la réservation.</p></section>`;
-  }).join('');
-  z.innerHTML = z.innerHTML ? '<p class="cm2-leg"><span><i class="lg-pt"></i>arrivée</span><span><i class="lg-dep"></i>départ (ménage)</span><span><i class="lg-bl"></i>bloqué</span><span><i class="lg-auj"></i>aujourd\'hui</span></p>' + z.innerHTML
-    : '<p style="color:var(--ink3);font-size:13px">Aucun bien en annonce ou en ligne.</p>';
+// Calendrier du téléphone (06/12) : modèle commun « façon Airbnb » (calendrier-bandes.js), réglé pour la direction :
+// tous les logements, une bande par réservation, nom de la co-hôte qui suit le logement.
+async function chargerSuiviCohotes() {
+  if (calSuivi) return calSuivi;
+  calSuivi = {};
+  try {
+    const [cb, pr] = await Promise.all([sb.from('cohote_biens').select('dossier_id, cohote_id'), sb.from('profiles').select('id, prenom, nom').eq('role', 'cohote')]);
+    const noms = {}; (pr.data || []).forEach(p => { noms[p.id] = [p.prenom, p.nom].filter(Boolean).join(' ').trim(); });
+    (cb.data || []).forEach(x => { if (noms[x.cohote_id]) calSuivi[x.dossier_id] = noms[x.cohote_id] + ', co-hôte'; });
+    (D.dossiers || []).forEach(d => { if (!calSuivi[d.id] && d.cohote_id && noms[d.cohote_id]) calSuivi[d.id] = noms[d.cohote_id] + ', co-hôte'; });
+  } catch (e) { /* le nom de la co-hôte est un complément */ }
+  return calSuivi;
 }
-document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-cal-mob]'); if (!b) return;
-  const info = document.getElementById('cm2-info-' + b.dataset.dos);
-  if (info) info.textContent = (window.__calMob || {})[b.dataset.calMob] || '';
-  document.querySelectorAll('.cm2-j.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel');
-});
+async function renderCalMobile(biensFiltres) {
+  const z = document.getElementById('cal-mobile'); if (!z || typeof MJCalendrier === 'undefined') return;
+  const suivi = await chargerSuiviCohotes();
+  const jour = d => new Date(d).toISOString().slice(0, 10);
+  const logs = biensFiltres.map(dos => {
+    const f = calFiches[dos.id] || {};
+    const resas = (calReservations[dos.id] || []).map(r => {
+      const ferme = voyageurName(r.summary).includes('Bloqué');
+      const nom = !ferme && r.summary && !/^(Voyageur\b|Réservation$)/.test(r.summary) ? r.summary : null;
+      return { id: r.uid, arrivee: jour(r.start), depart: jour(r.end), ferme, plateforme: ferme ? 'Airbnb' : (r.platformLabel || 'Réservation'),
+        nom, prix: Number(r.montantB24) > 0 ? Number(r.montantB24) : null, devise: f.currency || dos.devise || 'EUR' };
+    }).sort((a, b) => a.arrivee < b.arrivee ? -1 : 1);
+    return { nom: bienLabel(dos), suivi: suivi[dos.id] || '', heures: { arrivee: f.checkInStart || '', depart: f.checkOutEnd || '' }, resas };
+  });
+  MJCalendrier.afficher('cal-mobile', logs, { espace: 'direction' });
+}
 
 function voyageurName(summary) {
   if (!summary) return 'Réservation';
