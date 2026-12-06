@@ -114,7 +114,7 @@
   function statutAnnonce(dos) {
     const forcee = dos.data?.statutAnnonce;
     if (forcee && STATUTS[forcee]) return forcee;
-    if (dos.etape === 'online') return 'publiee';
+    if ((dos.etape || dos.data?.etape) === 'online') return 'publiee';
     return 'brouillon';
   }
 
@@ -155,7 +155,7 @@
     zone.innerHTML = `<div class="an-note">Chargement des annonces…</div>`;
 
     const [dosR, resR, liensR] = await Promise.all([
-      sb.from('dossiers').select('id, etape, data, updated_at').order('created_at', { ascending: true }),
+      sb.from('dossiers').select('id, data, updated_at').order('created_at', { ascending: true }),
       sb.from('reservations').select('dossier_id, source, statut, date_debut, updated_at').neq('statut', 'annulee'),
       // Table des liens Beds24 : si elle n'existe pas encore (compte pas encore connecté), on l'ignore proprement.
       sb.from('beds24_liens').select('dossier_id, property_id, synchro_le').then(
