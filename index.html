@@ -1751,11 +1751,9 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
   <div class="tcard">
     <div class="tcard-hd">
       <span class="tcard-title">Prestataires ménage</span>
-      <button class="btn btn-ghost btn-sm" onclick="openNewPrestataire()">+ Ajouter</button>
+      <button class="btn btn-ghost btn-sm" onclick="sv('prestataires', document.querySelector('.ni[onclick*=prestataires]'))">Ouvrir</button>
     </div>
-    <div id="m-prestataires" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;padding:1rem">
-      <div style="color:var(--ink3);font-size:13px;grid-column:1/-1">Ajoutez vos prestataires ménage ici.</div>
-    </div>
+    <div id="m-prestataires" style="padding:1rem;color:var(--ink3);font-size:13px">Les prestataires (inscription, validation, attitré par logement, prix, plafond et factures) se gèrent dans la rubrique Prestataires.</div>
   </div>
 </div>
 
@@ -8724,7 +8722,8 @@ let currentMenageId = null, currentTicketId = null;
 async function loadMenages() {
   const { data, error } = await sb.from('menages_proprio').select('*').order('date', { ascending: true });
   if (error) { console.warn('Échec chargement ménages', error); menages = []; return; }
-  menages = (data || []).map(r => {
+  // Les ménages annulés (réservation annulée) ne s'affichent plus dans le planning.
+  menages = (data || []).filter(r => !r.annule).map(r => {
     const dos = D.dossiers.find(d => String(d.id) === String(r.dossier_id));
     return { ...r, bienId: r.dossier_id, dosId: r.dossier_id, bienLabel: dos ? bienLabel(dos) : '—',
       prestataireNom: r.prestataire, prestataireId: r.prestataire_id, createdAt: r.created_at, validatedAt: r.validated_at };
@@ -8797,16 +8796,16 @@ async function renderMenages(filtre = 'all') {
       <td class="tm">${esc(m.bienLabel)}</td>
       <td>${new Date(m.date).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}${late?'<br><span style="font-size:12px;color:var(--red)">⚠ En retard</span>':''}</td>
       <td>${esc(m.heure)||'—'}</td>
-      <td>${m.prestataire?esc(m.prestataire):'<span style="color:var(--ink3)">—</span>'}</td>
+      <td>${(m.prestataire_nom || m.prestataire) ? esc(m.prestataire_nom || m.prestataire) + (m.reponse === 'acceptee' ? '<br><span style="font-size:12px;color:#2D6A4F">Accepté</span>' : m.reponse === 'refusee' ? '<br><span style="font-size:12px;color:var(--red)">Refusé</span>' : m.reponse === 'attente' ? '<br><span style="font-size:12px;color:var(--ink3)">En attente de réponse</span>' : '') : '<span style="color:var(--ink3)">Aucun</span>'}</td>
       <td>${m.duree?m.duree+'h':'—'}</td>
       <td>${STLBL[m.statut]||m.statut}</td>
       <td>${m.cout?m.cout+'€':'—'}</td>
-      <td style="display:flex;gap:4px">
-        ${m.statut!=='valide'?`<button class="btn btn-ghost btn-sm" title="Valider" onclick="validerMenage('${esc(m.id)}')">✓</button>`:''}
-        <button class="btn btn-ghost btn-sm" title="Lien de rapport photo pour le prestataire" onclick="lienRapportMenage('${esc(m.id)}')">📷</button>
-        <button class="btn btn-ghost btn-sm" title="Voir le rapport photo" onclick="voirRapportMenage('${esc(m.id)}')">🗂</button>
-        <button class="btn btn-ghost btn-sm" title="Modifier" onclick="editMenage('${esc(m.id)}')">✏</button>
-        <button class="btn btn-red btn-sm" title="Supprimer" onclick="deleteMenage('${esc(m.id)}')">🗑</button>
+      <td style="display:flex;gap:4px;flex-wrap:wrap">
+        ${m.statut!=='valide'?`<button class="btn btn-ghost btn-sm" title="Valider le ménage (émet la facture du prestataire)" aria-label="Valider" onclick="validerMenage('${esc(m.id)}')"><span data-ico="valide" aria-hidden="true"></span></button>`:''}
+        <button class="btn btn-ghost btn-sm" title="Lien de rapport photo pour le prestataire" aria-label="Lien de rapport photo" onclick="lienRapportMenage('${esc(m.id)}')"><span data-ico="photo" aria-hidden="true"></span></button>
+        <button class="btn btn-ghost btn-sm" title="Voir le rapport photo" aria-label="Voir le rapport photo" onclick="voirRapportMenage('${esc(m.id)}')"><span data-ico="dossier" aria-hidden="true"></span></button>
+        <button class="btn btn-ghost btn-sm" title="Modifier" aria-label="Modifier" onclick="editMenage('${esc(m.id)}')"><span data-ico="crayon" aria-hidden="true"></span></button>
+        <button class="btn btn-red btn-sm" title="Supprimer" aria-label="Supprimer" onclick="deleteMenage('${esc(m.id)}')"><span data-ico="croix" aria-hidden="true"></span></button>
       </td>
     </tr>`;
   }).join('');
