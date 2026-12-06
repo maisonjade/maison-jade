@@ -1,0 +1,26 @@
+# Tests automatiques avant chaque mise en ligne (06/12) : gratuit sur un dépôt public.
+# Se lance sur chaque proposition de modification (pull request) et sur la branche principale.
+name: Tests automatiques
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  fumee:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Installer le navigateur de test
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Servir le site en local
+        run: python3 -m http.server 8765 >/dev/null 2>&1 &
+      - name: Ouvrir toutes les pages et rubriques
+        run: node tests/fumee.js
