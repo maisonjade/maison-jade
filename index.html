@@ -1065,8 +1065,8 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
       </div>
       <div style="background:var(--jade-bg);border:1px solid var(--jade-bd);border-radius:8px;padding:12px">
         <div style="font-size:16px;margin-bottom:4px">🏠</div>
-        <div style="font-size:12px;font-weight:600;color:var(--jade);margin-bottom:2px">Mandat Propriétaire</div>
-        <div style="font-size:12px;color:var(--jade)">12 articles · avec §1.3 co-hôte</div>
+        <div style="font-size:12px;font-weight:600;color:var(--jade);margin-bottom:2px">Contrat Propriétaire</div>
+        <div style="font-size:12px;color:var(--jade)">Prestations de conciergerie · 11 articles</div>
       </div>
       <div style="background:var(--jade-bg);border:1px solid var(--jade-bd);border-radius:8px;padding:12px">
         <div style="font-size:16px;margin-bottom:4px">📚</div>
@@ -2958,7 +2958,7 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
         </div>
         <div class="fg fr2" style="margin-bottom:1rem">
           <div><label class="fl">Objectif revenus annuel souhaité (<span class="dv">€</span>)</label><input type="number" id="e-obj-revenus" placeholder="12000"></div>
-          <div><label class="fl">IBAN reversement</label><input type="password" id="e-iban" placeholder="FR76 •••• •••• •••• ••••" autocomplete="off"><div style="font-size:12px;color:var(--ink3);margin-top:3px">🔒 Champ masqué — confidentiel</div></div>
+          <div><label class="fl">IBAN (prélèvement des honoraires)</label><input type="password" id="e-iban" placeholder="FR76 •••• •••• •••• ••••" autocomplete="off"><div style="font-size:12px;color:var(--ink3);margin-top:3px">🔒 Champ masqué — confidentiel</div></div>
         </div>
         <div class="fg fr2">
           <div><label class="fl">Canal de communication préféré</label>
@@ -3269,7 +3269,7 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
 
       <!-- Tab: Services -->
       <div class="ftab" id="ft-services">
-        <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--g2);margin-bottom:8px">Gestion locative complète</div>
+        <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--g2);margin-bottom:8px">Services de conciergerie</div>
         <label class="ri"><input type="checkbox" id="s1" value="Création ou reprise de l'annonce Airbnb"> <span>📝 Création ou reprise de l'annonce Airbnb</span></label>
         <label class="ri"><input type="checkbox" id="s2" value="Stratégie de commercialisation"> <span>📈 Stratégie de commercialisation</span></label>
         <label class="ri"><input type="checkbox" id="s3" value="Mise en place des prestations voyageurs"> <span>⭐ Mise en place des prestations voyageurs</span></label>
@@ -4409,7 +4409,7 @@ function genRapportVisite() {
 
     <!-- Mention légale -->
     <div style="background:#FBF8F3;border-radius:8px;padding:16px;margin-bottom:24px;font-size:12px;color:#5E3D45;line-height:1.6">
-      <strong>Maison Jayla</strong> — Conciergerie & services en location courte durée. Ce document constitue un rapport de visite indicatif et non un engagement contractuel. Toute prestation fera l'objet d'un contrat de mandat ou devis signé séparément.
+      <strong>Maison Jayla</strong> — Conciergerie & services en location courte durée. Ce document constitue un rapport de visite indicatif et non un engagement contractuel. Toute prestation fera l'objet d'un contrat de prestations de services ou d'un devis signé séparément.
     </div>
 
     <!-- Signatures -->
@@ -5042,14 +5042,14 @@ function genProposition() {
     <div style="font-size:11px;color:#6E4E55;padding:8px;background:#FBF8F3;border-radius:6px;margin-bottom:1rem">Tarifs exprimés en HT (hors taxes). TVA au taux normal de 20% applicable en sus, conformément à la réglementation SASU. Aucun frais fixe — la commission est prélevée uniquement sur les revenus générés, après déduction des frais Airbnb (3%). Vous ne payez que si votre bien génère des revenus.</div>
     ${dos.offreNotes ? `<div style="background:#FBF8F3;border-radius:8px;padding:12px 16px;border-left:3px solid #6B3A45"><div style="font-size:11px;font-weight:600;color:#542C35;margin-bottom:4px">CONDITIONS PARTICULIÈRES</div><div style="font-size:12px;white-space:pre-wrap">${dos.offreNotes}</div></div>` : ''}
     ` : `
-    ${svcsG.length ? `<div style="margin-bottom:1.5rem"><div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#6B3A45;margin-bottom:10px">Gestion locative complète</div>${svcsG.map(s => `<div style="display:flex;align-items:center;gap:10px;padding:9px 14px;background:#FBF8F3;border-radius:8px;border:1px solid #E3D9CE;margin-bottom:6px"><span style="color:#6B3A45">✓</span><span>${s}</span></div>`).join('')}<div style="margin-top:12px;background:#F3E8E6;border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center"><span style="font-weight:500">Commission Maison Jayla</span><span style="font-size:20px;font-weight:700;color:#542C35">${dos.comm || '—'}%</span></div></div>` : ''}
+    ${svcsG.length ? `<div style="margin-bottom:1.5rem"><div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#6B3A45;margin-bottom:10px">Services de conciergerie</div>${svcsG.map(s => `<div style="display:flex;align-items:center;gap:10px;padding:9px 14px;background:#FBF8F3;border-radius:8px;border:1px solid #E3D9CE;margin-bottom:6px"><span style="color:#6B3A45">✓</span><span>${s}</span></div>`).join('')}<div style="margin-top:12px;background:#F3E8E6;border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center"><span style="font-weight:500">Commission Maison Jayla</span><span style="font-size:20px;font-weight:700;color:#542C35">${dos.comm || '—'}%</span></div></div>` : ''}
     `}
     ${svcsA.length ? `<div><div style="font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#4A1A6B;margin-bottom:10px">Prestations avant commercialisation</div>${svcsA.map(s => `<div style="display:flex;align-items:center;gap:10px;padding:9px 14px;background:#F0E8F9;border-radius:8px;border:1px solid #C8A8F0;margin-bottom:6px"><span style="color:#7C28A0">✓</span><span>${s}</span></div>`).join('')}<div style="font-size:11px;color:#6E4E55;margin-top:8px">Ces prestations font l'objet d'un devis personnalisé.</div></div>` : ''}
   </div>
   <div class="pp" style="page-break-before:always;display:flex;flex-direction:column;justify-content:space-between;">
     <div>
       <h2>Prochaines étapes</h2>
-      ${[['Validation de la proposition','Vous confirmez votre accord sur les services et les conditions'],['Signature du mandat de gestion','Formalisation par un contrat de mandat clair et protecteur'],[svcsA.length ? 'Prestations avant mise en location' : 'Préparation du bien',svcsA.length ? 'Réalisation des prestations de décoration / rénovation' : 'Photos, équipements, création de l\'annonce'],['🚀 Mise en ligne & premières réservations','Votre bien est en ligne — nous gérons tout, vous encaissez.']].map((step, i) => `<div style="display:flex;gap:16px;padding-bottom:20px"><div style="width:36px;height:36px;border-radius:50%;background:${i === 3 ? '#542C35' : '#6B3A45'};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0">${i + 1}</div><div><div style="font-weight:500;margin-bottom:4px">${step[0]}</div><div style="font-size:12px;color:#6E4E55">${step[1]}</div></div></div>`).join('')}
+      ${[['Validation de la proposition','Vous confirmez votre accord sur les services et les conditions'],['Signature du contrat','Un contrat de prestations de services de conciergerie, clair et protecteur'],[svcsA.length ? 'Prestations avant mise en location' : 'Préparation du bien',svcsA.length ? 'Réalisation des prestations de décoration / rénovation' : 'Photos, équipements, création de l\'annonce'],['Mise en ligne et premières réservations','Votre annonce est publiée à votre nom : vous percevez directement les versements des plateformes.']].map((step, i) => `<div style="display:flex;gap:16px;padding-bottom:20px"><div style="width:36px;height:36px;border-radius:50%;background:${i === 3 ? '#542C35' : '#6B3A45'};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0">${i + 1}</div><div><div style="font-weight:500;margin-bottom:4px">${step[0]}</div><div style="font-size:12px;color:#6E4E55">${step[1]}</div></div></div>`).join('')}
     </div>
     <div style="background:#542C35;border-radius:14px;padding:28px;color:#FBF8F3">
       <div style="font-size:13px;color:rgba(255,255,255,0.35);margin-bottom:12px">VOTRE CONTACT</div>
@@ -5480,7 +5480,7 @@ function integrerDevis() {
 }
 
 // ══ ACTIONS TERRAIN ══
-const preList=['Visite découverte réalisée et rapport signé','Contrat de mandat signé par le propriétaire','Accès bien configuré (boîte à clés / serrure / code)','Clés de secours récupérées','Jeu de photos réalisé (min 15 angles)','Annonce rédigée via outil IA et validée','Équipements vérifiés et complets','Produits d\'accueil installés (café, thé, shampoing, savon)','Manuel voyageur créé (accès, WiFi, règles, quartier)','Prix configuré + tarification dynamique activée','Calendrier de disponibilité mis à jour','Numéro d\'enregistrement affiché sur l\'annonce','Taxe de séjour configurée','Test check-in réalisé (accès fonctionne ?)','Photos uploadées dans l\'onglet Photos du dossier'];
+const preList=['Visite découverte réalisée et rapport signé','Contrat de prestations signé par le propriétaire','Accès bien configuré (boîte à clés / serrure / code)','Clés de secours récupérées','Jeu de photos réalisé (min 15 angles)','Annonce rédigée via outil IA et validée','Équipements vérifiés et complets','Produits d\'accueil installés (café, thé, shampoing, savon)','Manuel voyageur créé (accès, WiFi, règles, quartier)','Prix configuré + tarification dynamique activée','Calendrier de disponibilité mis à jour','Numéro d\'enregistrement affiché sur l\'annonce','Taxe de séjour configurée','Test check-in réalisé (accès fonctionne ?)','Photos uploadées dans l\'onglet Photos du dossier'];
 const interList=['État des lieux de sortie effectué','Inventaire des équipements vérifié','Ménage réalisé par prestataire','Linge envoyé en blanchisserie','Linge propre réinstallé','Consommables réapprovisionnés','Dommages photographiés et signalés à Airbnb sous 24h','Message de remerciement envoyé au voyageur','Demande d\'avis envoyée','Calendrier vérifié pour le prochain voyageur','Propriétaire informé si anomalie'];
 
 function renderActions(dos) {
@@ -5541,8 +5541,8 @@ function renderEmailTemplates() {
   const templates=[
     {code:'E1',titre:'📅 Confirmation de visite découverte',sujet:`Maison Jayla — Confirmation visite · ${adresse}`,corps:`Bonjour ${prenom},\n\nJe confirme notre visite découverte pour le bien situé au ${adresse}.\n\n📅 Date : ${d?.visite?.date?new Date(d.visite.date).toLocaleDateString('fr-FR'):'[date]'}\n⏰ Heure : ${d?.visite?.heure||'[heure]'}\n📍 Adresse : ${adresse}\n\nN'hésitez pas à me contacter pour toute question.\n\nÀ très bientôt,\nMélanie · Maison Jayla\ncontact@maison-jayla.com`},
     {code:'E2',titre:'📄 Envoi de la proposition commerciale',sujet:`Maison Jayla — Votre proposition commerciale · ${adresse}`,corps:`Bonjour ${prenom},\n\nSuite à notre visite, veuillez trouver en pièce jointe votre proposition commerciale pour le bien au ${adresse}.\n\nElle comprend notre estimation de revenus, les services retenus et les prochaines étapes.\n\nCordialement,\nMélanie · Maison Jayla\ncontact@maison-jayla.com`},
-    {code:'E3',titre:'📋 Demande de documents manquants',sujet:`Maison Jayla — Documents nécessaires · ${adresse}`,corps:`Bonjour ${prenom},\n\nPour finaliser votre dossier, nous avons besoin de :\n\n□ Attestation assurance PNO\n□ Numéro d'enregistrement mairie\n□ Règlement de copropriété\n□ RIB pour les reversements\n□ DPE\n\nMerci de nous les transmettre par email ou WhatsApp.\n\nMélanie · Maison Jayla\ncontact@maison-jayla.com`},
-    {code:'E4',titre:'🎉 Confirmation mise en ligne',sujet:`Maison Jayla — Votre annonce est en ligne ! · ${adresse}`,corps:`Bonjour ${prenom},\n\nVotre bien au ${adresse} est maintenant en ligne sur Airbnb ! 🎉\n\n${d?.lien?'👉 '+d.lien:'👉 Lien à venir'}\n\nNous gérons tout — vous recevrez votre premier rapport dans 30 jours.\n\nMélanie · Maison Jayla\ncontact@maison-jayla.com`},
+    {code:'E3',titre:'📋 Demande de documents manquants',sujet:`Maison Jayla — Documents nécessaires · ${adresse}`,corps:`Bonjour ${prenom},\n\nPour finaliser votre dossier, nous avons besoin de :\n\n□ Attestation assurance PNO\n□ Numéro d'enregistrement mairie\n□ Règlement de copropriété\n□ RIB pour le prélèvement des honoraires (mandat SEPA)\n□ DPE\n\nMerci de nous les transmettre par email ou WhatsApp.\n\nMélanie · Maison Jayla\ncontact@maison-jayla.com`},
+    {code:'E4',titre:'🎉 Confirmation mise en ligne',sujet:`Maison Jayla — Votre annonce est en ligne ! · ${adresse}`,corps:`Bonjour ${prenom},\n\nVotre bien au ${adresse} est maintenant en ligne sur Airbnb ! 🎉\n\n${d?.lien?'👉 '+d.lien:'👉 Lien à venir'}\n\nNous suivons vos réservations au quotidien : votre premier relevé arrive début du mois prochain.\n\nMélanie · Maison Jayla\ncontact@maison-jayla.com`},
     {code:'E5',titre:'📊 Rapport mensuel propriétaire',sujet:`Maison Jayla — Rapport du mois · ${adresse}`,corps:`Bonjour ${prenom},\n\nVoici le bilan du mois pour votre bien au ${adresse} :\n\n🏠 Nuits louées : [X]\n💰 Revenus : [X]€\n⭐ Note Airbnb : [X.X]/5\n📊 Taux d'occupation : [X]%\n\nProchaines actions : [À compléter]\n\nMélanie · Maison Jayla\ncontact@maison-jayla.com`}
   ];
   const c=document.getElementById('email-templates'); if(!c) return;
