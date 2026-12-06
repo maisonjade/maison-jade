@@ -1,0 +1,205 @@
+// ══ CALENDRIER EN BANDES — module commun, 06/12 ══
+// Modèle du Directeur marketing validé par Mélanie (action it-cal-cohote-detail-0612, maquette v8) :
+// un mois par logement, une bande bordeaux par réservation, du milieu du jour d'arrivée au milieu du jour de départ ;
+// prénom et prix sur la bande quand Beds24 les fournit (sinon la plateforme) ; dates fermées hachurées ;
+// ligne « Aujourd'hui » ; toucher une bande ouvre la fiche de la réservation ; liste des séjours repliée dans la carte.
+// Écrit une fois, réglé par espace (option « espace ») : co-hôte aujourd'hui ; direction, propriétaire, prestataire ensuite.
+// Données attendues par logement : { nom, heures: { arrivee: '15:00', depart: '11:00' }, resas: [
+//   { id, arrivee: 'AAAA-MM-JJ', depart: 'AAAA-MM-JJ', plateforme: 'Airbnb'|'Booking'|..., ferme: bool, nom?, prix?, devise? } ] }
+// Toutes les valeurs affichées passent par esc().
+(function (g) {
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const SYM = { EUR: '€', USD: '$', GBP: '£' };
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const dt = s => new Date(s + 'T12:00:00');
+  const long = s => dt(s).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const court = s => dt(s).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+  const nuits = r => Math.round((dt(r.depart) - dt(r.arrivee)) / 864e5);
+  const heure = h => h ? String(h).replace(/^0/, '').replace(/:00$/, ' h').replace(':', ' h ') : '';
+  const prix = r => r.prix > 0 ? Math.round(r.prix).toLocaleString('fr-FR') + ' ' + (SYM[r.devise] || r.devise || '€') : '';
+  const libelle = r => r.nom || r.plateforme || 'Réservation';
+  const balai = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none"><path d="M14 3l-4 9M6 13h9l3 8H4zM9 13v8M13 13v8"/></svg>';
+  const chev = gauche => `<svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"><path d="${gauche ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`;
+  let etat = null;
+
+  function style() {
+    if (document.getElementById('cb-style')) return;
+    const s = document.createElement('style'); s.id = 'cb-style';
+    s.textContent = `.cb{display:grid;gap:14px;--cb-b:#542C35;--cb-d:#7D6139;--cb-dc:#D9C29A;--cb-f:#EAE1D6;--cb-t:#B9A99A;--cb-e:#43222A;--cb-e2:#6E4E55;--cb-i:#FBF8F3}
+.cb-mois{display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
+.cb-mois b{font-family:var(--mj-font-titre,Georgia,serif);font-weight:600;font-size:24px;text-align:center;text-transform:capitalize}
+.cb-mois button{width:44px;height:44px;border-radius:50%;border:1px solid var(--cb-f);background:#fff;color:var(--cb-b);cursor:pointer;display:grid;place-items:center;padding:0}
+.cb-logs{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+@media(max-width:560px){.cb-logs{grid-template-columns:minmax(0,1fr)}}
+.cb-log{background:#fff;border:1px solid var(--cb-f);border-radius:14px;padding:12px;display:grid;gap:10px;min-width:0}
+.cb-log header b{font-size:15px;display:block;color:var(--cb-e)}
+.cb-log header span{font-size:12px;color:var(--cb-e2)}
+.cb-auj{display:flex;gap:8px;align-items:flex-start;background:var(--cb-i);border-radius:8px;padding:8px 10px;font-size:13px;margin:0;color:var(--cb-e)}
+.cb-auj b{color:var(--cb-d);font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding-top:2px;flex:none}
+.cb-jt{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:11px;font-weight:600;color:var(--cb-e2)}
+.cb-sem{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--cb-f)}
+.cb-c{height:58px;padding:5px 0 0 6px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--cb-e);border-left:1px solid var(--cb-f)}
+.cb-c:first-child{border-left:0}
+.cb-c.passe{color:var(--cb-t)}
+.cb-c.fer{background:repeating-linear-gradient(45deg,var(--cb-f) 0 3px,#fff 3px 7px)}
+.cb-c.fer span{background:#fff;border-radius:4px;padding:0 3px;margin-left:-3px}
+.cb-c.auj span{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:50%;background:var(--cb-b);color:#F5EFE7;font-weight:700;margin:-3px 0 0 -4px}
+.cb-b{position:absolute;bottom:7px;height:26px;border:0;border-radius:13px;background:var(--cb-b);color:#fff;font:600 11px/26px var(--mj-font-texte,sans-serif);padding:0 6px 0 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;cursor:pointer}
+.cb-b.sg{border-top-left-radius:0;border-bottom-left-radius:0}.cb-b.sd{border-top-right-radius:0;border-bottom-right-radius:0}
+.cb-b.passe{background:var(--cb-t)}
+.cb-b.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--cb-d)}
+.cb-b:focus-visible{outline:2px solid var(--cb-d);outline-offset:2px}
+.cb-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--cb-e2);margin:0;padding:0;list-style:none}
+.cb-leg li{display:flex;align-items:center;gap:6px}
+.cb-leg i{display:block;flex:none;width:26px;height:12px;border-radius:6px;background:var(--cb-b)}
+.cb-leg i.f{border-radius:3px;width:18px;background:repeating-linear-gradient(45deg,var(--cb-t) 0 3px,#fff 3px 7px)}
+.cb-fiche{background:var(--cb-i);border:1px solid var(--cb-f);border-radius:12px;padding:14px;display:grid;gap:12px;color:var(--cb-e)}
+.cb-fiche .vide{font-size:13px;color:var(--cb-e2);margin:0}
+.cb-haut{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.cb-haut h3{font-family:var(--mj-font-titre,Georgia,serif);font-weight:600;font-size:26px;line-height:1.05;margin:4px 0 0}
+.cb-plat{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--cb-d)}
+.cb-prix{font-family:var(--mj-font-titre,Georgia,serif);font-weight:600;font-size:28px;line-height:1;white-space:nowrap;text-align:right}
+.cb-prix small{display:block;font-family:var(--mj-font-texte,sans-serif);font-weight:400;font-size:11px;color:var(--cb-e2);margin-top:4px}
+.cb-io{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--cb-f);border-bottom:1px solid var(--cb-f)}
+.cb-io div{padding:10px 0}.cb-io div+div{border-left:1px solid var(--cb-f);padding-left:14px}
+.cb-io small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--cb-e2)}
+.cb-io b{display:block;font-size:15px;font-weight:600}.cb-io em{font-style:normal;font-size:13px;color:var(--cb-e2)}
+.cb-men{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:500;margin:0}.cb-men svg{color:var(--cb-d)}
+.cb-petit{font-size:12px;color:var(--cb-e2);margin:0}
+.cb-liste summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--cb-e);min-height:32px;display:flex;align-items:center}
+.cb-liste ul{list-style:none;margin:6px 0 0;padding:0}
+.cb-liste li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--cb-f);font-size:13px}
+.cb-liste li span:last-child{color:var(--cb-e2);text-align:right}
+.cb-note{font-size:12px;color:var(--cb-e2);margin:0}`;
+    document.head.appendChild(s);
+  }
+
+  // Ligne « Aujourd'hui » : départs et arrivées du jour, avec les heures du logement.
+  function ligneAuj(l, auj) {
+    const dep = l.resas.filter(r => !r.ferme && r.depart === auj), arr = l.resas.filter(r => !r.ferme && r.arrivee === auj);
+    const hd = heure(l.heures?.depart), ha = heure(l.heures?.arrivee);
+    const p = [];
+    dep.forEach(r => p.push(`${esc(libelle(r))} part${hd ? ' avant ' + hd : ''}. Ménage.`));
+    arr.forEach(r => p.push(`${esc(libelle(r))} arrive${ha ? ' dès ' + ha : ''}.`));
+    if (!p.length) {
+      const enCours = l.resas.find(r => !r.ferme && r.arrivee < auj && r.depart > auj);
+      p.push(enCours ? `Séjour en cours, départ ${court(enCours.depart).replace(/\.$/, '')}.` : 'Aucune arrivée ni départ.');
+    }
+    return `<p class="cb-auj"><b>Aujourd'hui</b><span>${p.join(' ')}</span></p>`;
+  }
+
+  function grille(l, li) {
+    const an = etat.an, mois = etat.mois, auj = iso(new Date());
+    const nb = new Date(an, mois + 1, 0).getDate(), decal = (new Date(an, mois, 1).getDay() + 6) % 7, rangs = Math.ceil((decal + nb) / 7);
+    const j = d => `${an}-${String(mois + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const premier = j(1), dernier = j(nb);
+    const ferme = d => l.resas.some(r => r.ferme && j(d) >= r.arrivee && j(d) < r.depart);
+    // Position continue dans la grille du mois : case (decal + jour - 1), + 0,5 pour le milieu du jour.
+    const x = s => decal + Number(s.slice(8)) - 1 + 0.5;
+    const bandes = l.resas.map((s, i) => {
+      if (s.ferme || s.depart <= premier || s.arrivee > dernier) return null;
+      const debutDansMois = s.arrivee >= premier, finDansMois = s.depart <= dernier;
+      const deb = debutDansMois ? x(s.arrivee) : decal, fin = finDansMois ? x(s.depart) : decal + nb;
+      const morceaux = [];
+      for (let r = Math.floor(deb / 7); r * 7 < fin; r++) {
+        const a = Math.max(deb, r * 7), z = Math.min(fin, r * 7 + 7);
+        if (z - a > 0.01) morceaux.push({ r, a: a - r * 7, z: z - r * 7, rondG: a === deb && debutDansMois, rondD: z === fin && finDansMois });
+      }
+      const plusLong = morceaux.reduce((m, k) => (k.z - k.a > m.z - m.a ? k : m), morceaux[0] || { a: 0, z: 0 });
+      return { s, i, morceaux, plusLong };
+    }).filter(Boolean);
+    let h = '<div class="cb-jt" aria-hidden="true">' + ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<div>${x}</div>`).join('') + '</div>';
+    for (let r = 0; r < rangs; r++) {
+      h += '<div class="cb-sem">';
+      for (let c = 0; c < 7; c++) {
+        const d = r * 7 + c - decal + 1;
+        if (d < 1 || d > nb) { h += '<div class="cb-c" aria-hidden="true"></div>'; continue; }
+        const cl = ['cb-c']; if (j(d) < auj) cl.push('passe'); if (j(d) === auj) cl.push('auj'); if (ferme(d)) cl.push('fer');
+        h += `<div class="${cl.join(' ')}"><span>${d}</span></div>`;
+      }
+      bandes.forEach(({ s, i, morceaux, plusLong }) => {
+        morceaux.filter(k => k.r === r).forEach(k => {
+          const larg = k.z - k.a, p = prix(s);
+          const cl = ['cb-b']; if (!k.rondG) cl.push('sg'); if (!k.rondD) cl.push('sd');
+          if (s.depart <= auj) cl.push('passe'); if (etat.sel === li + ':' + i) cl.push('sel');
+          const txt = k === plusLong ? (larg >= 2 && p ? `${libelle(s)} · ${p}` : libelle(s)) : '';
+          h += `<button type="button" class="${cl.join(' ')}" data-cb="${li}:${i}" style="left:calc(${k.a / 7 * 100}% + 2px);width:calc(${larg / 7 * 100}% - 4px)" aria-label="${esc(libelle(s))}, ${esc(s.plateforme || '')}, du ${esc(long(s.arrivee))} au ${esc(court(s.depart))}${p ? ', ' + esc(p) : ''}">${esc(txt)}</button>`;
+        });
+      });
+      h += '</div>';
+    }
+    return h;
+  }
+
+  function fiche(l, s) {
+    if (!s) return '<p class="vide">Touchez une réservation pour voir sa fiche.</p>';
+    const p = prix(s), ha = heure(l.heures?.arrivee), hd = heure(l.heures?.depart);
+    const nom = s.nom || `Voyageur ${s.plateforme || ''}`.trim();
+    return `<div class="cb-haut"><div><span class="cb-plat">${esc(s.plateforme || 'Réservation')} · ${nuits(s)} nuit${nuits(s) > 1 ? 's' : ''}</span><h3>${esc(nom)}</h3></div>
+      ${p ? `<div class="cb-prix">${esc(p)}<small>payé par le voyageur</small></div>` : ''}</div>
+      <div class="cb-io"><div><small>Arrivée</small><b>${esc(court(s.arrivee))}</b>${ha ? `<em>dès ${ha}</em>` : ''}</div><div><small>Départ</small><b>${esc(court(s.depart))}</b>${hd ? `<em>avant ${hd}</em>` : ''}</div></div>
+      <p class="cb-men">${balai}<span>Ménage ${esc(long(s.depart))}${hd ? ', après ' + hd : ''}</span></p>
+      ${!s.nom && !p ? `<p class="cb-petit">${s.plateforme === 'Booking' ? 'Booking ne transmet ni nom ni prix par calendrier, et ne distingue pas un séjour d\'une date fermée.' : 'Nom et prix : transmis par la plateforme une fois reliée en direct à Beds24.'}</p>` : ''}`;
+  }
+
+  function liste(l) {
+    const auj = iso(new Date());
+    const av = l.resas.filter(r => r.depart >= auj);
+    const lignes = av.map(r => `<li><span>${esc(court(r.arrivee))} → ${esc(court(r.depart))}</span><span>${r.ferme ? 'Fermé' : `${nuits(r)} nuit${nuits(r) > 1 ? 's' : ''} · ${esc(r.plateforme || '')}`}</span></li>`).join('');
+    return `<details class="cb-liste"><summary>Séjours à venir (${av.filter(r => !r.ferme).length})</summary>${lignes ? `<ul>${lignes}</ul>` : '<p class="cb-note">Aucun séjour à venir.</p>'}</details>`;
+  }
+
+  function rendre() {
+    const z = document.getElementById(etat.zone); if (!z) return;
+    const auj = iso(new Date());
+    const titre = new Date(etat.an, etat.mois, 15).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    const cartes = etat.logements.map((l, li) => {
+      const hs = [l.heures?.arrivee ? 'Arrivée dès ' + heure(l.heures.arrivee) : '', l.heures?.depart ? 'départ avant ' + heure(l.heures.depart) : ''].filter(Boolean).join(' · ');
+      const [sl, si] = String(etat.sel || '').split(':').map(Number);
+      return `<section class="cb-log"><header><b>${esc(l.nom)}</b>${hs ? `<span>${hs}</span>` : ''}</header>
+        ${ligneAuj(l, auj)}
+        <div>${grille(l, li)}</div>
+        <div class="cb-fiche" id="cb-fiche-${li}" aria-live="polite">${fiche(l, sl === li ? l.resas[si] : null)}</div>
+        ${liste(l)}</section>`;
+    }).join('');
+    z.innerHTML = `<div class="cb">
+      <div class="cb-mois"><button type="button" data-cb-mois="-1" aria-label="Mois précédent">${chev(1)}</button><b>${esc(titre)}</b><button type="button" data-cb-mois="1" aria-label="Mois suivant">${chev(0)}</button></div>
+      <ul class="cb-leg"><li><i></i>réservation, de l'arrivée au départ</li><li><i class="f"></i>fermé</li></ul>
+      <div class="cb-logs">${cartes || '<p class="cb-note">Aucun logement.</p>'}</div></div>`;
+  }
+
+  function afficher(zone, logements, opts) {
+    style();
+    const prec = etat && etat.zone === zone ? etat : null;
+    const d = new Date();
+    etat = { zone, logements, espace: (opts && opts.espace) || 'cohote', an: prec ? prec.an : d.getFullYear(), mois: prec ? prec.mois : d.getMonth(), sel: null };
+    // fiche ouverte d'office : la réservation en cours ou la prochaine, sur le premier logement qui en a une
+    const auj = iso(d);
+    for (let li = 0; li < logements.length && !etat.sel; li++) {
+      const i = logements[li].resas.findIndex(r => !r.ferme && r.depart >= auj);
+      if (i >= 0) etat.sel = li + ':' + i;
+    }
+    rendre();
+  }
+
+  document.addEventListener('click', e => {
+    if (!etat) return;
+    const m = e.target.closest('[data-cb-mois]');
+    if (m && document.getElementById(etat.zone)?.contains(m)) {
+      etat.mois += Number(m.dataset.cbMois);
+      if (etat.mois < 0) { etat.mois = 11; etat.an--; } else if (etat.mois > 11) { etat.mois = 0; etat.an++; }
+      return rendre();
+    }
+    const b = e.target.closest('[data-cb]');
+    if (b && document.getElementById(etat.zone)?.contains(b)) {
+      etat.sel = b.dataset.cb;
+      const [li, i] = etat.sel.split(':').map(Number);
+      document.querySelectorAll(`#${etat.zone} .cb-b.sel`).forEach(x => x.classList.remove('sel'));
+      document.querySelectorAll(`#${etat.zone} [data-cb="${etat.sel}"]`).forEach(x => x.classList.add('sel'));
+      const f = document.getElementById('cb-fiche-' + li);
+      if (f) f.innerHTML = fiche(etat.logements[li], etat.logements[li].resas[i]);
+    }
+  });
+
+  g.MJCalendrier = { afficher };
+})(window);
