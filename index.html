@@ -9,6 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script src="fin1.js"></script>
+<script src="synchro.js"></script>
 <script src="avis-commun.js"></script>
 <script src="annonce-commun.js"></script>
 <script src="channel-manager.js"></script>
@@ -1651,7 +1652,7 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
   <div class="ph">
     <div style="display:flex;align-items:center;gap:12px">
       <button id="cal-back-btn" class="btn btn-ghost btn-sm" onclick="calGoBack()" style="display:none">← Tous les biens</button>
-      <div><h1>Calendrier <em>multi-biens</em></h1><p>Réservations lues dans Beds24 (Airbnb, Booking…) · Cliquez sur un bien pour voir son agenda</p></div>
+      <div><h1>Calendrier <em>multi-biens</em></h1><p>Réservations lues dans Beds24 (Airbnb, Booking…) · Cliquez sur un bien pour voir son agenda</p><p id="synchro-admin"></p></div>
     </div>
     <div style="display:flex;gap:8px;align-items:center">
       <button class="btn btn-ghost btn-sm" onclick="calPrev()">← </button>
@@ -6160,6 +6161,7 @@ function saveReservModal(dosId, uidEnc) {
 const _origSv = sv;
 sv = function(id, btn) {
   _origSv(id, btn);
+  if (id === 'calendrier') MJSynchro.afficher(sb, 'synchro-admin');
   if (id === 'calendrier') setTimeout(() => { if (Object.keys(calReservations).length === 0) refreshCal(); else renderCal(); }, 200);
   if (id === 'nouveau') {
     // Mettre à jour le code MJ prévu
