@@ -10,7 +10,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <link rel="stylesheet" href="charte.css">
 <style>
-/* Facture au nom du prestataire (autofacturation) — 06/12. Données figées à l'émission (table factures_prestataire).
+/* Facture au nom du prestataire (mandat de facturation) — 06/12. Données figées à l'émission (table factures_prestataire).
    Mentions provisoires : à remplacer par le texte du Responsable juridique (jur-contrat-prestataire-0512). */
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--mj-font-texte);background:var(--mj-ivoire);color:var(--mj-texte);font-size:14px;line-height:1.5}
@@ -82,7 +82,7 @@ async function afficher() {
       <div class="ttc"><span>Total à payer</span><span>${m(f.montant_ttc)}</span></div>
     </div>
     <div class="mentions">
-      <p><b>Facture émise par MAISON J LTD au nom et pour le compte de ${esc(e.entreprise || e.nom)}</b> (autofacturation, mandat de facturation prévu au contrat entre le prestataire et Maison Jayla).</p>
+      <p><b>Facture établie par MAISON J LTD (Maison Jayla) au nom et pour le compte de ${esc(e.entreprise || e.nom)}</b>, en vertu du mandat de facturation prévu au contrat entre le prestataire et Maison Jayla.</p>
       ${e.tva_franchise !== false ? '<p>TVA non applicable, article 293 B du CGI.</p>' : ''}
       <p>Paiement par prélèvement, directement du client au prestataire. Maison Jayla n'encaisse aucune somme.</p>
       <p>Échéance : à réception. En cas de retard : pénalités au taux légal en vigueur et indemnité forfaitaire de recouvrement de 40 € (clients professionnels).</p>
