@@ -514,7 +514,7 @@ tr:hover td { background: var(--ivoire); }
 .sc-n { font-size: 20px;}
 </style>
 <link rel="stylesheet" href="ui-2026.css">
-<style>.cal-coh-grilles{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}.cal-coh-grilles .cm2{margin:0}</style>
+<style>.cal-coh-grilles{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}.cal-coh-grilles .cm2{margin:0}.cal-coh-det.rempli{background:#fff;border:1px solid var(--mj-filet,#E3D9CE);border-left:4px solid #542C35;border-radius:8px;padding:10px 12px;color:var(--mj-texte,#43222A);line-height:1.5}.cal-coh-det small{color:var(--mj-texte-3,#6E4E55)}.cal-coh-jour{display:block;font-size:12px;text-transform:capitalize;color:var(--mj-texte-3,#6E4E55);margin-bottom:2px}</style>
 <script src="ui-icones.js" defer></script>
 </head>
 <body class="ui26">
@@ -2820,7 +2820,7 @@ async function loadCalCohote(forcer) {
       const resas = toutes.filter(x => x.departure >= auj);
       const lignes = resas.map(x => {
         const n = Math.round((new Date(x.departure) - new Date(x.arrival)) / 864e5);
-        return `<tr><td>${esc(fr(x.arrival))}</td><td>${esc(fr(x.departure))}</td><td>${n}</td><td>${x.status === 'black' ? 'Bloqué' : esc(plat(x))}</td></tr>`;
+        return `<tr><td>${esc(fr(x.arrival))}</td><td>${esc(fr(x.departure))}</td><td>${n}</td><td>${x.status === 'black' ? 'Fermé sur Airbnb' : esc(plat(x))}</td></tr>`;
       }).join('');
       blocs.push(`<details class="card" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:600">${esc(l.nom)} · liste des séjours à venir (${resas.length})</summary>${lignes
         ? `<div style="overflow-x:auto;margin-top:8px"><table style="width:100%"><thead><tr><th>Arrivée</th><th>Départ</th><th>Nuits</th><th>Plateforme</th></tr></thead><tbody>${lignes}</tbody></table></div>`
@@ -2868,19 +2868,27 @@ function renderCalCohGrille() {
       const r = l.resas.find(x => j >= x.arrival && j < x.departure);
       const dep = l.resas.find(x => x.departure === j && x.status !== 'black');
       const bloque = r && r.status === 'black';
-      const nom = x => x.status === 'black' ? 'Bloqué' : 'Séjour ' + calCoh.plat(x);
+      const jl = x => new Date(x + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+      const nuits = x => Math.round((Date.parse(x.departure) - Date.parse(x.arrival)) / 864e5);
+      const sejour = x => {
+        if (x.status === 'black') return `<b>Fermé sur Airbnb</b> du ${jl(x.arrival)} au ${jl(x.departure)}<br><small>Jour de préparation avant ou après un séjour, ou date bloquée par l'hôte.</small>`;
+        const p = calCoh.plat(x);
+        return `<b>Séjour ${esc(p)}</b> · ${nuits(x)} nuit${nuits(x) > 1 ? 's' : ''}<br>Arrivée ${jl(x.arrival)} · départ ${jl(x.departure)} (ménage)`
+          + (p === 'Booking' ? `<br><small>Booking ne distingue pas un séjour d'une date fermée à la main : vérifier dans l'extranet Booking si besoin.</small>` : '');
+      };
       let txt = 'Libre';
-      if (r && dep && !bloque) txt = `Départ · ménage · puis ${nom(r)} jusqu'au ${frc(r.departure)}`;
-      else if (r) txt = `${nom(r)} · du ${frc(r.arrival)} au ${frc(r.departure)}`;
-      else if (dep) txt = 'Départ · ménage';
+      if (r && dep && !bloque) txt = `<b>Départ ce jour : ménage à prévoir.</b><br>Nouvelle arrivée : ${sejour(r)}`;
+      else if (r && dep) txt = `<b>Départ ce jour : ménage à prévoir.</b><br>${sejour(r)}`;
+      else if (r) txt = sejour(r);
+      else if (dep) txt = `<b>Départ ce jour : ménage à prévoir.</b><br>${sejour(dep)}`;
       const cle = i + '-' + d; calCoh.infos[cle] = txt;
       const st = r ? (bloque ? 'background:repeating-linear-gradient(45deg,#B9A99A 0 3px,#fff 3px 7px);color:var(--ink)' : `background:${coul};color:#fff`) : (dep ? `box-shadow:inset 0 -4px 0 ${coul}` : '');
-      const lib = new Date(j + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' : ' + txt;
+      const lib = new Date(j + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' : ' + txt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
       cases += `<button type="button" class="cm2-j${j === auj ? ' auj' : ''}${j < auj ? ' passe' : ''}" style="${st}" data-cal-coh="${cle}" data-log="${i}" aria-label="${esc(lib)}">${d}${r && r.arrival === j && !bloque ? '<i aria-hidden="true"></i>' : ''}</button>`;
     }
     const n = l.resas.filter(x => x.status !== 'black' && x.departure >= auj).length;
     return `<section class="cm2"><header><span class="cm2-pt" style="background:${coul}"></span><b>${esc(l.nom)}</b><span>${n} séjour${n > 1 ? 's' : ''} à venir</span></header>
-      <div class="cm2-g">${cases}</div><p class="cm2-info" id="cm2-coh-info-${i}">Touchez un jour pour voir le détail.</p></section>`;
+      <div class="cm2-g">${cases}</div><div class="cm2-info cal-coh-det" id="cm2-coh-info-${i}" aria-live="polite">Touchez un jour pour voir le détail.</div></section>`;
   }).join('');
   z.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px">
       <button type="button" class="btn btn-outline btn-sm" onclick="calCohMois(-1)" aria-label="Mois précédent">‹</button>
@@ -2892,7 +2900,8 @@ function renderCalCohGrille() {
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-cal-coh]'); if (!b) return;
   const info = document.getElementById('cm2-coh-info-' + b.dataset.log);
-  if (info) info.textContent = calCoh.infos[b.dataset.calCoh] || '';
+  if (info) { const jour = b.getAttribute('aria-label').split(' : ')[0];
+    info.innerHTML = `<span class="cal-coh-jour">${esc(jour)}</span>` + (calCoh.infos[b.dataset.calCoh] || ''); info.classList.add('rempli'); }
   document.querySelectorAll('[data-cal-coh].sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel');
 });
 
