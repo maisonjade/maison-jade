@@ -133,18 +133,18 @@
     const d = dos.data || {};
     const url = (p.champUrl && d[p.champUrl]) || '';
     const ical = d[p.champIcal] || '';
-    if (url) return `<a class="an-lien" href="${esc(url)}" target="_blank" rel="noopener" title="Voir l'annonce ${p.label}">${p.icon} ${p.label}</a>`;
+    if (url) return `<a class="an-lien" href="${esc(url)}" target="_blank" rel="noopener" title="Voir l'annonce ${p.label}">${p.label}</a>`;
     // Lien iCal privé : jamais affiché ni cliquable (02/12), on indique seulement que le calendrier est suivi.
-    if (ical) return `<span class="an-lien" title="Calendrier ${p.label} suivi par Beds24">${p.icon} ${p.label}</span>`;
-    return `<span class="an-lien off" title="Pas de lien ${p.label}">${p.icon} ${p.label}</span>`;
+    if (ical) return `<span class="an-lien" title="Calendrier ${p.label} suivi par Beds24">${p.label}</span>`;
+    return `<span class="an-lien off" title="Pas de lien ${p.label}">${p.label}</span>`;
   }
 
   function lienBeds24(syncInfo) {
     if (!syncInfo || !syncInfo.property_id) {
-      return `<span class="an-lien off" title="Pas encore connecté à Beds24">🔄 Beds24</span>`;
+      return `<span class="an-lien off" title="Pas encore connecté à Beds24">Beds24</span>`;
     }
     const url = 'https://beds24.com/control3.php?pagetype=availcal&propid=' + encodeURIComponent(syncInfo.property_id);
-    return `<a class="an-lien" href="${esc(url)}" target="_blank" rel="noopener" title="Ouvrir sur Beds24 (property ${syncInfo.property_id})">🔄 Beds24</a>`;
+    return `<a class="an-lien" href="${esc(url)}" target="_blank" rel="noopener" title="Ouvrir sur Beds24 (property ${syncInfo.property_id})">Beds24</a>`;
   }
 
   // Charge toutes les données en parallèle.
@@ -279,7 +279,7 @@
     const st = STATUTS[s];
     const vignette = info.couverture
       ? `<img data-mj-photo="${esc(info.couverture)}" alt="${esc(info.nom)}" loading="lazy">`
-      : `🏠`;
+      : `<span data-ico="maison" aria-hidden="true"></span>`;
     const nbFutures = stats?.futures || 0;
     const nbSources = stats?.sources?.size || 0;
     const majDate = stats?.maj || syncInfo?.synchro_le || null;
@@ -291,11 +291,11 @@
 
     // Menu actions selon statut actuel
     const items = [];
-    if (s !== 'publiee') items.push(`<button data-an-statut="${dos.id}:publiee">🟢 Marquer publiée</button>`);
-    if (s !== 'pause')   items.push(`<button data-an-statut="${dos.id}:pause">⏸️ Mettre en pause</button>`);
-    if (s !== 'retiree') items.push(`<button data-an-statut="${dos.id}:retiree" class="danger">⛔ Retirer l'annonce</button>`);
-    if (s !== 'brouillon') items.push(`<button data-an-statut="${dos.id}:brouillon">✏️ Revenir en brouillon</button>`);
-    items.push(`<button data-an-sync="${dos.id}">🔄 Forcer une synchro</button>`);
+    if (s !== 'publiee') items.push(`<button data-an-statut="${dos.id}:publiee">Marquer publiée</button>`);
+    if (s !== 'pause')   items.push(`<button data-an-statut="${dos.id}:pause">Mettre en pause</button>`);
+    if (s !== 'retiree') items.push(`<button data-an-statut="${dos.id}:retiree" class="danger">Retirer l'annonce</button>`);
+    if (s !== 'brouillon') items.push(`<button data-an-statut="${dos.id}:brouillon">Revenir en brouillon</button>`);
+    items.push(`<button data-an-sync="${dos.id}">Forcer une synchro</button>`);
 
     return `
 <article class="an-ligne" data-dos="${dos.id}">
