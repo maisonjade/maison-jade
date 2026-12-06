@@ -9,6 +9,7 @@
 <title>Maison Jayla · Espace Prestataire</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="calendrier-bandes.js"></script>
 <link rel="stylesheet" href="charte.css">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -147,6 +148,8 @@ nav.bas button[aria-current=page]{color:var(--mj-bordeaux);font-weight:600}
 
     <div id="v-planning" class="cache">
       <h1>Planning</h1>
+      <div id="cal-presta" style="margin-bottom:18px"></div>
+      <h2>Liste</h2>
       <div id="l-planning"></div>
     </div>
 
@@ -251,7 +254,7 @@ sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') { modeRecup 
 function afficherConnexion(m) { $('ecran-app').classList.add('cache'); $('ecran-connexion').classList.remove('cache'); mode(m || 'connexion'); }
 
 // ── Données ──
-let fiche = null, missions = [], docs = [], factures = [];
+let fiche = null, missions = [], docs = [], factures = [], occupations = [];
 const SYM = { EUR: '€', USD: '$', GBP: '£' };
 const prixTxt = (v, dev) => v == null ? '' : Number(v).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' ' + (SYM[dev] || dev || '€');
 
@@ -267,12 +270,14 @@ async function demarrer() {
 }
 
 async function charger() {
-  const [f, m, d, fa] = await Promise.all([
+  const [f, m, d, fa, oc] = await Promise.all([
     sb.from('prestataires').select('id, nom, entreprise, statut, motif, adresse, telephone, tva_franchise, taux_tva').maybeSingle(),
     sb.rpc('mes_prestations', { p_depuis: auj() }),
     sb.from('prestataire_documents').select('id, type, statut, motif, created_at').order('created_at', { ascending: false }),
     sb.from('factures_prestataire').select('id, numero, date_emission, date_prestation, montant_ttc, devise, statut, client').order('date_emission', { ascending: false }).limit(100),
+    sb.rpc('mes_occupations'),
   ]);
+  occupations = (oc && oc.data) || [];
   if (f.error || m.error) { toast('Chargement impossible. Réessayez.'); return; }
   fiche = f.data; missions = m.data || []; docs = d.data || []; factures = fa.data || [];
   $('qui-nom').textContent = fiche?.entreprise || fiche?.nom || '';
@@ -306,7 +311,7 @@ function carte(m) {
   else if (m.reponse === 'acceptee' && m.statut !== 'valide') actions = `<div class="actions">
       ${itin ? `<a class="btn btn-ligne" href="${itin}" target="_blank" rel="noopener">Itinéraire</a>` : ''}
       <button class="btn btn-plein" data-rapport="${m.id}" style="${itin ? '' : 'grid-column:1/-1'}">Rapport photo</button></div>`;
-  return `<article class="carte${attente ? ' a-repondre' : ''}">
+  return `<article class="carte${attente ? ' a-repondre' : ''}" id="mission-${esc(m.id)}">
     <div class="ligne1"><span class="date">${esc(fmtJour(m.date))}</span>${pastille(m)}</div>
     <div class="logement">${esc(m.logement)}</div>
     <div class="adresse">${esc(m.adresse || '')}</div>
@@ -326,7 +331,26 @@ function rendreMissions() {
   const b = $('badge'); b.textContent = aRep.length; b.classList.toggle('cache', !aRep.length);
 }
 
+// Calendrier (06/12, maquette v8) : logements confiés, occupation en taupe (dates seulement), pastille ménage
+// les jours de départ (bordeaux si accepté, doré si à confirmer), fiche de la mission au toucher.
+function rendreCalendrier() {
+  if (typeof MJCalendrier === 'undefined') return;
+  const noms = [...new Set(missions.filter(m => m.reponse !== 'refusee').map(m => m.logement))];
+  const logs = noms.map(nom => ({
+    nom,
+    resas: occupations.filter(o => o.logement === nom).map((o, i) => ({ id: 'o' + i, arrivee: String(o.arrivee), depart: String(o.depart), ferme: false, plateforme: '' })),
+    menages: missions.filter(m => m.logement === nom && m.reponse !== 'refusee').map(m => ({ id: m.id, date: m.date, heure: m.heure,
+      ok: m.reponse === 'acceptee', arriveeMeme: m.arrivee_suivante === m.date, prix: m.prix, devise: m.devise })),
+  }));
+  MJCalendrier.afficher('cal-presta', logs, { espace: 'presta' });
+}
+document.addEventListener('mj-ouvrir-mission', e => {
+  document.querySelector('[data-vue="missions"]')?.click();
+  setTimeout(() => { const c = document.getElementById('mission-' + e.detail.id); if (c) { c.scrollIntoView({ block: 'center' }); c.style.outline = '2px solid var(--mj-dore)'; setTimeout(() => { c.style.outline = ''; }, 2000); } }, 50);
+});
+
 function rendrePlanning() {
+  rendreCalendrier();
   const liste = missions.filter((m) => m.reponse !== 'refusee');
   if (!liste.length) { $('l-planning').innerHTML = '<div class="vide">Rien de prévu pour le moment.</div>'; return; }
   let html = '', mois = '';
