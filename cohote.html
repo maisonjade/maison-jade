@@ -514,6 +514,7 @@ tr:hover td { background: var(--ivoire); }
 .sc-n { font-size: 20px;}
 </style>
 <link rel="stylesheet" href="ui-2026.css">
+<style>.cal-coh-grilles{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}.cal-coh-grilles .cm2{margin:0}</style>
 <script src="ui-icones.js" defer></script>
 </head>
 <body class="ui26">
@@ -2807,23 +2808,28 @@ async function loadCalCohote(forcer) {
   const plat = x => { const t = [x.referer, x.channel, x.apiSource].filter(Boolean).join(' ').toLowerCase();
     return t.includes('airbnb') || t.includes('ical import 1') ? 'Airbnb' : t.includes('booking') ? 'Booking' : (t.includes('vrbo') || t.includes('abritel')) ? 'Abritel' : 'Autre'; };
   try {
+    calCoh.logements = [];
     const premier = await appel(null);
     const logements = premier.logements || [];
     const blocs = [];
     for (const l of logements) {
       const d = l.propriete === premier.propriete ? premier : await appel(l.propriete);
       const auj = new Date().toISOString().slice(0, 10);
-      const resas = (d.resas || []).filter(x => x.status !== 'cancelled' && x.departure >= auj);
+      const toutes = (d.resas || []).filter(x => x.status !== 'cancelled').sort((a, b) => a.arrival < b.arrival ? -1 : 1);
+      calCoh.logements.push({ nom: l.nom, resas: toutes });
+      const resas = toutes.filter(x => x.departure >= auj);
       const lignes = resas.map(x => {
         const n = Math.round((new Date(x.departure) - new Date(x.arrival)) / 864e5);
         return `<tr><td>${esc(fr(x.arrival))}</td><td>${esc(fr(x.departure))}</td><td>${n}</td><td>${x.status === 'black' ? 'Bloqué' : esc(plat(x))}</td></tr>`;
       }).join('');
-      blocs.push(`<div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 8px">${esc(l.nom)}</h3>${lignes
-        ? `<div style="overflow-x:auto"><table style="width:100%"><thead><tr><th>Arrivée</th><th>Départ</th><th>Nuits</th><th>Plateforme</th></tr></thead><tbody>${lignes}</tbody></table></div>`
-        : '<p style="color:var(--ink3);font-size:13px;margin:0">Aucune réservation à venir.</p>'}</div>`);
+      blocs.push(`<details class="card" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:600">${esc(l.nom)} · liste des séjours à venir (${resas.length})</summary>${lignes
+        ? `<div style="overflow-x:auto;margin-top:8px"><table style="width:100%"><thead><tr><th>Arrivée</th><th>Départ</th><th>Nuits</th><th>Plateforme</th></tr></thead><tbody>${lignes}</tbody></table></div>`
+        : '<p style="color:var(--ink3);font-size:13px;margin:8px 0 0">Aucune réservation à venir.</p>'}</details>`);
     }
+    calCoh.plat = plat;
     el.className = '';
-    el.innerHTML = blocs.join('') + '<p style="font-size:12px;color:var(--ink3)">Réservations lues dans Beds24 (mises à jour toutes les 10 minutes environ).</p>';
+    el.innerHTML = '<div id="cal-coh-grille"></div>' + blocs.join('') + '<p style="font-size:12px;color:var(--ink3)">Réservations lues dans Beds24 (mises à jour toutes les 10 minutes environ).</p>';
+    renderCalCohGrille();
   } catch (e) {
     el.className = '';
     const msg = String(e.message || e);
@@ -2834,6 +2840,61 @@ async function loadCalCohote(forcer) {
 }
 
 async function refreshCalCohote() { await loadCalCohote(true); }
+
+// ── Calendrier en grille (06/12) : un mois par logement, comme le calendrier de l'intranet sur téléphone,
+//    sur ordinateur comme sur téléphone. Données déjà lues dans Beds24 par loadCalCohote.
+const calCoh = { logements: [], an: new Date().getFullYear(), mois: new Date().getMonth(), plat: null, infos: {} };
+const CAL_COH_COULEURS = ['#542C35', '#3F6680', '#4F6F52', '#7D6139', '#6B4A7A', '#9A4A3A'];
+function calCohMois(delta) {
+  calCoh.mois += delta;
+  if (calCoh.mois < 0) { calCoh.mois = 11; calCoh.an--; } else if (calCoh.mois > 11) { calCoh.mois = 0; calCoh.an++; }
+  renderCalCohGrille();
+}
+function renderCalCohGrille() {
+  const z = document.getElementById('cal-coh-grille'); if (!z) return;
+  const an = calCoh.an, mois = calCoh.mois;
+  const nbJours = new Date(an, mois + 1, 0).getDate(), decal = (new Date(an, mois, 1).getDay() + 6) % 7;
+  const iso = d => `${an}-${String(mois + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const auj = new Date().toISOString().slice(0, 10);
+  const frc = x => new Date(x + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  const titre = new Date(an, mois, 15).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  calCoh.infos = {};
+  const grilles = calCoh.logements.map((l, i) => {
+    const coul = CAL_COH_COULEURS[i % CAL_COH_COULEURS.length];
+    let cases = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(j => `<div class="cm2-jt" aria-hidden="true">${j}</div>`).join('');
+    for (let k = 0; k < decal; k++) cases += '<div class="cm2-j vide" aria-hidden="true"></div>';
+    for (let d = 1; d <= nbJours; d++) {
+      const j = iso(d);
+      const r = l.resas.find(x => j >= x.arrival && j < x.departure);
+      const dep = l.resas.find(x => x.departure === j && x.status !== 'black');
+      const bloque = r && r.status === 'black';
+      const nom = x => x.status === 'black' ? 'Bloqué' : 'Séjour ' + calCoh.plat(x);
+      let txt = 'Libre';
+      if (r && dep && !bloque) txt = `Départ · ménage · puis ${nom(r)} jusqu'au ${frc(r.departure)}`;
+      else if (r) txt = `${nom(r)} · du ${frc(r.arrival)} au ${frc(r.departure)}`;
+      else if (dep) txt = 'Départ · ménage';
+      const cle = i + '-' + d; calCoh.infos[cle] = txt;
+      const st = r ? (bloque ? 'background:repeating-linear-gradient(45deg,#B9A99A 0 3px,#fff 3px 7px);color:var(--ink)' : `background:${coul};color:#fff`) : (dep ? `box-shadow:inset 0 -4px 0 ${coul}` : '');
+      const lib = new Date(j + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' : ' + txt;
+      cases += `<button type="button" class="cm2-j${j === auj ? ' auj' : ''}${j < auj ? ' passe' : ''}" style="${st}" data-cal-coh="${cle}" data-log="${i}" aria-label="${esc(lib)}">${d}${r && r.arrival === j && !bloque ? '<i aria-hidden="true"></i>' : ''}</button>`;
+    }
+    const n = l.resas.filter(x => x.status !== 'black' && x.departure >= auj).length;
+    return `<section class="cm2"><header><span class="cm2-pt" style="background:${coul}"></span><b>${esc(l.nom)}</b><span>${n} séjour${n > 1 ? 's' : ''} à venir</span></header>
+      <div class="cm2-g">${cases}</div><p class="cm2-info" id="cm2-coh-info-${i}">Touchez un jour pour voir le détail.</p></section>`;
+  }).join('');
+  z.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px">
+      <button type="button" class="btn btn-outline btn-sm" onclick="calCohMois(-1)" aria-label="Mois précédent">‹</button>
+      <b style="font-family:var(--mj-font-titre);font-size:22px;text-transform:capitalize">${esc(titre)}</b>
+      <button type="button" class="btn btn-outline btn-sm" onclick="calCohMois(1)" aria-label="Mois suivant">›</button></div>
+    <p class="cm2-leg"><span><i class="lg-pt"></i>arrivée</span><span><i class="lg-dep"></i>départ (ménage)</span><span><i style="background:repeating-linear-gradient(45deg,#B9A99A 0 3px,#fff 3px 7px)"></i>bloqué</span><span><i style="outline:2px solid #542C35"></i>aujourd'hui</span></p>
+    <div class="cal-coh-grilles">${grilles}</div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-cal-coh]'); if (!b) return;
+  const info = document.getElementById('cm2-coh-info-' + b.dataset.log);
+  if (info) info.textContent = calCoh.infos[b.dataset.calCoh] || '';
+  document.querySelectorAll('[data-cal-coh].sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel');
+});
 
 // ── RÉSEAU ──
 async function loadReseau() {
