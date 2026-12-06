@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="fin1.js"></script>
+<script src="synchro.js"></script>
 <script src="photos-logements.js"></script>
 <link rel="stylesheet" href="charte.css">
 <style>
@@ -322,6 +323,7 @@ html,body{height:100%;font-family:var(--mj-font-texte);background:var(--ivoire);
 
     <!-- CALENDRIER -->
     <div class="section" id="section-calendrier">
+      <p id="synchro-proprio"></p>
       <div class="card">
         <div class="card-hd">
           <span class="card-title">📅 Calendrier des réservations</span>
@@ -1001,6 +1003,7 @@ function showSection(id, btn) {
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
   document.getElementById('section-' + id).classList.add('active');
   if (btn) btn.classList.add('active');
+  if (id === 'calendrier') MJSynchro.afficher(sb, 'synchro-proprio');
 }
 
 // ── AUTH CHECK AU DÉMARRAGE ──

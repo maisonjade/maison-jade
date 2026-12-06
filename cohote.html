@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="fin1.js"></script>
+<script src="synchro.js"></script>
 <script src="avis-commun.js"></script>
 <script src="academie.js"></script>
 <script src="channel-manager.js"></script>
@@ -665,7 +666,7 @@ tr:hover td { background: var(--ivoire); }
 
     <div class="view" id="view-calendrier">
       <div class="ph">
-        <div><h1>Mon <em>calendrier</em></h1><p>Vos réservations · lues dans Beds24</p></div>
+        <div><h1>Mon <em>calendrier</em></h1><p>Vos réservations · lues dans Beds24</p><p id="synchro-cohote"></p></div>
         <button class="btn btn-primary btn-sm" onclick="refreshCalCohote()">🔄 Synchroniser</button>
       </div>
       <div id="cal-cohote-content" class="loading">Chargement…</div>
@@ -1891,7 +1892,7 @@ function sv(id, btn) {
   if (id === 'revenus') loadRevenusHistory();
   if (id === 'reseau') loadReseau();
   if (id === 'checklists') loadChecklistBiens();
-  if (id === 'calendrier') loadCalCohote();
+  if (id === 'calendrier') { loadCalCohote(); MJSynchro.afficher(sb, 'synchro-cohote'); }
   if (id === 'avis') cavCharger();
   if (id === 'academie') acAfficher();
   if (id === 'todo') tdCharger();
