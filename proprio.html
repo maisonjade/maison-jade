@@ -9,6 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="fin1.js"></script>
 <script src="synchro.js"></script>
+<script src="calendrier-bandes.js"></script>
 <script src="photos-logements.js"></script>
 <link rel="stylesheet" href="charte.css">
 <style>
@@ -324,33 +325,7 @@ html,body{height:100%;font-family:var(--mj-font-texte);background:var(--ivoire);
     <!-- CALENDRIER -->
     <div class="section" id="section-calendrier">
       <p id="synchro-proprio"></p>
-      <div class="card">
-        <div class="card-hd">
-          <span class="card-title">📅 Calendrier des réservations</span>
-          <div class="cal-nav">
-            <button onclick="changeMonth(-1)">←</button>
-            <span class="cal-month-label" id="cal-label">—</span>
-            <button onclick="changeMonth(1)">→</button>
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="cal-grid" id="cal-header">
-            <div class="cal-day-hd">Lun</div>
-            <div class="cal-day-hd">Mar</div>
-            <div class="cal-day-hd">Mer</div>
-            <div class="cal-day-hd">Jeu</div>
-            <div class="cal-day-hd">Ven</div>
-            <div class="cal-day-hd">Sam</div>
-            <div class="cal-day-hd">Dim</div>
-          </div>
-          <div class="cal-grid" id="cal-grid" style="margin-top:4px"></div>
-          <div style="display:flex;gap:16px;margin-top:12px;flex-wrap:wrap">
-            <span style="font-size:12px;display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#E8F5EE;border:1px solid #2D6A4F;display:inline-block"></span>Check-in</span>
-            <span style="font-size:12px;display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#FDF0F0;border:1px solid #8B2020;display:inline-block"></span>Check-out</span>
-            <span style="font-size:12px;display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:var(--jade-bg);border:1px solid var(--jade-bd);display:inline-block"></span>Occupé</span>
-          </div>
-        </div>
-      </div>
+      <div id="cal-proprio"></div>
     </div>
 
     <!-- MÉNAGES -->
@@ -781,52 +756,25 @@ function renderRecentMenages() {
 }
 
 // ── CALENDRIER ──
+// Calendrier « façon Airbnb » (06/12) : modèle commun calendrier-bandes.js réglé pour le propriétaire
+// (maquette v8 du Directeur marketing, décision d-cal-proprio-0612) : ses logements, le versement d'abord puis le prix
+// payé par le voyageur, nom du voyageur visible ; aucun partage co-hôte / Maison Jayla ici.
 function renderCalendrierProprio() {
-  const y = calDate.getFullYear(), m = calDate.getMonth();
-  document.getElementById('cal-label').textContent =
-    calDate.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
-
-  const firstDay = new Date(y, m, 1);
-  const lastDay  = new Date(y, m+1, 0);
-  let startDow = (firstDay.getDay() + 6) % 7; // Lundi = 0
-
-  const revs = allReservations[selectedDossierId] || [];
-  const today = new Date(); today.setHours(0,0,0,0);
-
-  let html = '';
-  // Jours vides avant le 1er
-  for (let i = 0; i < startDow; i++) {
-    html += '<div class="cal-day other-month"></div>';
-  }
-
-  for (let d = 1; d <= lastDay.getDate(); d++) {
-    const date = new Date(y, m, d);
-    const dateStr = date.toISOString().split('T')[0];
-    const isToday = date.getTime() === today.getTime();
-    const isPast  = date < today;
-
-    // Trouver réservations actives ce jour
-    let inner = '';
-    revs.forEach(r => {
-      const ci = new Date(r.date_debut || r.date);
-      const co = new Date(r.date_fin || r.date_checkout || ci);
-      ci.setHours(0,0,0,0); co.setHours(0,0,0,0);
-      if (date.getTime() === ci.getTime()) {
-        inner += `<div class="cal-resa checkin">✈ CI</div>`;
-      } else if (date.getTime() === co.getTime()) {
-        inner += `<div class="cal-resa checkout">🧳 CO</div>`;
-      } else if (date > ci && date < co) {
-        inner += `<div class="cal-resa occupied">●</div>`;
-      }
-    });
-
-    html += `<div class="cal-day ${isToday?'today':''} ${isPast?'past':''}">
-      <div class="cal-day-num">${d}</div>
-      ${inner}
-    </div>`;
-  }
-
-  document.getElementById('cal-grid').innerHTML = html;
+  if (typeof MJCalendrier === 'undefined') return;
+  const dos = biensDossiers.find(d => String(d.id) === String(selectedDossierId)) || biensDossiers[0];
+  if (!dos) { document.getElementById('cal-proprio').innerHTML = ''; return; }
+  const d = dos.data || {};
+  const PLAT = { airbnb: 'Airbnb', booking: 'Booking', abritel: 'Abritel', direct: 'Direct' };
+  const resas = (allReservations[dos.id] || []).filter(r => r.date_debut && r.date_fin).map(r => {
+    const brut = Number(r.montant_brut) || 0, frais = Number(r.frais_plateforme) || 0;
+    const nom = r.voyageur && !/^Voyageur\b/.test(r.voyageur) ? r.voyageur : null;
+    return { id: r.id, arrivee: String(r.date_debut).slice(0, 10), depart: String(r.date_fin).slice(0, 10), ferme: !!r.bloque,
+      plateforme: r.bloque ? 'Airbnb' : (PLAT[r.source] || 'Réservation'), nom,
+      prix: brut > 0 ? brut : null, versement: Number(r.net_percu) > 0 ? Number(r.net_percu) : (brut > 0 && frais > 0 ? brut - frais : null),
+      devise: d.devise || 'EUR' };
+  }).sort((a, b) => a.arrivee < b.arrivee ? -1 : 1);
+  const nomBien = d.surnom || d.codeMJ || (d.adresse || '').split(',')[0] || 'Mon logement';
+  MJCalendrier.afficher('cal-proprio', [{ nom: nomBien, heures: { arrivee: d.checkin || '', depart: d.checkout || '' }, resas }], { espace: 'proprio' });
 }
 
 function changeMonth(dir) {

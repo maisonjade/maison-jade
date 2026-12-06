@@ -16,7 +16,9 @@
   const court = s => dt(s).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
   const nuits = r => Math.round((dt(r.depart) - dt(r.arrivee)) / 864e5);
   const heure = h => h ? String(h).replace(/^0/, '').replace(/:00$/, ' h').replace(':', ' h ') : '';
-  const prix = r => r.prix > 0 ? Math.round(r.prix).toLocaleString('fr-FR') + ' ' + (SYM[r.devise] || r.devise || '€') : '';
+  const montant = (v, dev) => v > 0 ? Math.round(v).toLocaleString('fr-FR') + ' ' + (SYM[dev] || dev || '€') : '';
+  // Montant de la bande : le versement d'abord pour le propriétaire (maquette v8), le prix voyageur sinon.
+  const prix = r => etat && etat.espace === 'proprio' ? (montant(r.versement, r.devise) || montant(r.prix, r.devise)) : montant(r.prix, r.devise);
   const libelle = r => r.nom || r.plateforme || 'Réservation';
   const balai = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none"><path d="M14 3l-4 9M6 13h9l3 8H4zM9 13v8M13 13v8"/></svg>';
   const chev = gauche => `<svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"><path d="${gauche ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`;
@@ -66,6 +68,7 @@
 .cb-io b{display:block;font-size:15px;font-weight:600}.cb-io em{font-style:normal;font-size:13px;color:var(--cb-e2)}
 .cb-men{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:500;margin:0}.cb-men svg{color:var(--cb-d)}
 .cb-petit{font-size:12px;color:var(--cb-e2);margin:0}
+.cb-vers{display:flex;justify-content:space-between;gap:12px;margin:-4px 0 0;font-size:13px;color:var(--cb-e2)}.cb-vers b{color:var(--cb-e);font-weight:600}
 .cb-liste summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--cb-e);min-height:32px;display:flex;align-items:center}
 .cb-liste ul{list-style:none;margin:6px 0 0;padding:0}
 .cb-liste li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--cb-f);font-size:13px}
@@ -133,10 +136,15 @@
 
   function fiche(l, s) {
     if (!s) return '<p class="vide">Touchez une réservation pour voir sa fiche.</p>';
-    const p = prix(s), ha = heure(l.heures?.arrivee), hd = heure(l.heures?.depart);
+    const ha = heure(l.heures?.arrivee), hd = heure(l.heures?.depart);
     const nom = s.nom || `Voyageur ${s.plateforme || ''}`.trim();
+    const pv = montant(s.prix, s.devise), vs = montant(s.versement, s.devise), proprio = etat.espace === 'proprio';
+    const p = proprio ? (vs || pv) : pv;
+    const legende = proprio && vs ? `versé par ${s.plateforme || 'la plateforme'}` : 'payé par le voyageur';
+    const ligne = proprio ? (vs && pv ? ['Payé par le voyageur', pv] : null) : (vs ? ['Versement au propriétaire', vs] : null);
     return `<div class="cb-haut"><div><span class="cb-plat">${esc(s.plateforme || 'Réservation')} · ${nuits(s)} nuit${nuits(s) > 1 ? 's' : ''}</span><h3>${esc(nom)}</h3></div>
-      ${p ? `<div class="cb-prix">${esc(p)}<small>payé par le voyageur</small></div>` : ''}</div>
+      ${p ? `<div class="cb-prix">${esc(p)}<small>${esc(legende)}</small></div>` : ''}</div>
+      ${ligne ? `<p class="cb-vers"><span>${esc(ligne[0])}</span><b>${esc(ligne[1])}</b></p>` : ''}
       <div class="cb-io"><div><small>Arrivée</small><b>${esc(court(s.arrivee))}</b>${ha ? `<em>dès ${ha}</em>` : ''}</div><div><small>Départ</small><b>${esc(court(s.depart))}</b>${hd ? `<em>avant ${hd}</em>` : ''}</div></div>
       <p class="cb-men">${balai}<span>Ménage ${esc(long(s.depart))}${hd ? ', après ' + hd : ''}</span></p>
       ${!s.nom && !p ? `<p class="cb-petit">${s.plateforme === 'Booking' ? 'Booking ne transmet ni nom ni prix par calendrier, et ne distingue pas un séjour d\'une date fermée.' : 'Nom et prix : transmis par la plateforme une fois reliée en direct à Beds24.'}</p>` : ''}`;
@@ -154,9 +162,9 @@
     const auj = iso(new Date());
     const titre = new Date(etat.an, etat.mois, 15).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
     const cartes = etat.logements.map((l, li) => {
-      const hs = [l.heures?.arrivee ? 'Arrivée dès ' + heure(l.heures.arrivee) : '', l.heures?.depart ? 'départ avant ' + heure(l.heures.depart) : ''].filter(Boolean).join(' · ');
+      const hs = [l.suivi ? 'Suivi par ' + l.suivi : '', l.heures?.arrivee ? 'Arrivée dès ' + heure(l.heures.arrivee) : '', l.heures?.depart ? 'départ avant ' + heure(l.heures.depart) : ''].filter(Boolean).join(' · ');
       const [sl, si] = String(etat.sel || '').split(':').map(Number);
-      return `<section class="cb-log"><header><b>${esc(l.nom)}</b>${hs ? `<span>${hs}</span>` : ''}</header>
+      return `<section class="cb-log"><header><b>${esc(l.nom)}</b>${hs ? `<span>${esc(hs)}</span>` : ''}</header>
         ${ligneAuj(l, auj)}
         <div>${grille(l, li)}</div>
         <div class="cb-fiche" id="cb-fiche-${li}" aria-live="polite">${fiche(l, sl === li ? l.resas[si] : null)}</div>
