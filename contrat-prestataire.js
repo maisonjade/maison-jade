@@ -1,11 +1,12 @@
 // Contrat d'accès à l'espace prestataire et mandat de facturation.
 // Texte validé par Mélanie le 6/12/2026 (décision d-contrat-prestataire-go-0612), repris tel quel du document
+// Version 2026-12-07 : article 11 et « Acceptation en ligne » du Responsable juridique (jur-it-trous-contrat-presta-0712).
 // du Responsable juridique « Espace prestataire de ménage : 4 textes juridiques », partie 1.
 // NE PAS MODIFIER CE TEXTE ICI SANS NOUVELLE VERSION : changer VERSION, l'acceptation est alors redemandée.
 // Les crochets [nom ou dénomination], [entrepreneur individuel / forme de la société], [numéro], [adresse] et [date]
 // sont remplis automatiquement à l'affichage à partir de la fiche du prestataire.
 (function () {
-  const VERSION = '2026-12-06';
+  const VERSION = '2026-12-07';
   const BLOCS = [
 [
 "titre",
@@ -207,18 +208,13 @@
 "p",
 "Le contrat est conclu pour une durée indéterminée. Chaque partie peut y mettre fin à tout moment par écrit, avec un préavis de 15 jours. Les ménages acceptés avant la fin du préavis sont réalisés, facturés et payés dans les conditions du contrat. Maison Jayla peut suspendre immédiatement l'accès du Prestataire en cas de document expiré, de faute grave ou de manquement à la confidentialité."
 ],
-[
-"art",
-"Article 11. Droit applicable"
-],
-[
-"p",
-"Le contrat est soumis au droit français. [Tribunal compétent : à compléter.]"
-],
-[
-"p",
-"Fait le [date], en deux exemplaires. Signatures."
-]
+["art", "Article 11. Droit applicable et tribunal compétent"],
+["p", "Le contrat est soumis au droit français."],
+["p", "En cas de désaccord, les parties cherchent d'abord une solution amiable. À défaut d'accord dans un délai de trente jours, tout litige relatif à la formation, à l'exécution ou à la fin du contrat est porté devant les juridictions françaises. Le tribunal compétent est celui du lieu où le Prestataire a son siège ou l'adresse de son entreprise."],
+["art", "Acceptation en ligne"],
+["p", "Le Prestataire accepte le présent contrat en ligne, depuis son espace, après l'avoir lu en entier. Il coche la case « J'ai lu et j'accepte le contrat d'accès à l'espace prestataire et le mandat de facturation », puis clique sur « Accepter le contrat ». Cette acceptation vaut signature du Prestataire. Maison Jayla est engagée par la mise à disposition du contrat dans cet espace."],
+["p", "Maison Jayla enregistre la date et l'heure de l'acceptation, la version du contrat et l'empreinte numérique du texte accepté. Les parties conviennent que cet enregistrement fait preuve de l'acceptation et du contenu du contrat, sauf preuve contraire."],
+["p", "Le contrat accepté reste consultable et téléchargeable dans l'espace du Prestataire pendant toute sa durée."]
 ];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // Empreinte du modèle (avant remplissage) : prouve quel texte a été accepté.
@@ -227,7 +223,8 @@
     const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
     return Array.from(new Uint8Array(h)).map((x) => x.toString(16).padStart(2, '0')).join('');
   }
-  function html(f, quand) {
+  // acc = { accepte_le, version, empreinte } quand le contrat est accepté : ligne d'acceptation en bas (texte du juridique).
+  function html(f, quand, acc) {
     f = f || {};
     const champ = (v, defaut) => v ? `<b>${esc(v)}</b>` : `<b class="ct-manque">${esc(defaut)}</b>`;
     const statut = f.forme ? f.forme : '';
@@ -238,12 +235,15 @@
       if (t === 'p' && txt.startsWith('et [nom ou dénomination]')) {
         s = `et ${champ(f.entreprise || f.nom, '[nom ou dénomination]')}, ${champ(statut, '[entrepreneur individuel / forme de la société]')}, SIRET ${champ(f.siret, '[numéro]')}, ${champ(f.adresse, '[adresse]')}, ci-après « le Prestataire ».`;
       }
-      if (txt.startsWith('Fait le [date]')) s = esc(txt.replace('[date]', date));
       if (t === 'li' && !liste) { h += '<ul>'; liste = true; }
       if (t !== 'li' && liste) { h += '</ul>'; liste = false; }
       h += t === 'titre' ? `<h2 class="ct-titre">${s}</h2>` : t === 'art' ? `<h3>${s}</h3>` : t === 'li' ? `<li>${s}</li>` : `<p>${s}</p>`;
     }
     if (liste) h += '</ul>';
+    if (acc && acc.accepte_le) {
+      const d = new Date(acc.accepte_le), tz = { timeZone: 'Europe/Paris' };
+      h += `<p class="ct-accepte"><b>Accepté en ligne le ${esc(d.toLocaleDateString('fr-FR', { ...tz, day: 'numeric', month: 'long', year: 'numeric' }))} à ${esc(d.toLocaleTimeString('fr-FR', { ...tz, hour: '2-digit', minute: '2-digit' }))} (heure de Paris) par ${esc(f.entreprise || f.nom || '')}, SIRET ${esc(f.siret || '')}. Version ${esc(acc.version)}. Empreinte : ${esc(acc.empreinte || '')}.</b></p>`;
+    }
     return h;
   }
   // Champs nécessaires avant de pouvoir accepter.
