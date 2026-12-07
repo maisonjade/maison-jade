@@ -36,7 +36,7 @@ function simuler(role) {
 const PAGES = [
   { page: 'index.html', role: 'admin' }, { page: 'cohote.html', role: 'cohote' }, { page: 'proprio.html', role: 'proprio' },
   { page: 'prestataire.html', role: 'prestataire' }, { page: 'facture.html?id=00000000-0000-0000-0000-000000000000', role: 'proprio' },
-  { page: 'avis-valeur.html', role: 'cohote' }, { page: 'rapport-menage.html', role: 'cohote' },
+  { page: 'avis-valeur.html', role: 'cohote' }, { page: 'rapport-menage.html', role: 'cohote' }, { page: 'releve-frais.html', role: 'proprio' },
 ];
 
 (async () => {
