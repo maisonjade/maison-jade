@@ -238,7 +238,8 @@ function msgErreur(e) {
   if (/Invalid login/i.test(m)) return 'E-mail ou mot de passe incorrect.';
   if (/Email not confirmed/i.test(m)) return 'Confirmez d\'abord votre e-mail (lien reçu par e-mail).';
   if (/already registered/i.test(m)) return 'Un compte existe déjà avec cet e-mail : connectez-vous.';
-  return m.replace(/^.*?:\s*/, '') || 'Une erreur est survenue.';
+  // Messages de la base en français (ils contiennent « : ») : on ne retire qu'un préfixe technique éventuel.
+  return m.replace(/^(ERROR|Error|P0001)\s*:\s*/, '') || 'Une erreur est survenue.';
 }
 
 // ── Connexion ──
@@ -297,7 +298,7 @@ async function charger() {
     sb.rpc('mes_prestations', { p_depuis: auj() }),
     sb.from('prestataire_documents').select('id, type, statut, motif, created_at, date_document, expire_le').order('created_at', { ascending: false }),
     sb.from('prestataire_contrats').select('version, accepte_le').order('accepte_le', { ascending: false }).limit(1),
-    sb.from('factures_prestataire').select('id, numero, date_emission, date_prestation, montant_ttc, devise, statut, client').order('date_emission', { ascending: false }).limit(100),
+    sb.from('factures_prestataire').select('id, numero, date_emission, date_prestation, montant_ttc, devise, statut, client, accepte_le, acceptation, contestation').order('date_emission', { ascending: false }).limit(100),
     sb.rpc('mes_occupations'),
   ]);
   occupations = (oc && oc.data) || [];
@@ -402,12 +403,18 @@ function rendrePlanning() {
   $('l-planning').innerHTML = html;
 }
 
+// Contrat, article 7.4 : chaque facture est acceptée (« J'accepte cette facture ») ou contestée par l'espace.
 function rendreFactures() {
-  const ST = { emise: ['Émise', 'p-fait'], payee: ['Payée', 'p-ok'], contestee: ['Contestée', 'p-ko'], annulee: ['Annulée', 'p-ko'] };
-  $('l-factures').innerHTML = factures.length ? factures.map((f) => `<div class="carte doc"><div>
+  const ST = { a_accepter: ['À accepter', 'p-ko'], emise: ['Acceptée', 'p-fait'], payee: ['Payée', 'p-ok'], contestee: ['Contestée', 'p-ko'], annulee: ['Annulée', 'p-ko'] };
+  $('l-factures').innerHTML = factures.length ? factures.map((f) => { const st = ST[f.statut] || [f.statut, 'p-fait'];
+    return `<div class="carte${f.statut === 'a_accepter' ? ' a-repondre' : ''}"><div class="doc" style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div>
       <div class="t">${esc(f.numero)} · ${esc(prixTxt(f.montant_ttc, f.devise))}</div>
-      <div class="s"><span class="pastille ${ST[f.statut][1]}">${ST[f.statut][0]}</span> Ménage du ${esc(new Date(f.date_prestation + 'T12:00:00').toLocaleDateString('fr-FR'))} · ${esc(f.client?.logement || '')}</div></div>
-      <a class="btn btn-ligne" style="flex:none" href="facture.html?id=${encodeURIComponent(f.id)}&espace=prestataire" target="_blank" rel="noopener">Voir</a></div>`).join('')
+      <div class="s"><span class="pastille ${st[1]}">${st[0]}</span> Ménage du ${esc(new Date(f.date_prestation + 'T12:00:00').toLocaleDateString('fr-FR'))} · ${esc(f.client?.logement || '')}</div>
+      ${f.accepte_le ? `<div class="s">Acceptée le ${esc(new Date(f.accepte_le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }))}${f.acceptation === 'tacite' ? ' (sans contestation sous 48 h)' : ''}</div>` : ''}
+      ${f.statut === 'contestee' && f.contestation ? `<div class="s">Votre remarque : ${esc(f.contestation)}</div>` : ''}</div>
+      <a class="btn btn-ligne" style="flex:none" href="facture.html?id=${encodeURIComponent(f.id)}&espace=prestataire" target="_blank" rel="noopener">Voir</a></div>
+      ${f.statut === 'a_accepter' ? `<p class="info" style="margin:8px 0 0">Vérifiez la facture établie à votre nom. Elle n'est transmise au propriétaire qu'après votre accord.</p>
+      <div class="actions"><button class="btn btn-ok" data-fact-ok="${esc(f.id)}">J'accepte cette facture</button><button class="btn btn-non" data-fact-non="${esc(f.id)}">Contester</button></div>` : ''}</div>`; }).join('')
     : '<div class="vide">Aucune facture pour le moment. Elle est éditée automatiquement quand votre rapport de ménage est validé.</div>';
 }
 
@@ -490,6 +497,15 @@ document.addEventListener('click', async (ev) => {
     toast('Ménage accepté. Merci !'); return charger();
   }
   if (ev.target.closest('[data-contrat-lire]')) return ouvrirContrat();
+  const fok = ev.target.closest('[data-fact-ok]');
+  if (fok) {
+    fok.disabled = true;
+    const { error } = await sb.rpc('accepter_facture', { p_id: fok.dataset.factOk });
+    if (error) { fok.disabled = false; return toast(msgErreur(error)); }
+    toast('Facture acceptée. Elle est transmise au propriétaire.'); return charger();
+  }
+  const fnon = ev.target.closest('[data-fact-non]');
+  if (fnon) return ouvrirContestation(fnon.dataset.factNon);
   const non = ev.target.closest('[data-non]');
   if (non) return ouvrirRefus(non.dataset.non);
   const r = ev.target.closest('[data-rapport]');
@@ -547,6 +563,28 @@ document.addEventListener('change', async (ev) => {
   if (error) return toast('Document envoyé mais non enregistré. Réessayez.');
   toast('Document déposé. Maison Jayla va le vérifier.'); charger();
 });
+
+function ouvrirContestation(id) {
+  $('zone-feuille').innerHTML = `<div class="voile" id="voile"><div class="feuille" role="dialog" aria-modal="true" aria-labelledby="t-contest">
+    <h1 id="t-contest" style="font-size:22px">Contester la facture</h1>
+    <p class="info" style="margin-bottom:12px">Maison Jayla corrige la facture ou l'annule. Elle n'est pas transmise au propriétaire en attendant.</p>
+    <label for="c-motif">Ce qui ne va pas</label>
+    <textarea class="champ" id="c-motif" rows="3" maxlength="500" placeholder="Ex. : le prix convenu était de 40 €"></textarea>
+    <div class="actions"><button class="btn btn-ligne" id="c-annuler">Annuler</button><button class="btn btn-non" id="c-ok">Contester</button></div>
+  </div></div>`;
+  const fermer = () => { $('zone-feuille').innerHTML = ''; };
+  $('c-annuler').onclick = fermer;
+  $('voile').addEventListener('click', (e) => { if (e.target.id === 'voile') fermer(); });
+  $('c-ok').onclick = async () => {
+    const m = $('c-motif').value.trim();
+    if (!m) return toast('Indiquez ce qui ne va pas sur la facture.');
+    $('c-ok').disabled = true;
+    const { error } = await sb.rpc('contester_facture', { p_id: id, p_motif: m });
+    fermer();
+    if (error) return toast(msgErreur(error));
+    toast('Contestation envoyée à Maison Jayla.'); charger();
+  };
+}
 
 function demanderDateUrssaf() {
   return new Promise((fin) => {

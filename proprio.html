@@ -348,6 +348,10 @@ html,body{height:100%;font-family:var(--mj-font-texte);background:var(--ivoire);
         </div>
       </div>
       <div class="card" style="margin-top:1rem">
+        <div class="card-hd"><span class="card-title">Règles du ménage</span></div>
+        <div class="card-body" id="regles-menage"></div>
+      </div>
+      <div class="card" style="margin-top:1rem">
         <div class="card-hd"><span class="card-title">Factures de ménage</span></div>
         <div class="card-body" id="factures-menage"></div>
       </div>
@@ -437,6 +441,7 @@ let proprioProfile = null;
 let biensDossiers = []; // dossiers assignés à ce propriétaire
 let selectedDossierId = null;
 let allFactures = [];
+let allPlafonds = [];
 let calDate = new Date();
 let allReservations = {}; // {dossierId: [...reservations]}
 let allMenages = [];
@@ -608,6 +613,8 @@ async function loadReservationsProprio() {
   // Factures émises au nom des prestataires (06/12) : lecture seule, uniquement celles de mes logements (règles RLS).
   const { data: fact } = await sb.from('factures_prestataire').select('id, numero, dossier_id, date_prestation, montant_ttc, devise, statut, emetteur').order('date_emission', { ascending: false });
   allFactures = fact || [];
+  const { data: plaf } = await sb.from('plafonds_menage').select('dossier_id, plafond, devise');
+  allPlafonds = plaf || [];
 
   if (e1 || e2) toast('⚠️ Problème de connexion — planning/ménages peut-être incomplets.', 5000);
 }
@@ -787,7 +794,7 @@ function renderFacturesProprio() {
   const el = document.getElementById('factures-menage'); if (!el) return;
   const f = allFactures.filter(x => String(x.dossier_id) === String(selectedDossierId));
   const SYMB = { EUR: '€', USD: '$', GBP: '£' };
-  const ST = { emise: 'À régler', payee: 'Payée', contestee: 'Contestée', annulee: 'Annulée' };
+  const ST = { emise: 'À régler', payee: 'Payée', contestee: 'Contestée', annulee: 'Annulée' }; // seules les factures acceptées par le prestataire sont visibles ici
   el.innerHTML = f.length ? f.map(x => `<div class="menage-row"><div>
       <div class="menage-date">${esc(x.numero)} · ${Number(x.montant_ttc).toLocaleString('fr-FR', { minimumFractionDigits: 2 })} ${SYMB[x.devise] || esc(x.devise)}</div>
       <div class="menage-info">${esc((x.emetteur || {}).entreprise || (x.emetteur || {}).nom || '')} · ménage du ${new Date(x.date_prestation + 'T12:00:00').toLocaleDateString('fr-FR')} · ${ST[x.statut] || ''}</div></div>
@@ -795,8 +802,33 @@ function renderFacturesProprio() {
     : '<div class="empty">Aucune facture de ménage pour ce logement.</div>';
 }
 
+// Contrat propriétaire, article 7, suite du paragraphe « Le ménage. » (texte validé par Mélanie le 6/12, tel quel)
+// et ligne de l'annexe 1 « Prix maximal d'un ménage, hors frais d'intermédiation ».
+const CLAUSE_MENAGE = [
+  "Le prix plafond du ménage. Le Propriétaire fixe, pour le Logement, le prix maximal d'un ménage. Ce plafond figure dans la feuille de réglages (annexe 1). Le Propriétaire accepte par avance tout ménage dont le prix est inférieur ou égal à ce plafond. Aucun ménage n'est facturé au-delà sans son accord écrit préalable. Il peut modifier le plafond à tout moment par écrit ; le changement s'applique sous 7 jours, aux ménages commandés ensuite.",
+  "Les prestataires de ménage. Le ménage est réalisé par un prestataire indépendant, dont Maison Jayla a vérifié l'immatriculation, l'attestation Urssaf et l'assurance. Chaque ménage est une prestation fournie directement au Propriétaire par ce prestataire, au prix que celui-ci fixe dans la limite du plafond. Maison Jayla n'achète pas ces prestations et ne les revend pas. Le Propriétaire peut refuser un prestataire à tout moment par écrit.",
+  "La facture du ménage. Après chaque ménage, le Propriétaire reçoit dans son espace en ligne une facture établie au nom du prestataire. Maison Jayla l'établit matériellement, au nom et pour le compte du prestataire, qui l'a acceptée.",
+  "Le paiement du ménage. Le Propriétaire règle chaque facture par prélèvement SEPA au profit du prestataire. À cette fin, il signe en ligne, pour chaque prestataire attaché au Logement, un mandat de prélèvement recueilli par le prestataire de services de paiement Stripe. L'avis de prélèvement lui est adressé avec la facture ; le prélèvement est présenté au plus tôt deux jours après. Le Propriétaire conserve les droits de contestation et de remboursement que la réglementation lui reconnaît auprès de sa banque. Il peut retirer un mandat à tout moment ; il règle alors les factures du prestataire par virement, directement sur le compte de celui-ci.",
+  "Les frais d'intermédiation. Pour chaque ménage réglé par ce prélèvement, le Propriétaire doit à Maison Jayla des frais d'intermédiation égaux à 3 % du prix du ménage, avec un minimum de 0,99 € par ménage. Ils rémunèrent la mise en relation avec le prestataire, l'établissement de la facture et l'organisation du paiement. Ils s'ajoutent au prix du ménage et ne sont pas compris dans le plafond. Le Propriétaire accepte qu'ils soient prélevés en même temps que le ménage, par le même prélèvement : l'avis de prélèvement distingue le prix du ménage, qui revient au prestataire, et les frais d'intermédiation, que Stripe verse directement à Maison Jayla. Ces frais figurent sur le relevé mensuel, ménage par ménage, et Maison Jayla en établit chaque mois une facture récapitulative. Lorsqu'un ménage est remboursé au Propriétaire, les frais correspondants le sont aussi.",
+  "Aucun encaissement du prix du ménage par Maison Jayla. Maison Jayla n'est ni le créancier ni le bénéficiaire du prix du ménage. Elle ne reçoit, ne détient et n'avance aucune somme due au prestataire, et ne garantit pas le paiement. Elle ne perçoit que ses frais d'intermédiation. Ni le prix du ménage ni ces frais ne se compensent avec les honoraires, qui font l'objet du mandat de prélèvement de l'annexe 2.",
+  "Les désaccords sur un ménage. Le prestataire répond de son travail ; Maison Jayla répond de la coordination des interventions (article 9). Un désaccord sur une facture de ménage se règle entre le Propriétaire et le prestataire ; Maison Jayla transmet les éléments dont elle dispose.",
+];
+function renderReglesMenage() {
+  const el = document.getElementById('regles-menage'); if (!el) return;
+  const pf = allPlafonds.find(x => String(x.dossier_id) === String(selectedDossierId));
+  const SYMB = { EUR: '€', USD: '$', GBP: '£' };
+  const montant = v => Number(v).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' ' + (SYMB[pf.devise] || esc(pf.devise || '€'));
+  el.innerHTML = `<div class="menage-row"><div><div class="menage-date">Prix maximal d'un ménage, hors frais d'intermédiation</div>
+      <div class="menage-info">${pf ? 'Fixé dans votre feuille de réglages (annexe 1).' : 'À fixer avec Maison Jayla dans votre feuille de réglages (annexe 1).'}</div></div>
+      <span class="badge badge-valide" style="white-space:nowrap">${pf ? esc(montant(pf.plafond)) : '—'}</span></div>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;color:var(--bordeaux,#542C35);padding:6px 0">Ce que prévoit votre contrat pour le ménage (article 7)</summary>
+      ${CLAUSE_MENAGE.map(p => { const i = p.indexOf('. '); return `<p style="font-size:13px;line-height:1.55;margin:8px 0"><b>${esc(p.slice(0, i + 1))}</b>${esc(p.slice(i + 1))}</p>`; }).join('')}
+    </details>`;
+}
+
 function renderMenagesProprio() {
   renderFacturesProprio();
+  renderReglesMenage();
   const el = document.getElementById('menages-list');
   const filter = document.getElementById('menage-filter').value;
   let m = allMenages.filter(men => String(men.dossier_id) === String(selectedDossierId));
