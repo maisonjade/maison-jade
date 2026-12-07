@@ -63,7 +63,7 @@
         .in('dossier_id', ids).gte('date', auj).order('date') : Promise.resolve({ data: [] }),
       ctx.admin ? sb.from('prestataire_documents').select('id, prestataire_id, type, chemin, statut, motif, created_at, date_document, expire_le, verifie_le').order('created_at', { ascending: false }) : Promise.resolve({ data: [] }),
       sb.from('plafonds_menage').select('dossier_id, plafond, devise'),
-      sb.from('factures_prestataire').select('id, numero, dossier_id, date_prestation, montant_ttc, devise, statut, emetteur').order('date_emission', { ascending: false }).limit(30),
+      sb.from('factures_prestataire').select('id, numero, dossier_id, date_prestation, montant_ttc, devise, statut, emetteur, contestation, acceptation').order('date_emission', { ascending: false }).limit(30),
     ]);
     if (p.error || a.error || m.error) { zone.innerHTML = '<div class="pr-v">Prestataires indisponibles pour le moment (mise à jour de la base en attente).</div>'; return; }
     Object.assign(ctx, { prest: p.data || [], attitres: a.data || [], menages: (m.data || []).filter(x => !x.annule), docs: d.data || [], liste, plafonds: pl.data || [], factures: fa.data || [] });
@@ -150,8 +150,11 @@
 
     h += '<h2>Factures des prestataires</h2>';
     h += ctx.factures.length ? ctx.factures.map(f => `<div class="pr-c"><div><h3>${esc(f.numero)} · ${esc(euros(f.montant_ttc, f.devise))}</h3>
-        <p>${esc((f.emetteur || {}).entreprise || (f.emetteur || {}).nom || '')} · ${esc(nomBien(f.dossier_id))} · ménage du ${esc(fr(f.date_prestation))}</p></div>
-        <div class="pr-a"><a class="btn btn-outline btn-sm" href="facture.html?id=${encodeURIComponent(f.id)}&espace=${ctx.espace}" target="_blank" rel="noopener">Voir</a></div></div>`).join('')
+        <p>${esc((f.emetteur || {}).entreprise || (f.emetteur || {}).nom || '')} · ${esc(nomBien(f.dossier_id))} · ménage du ${esc(fr(f.date_prestation))}
+          · <span class="pr-b ${{ a_accepter: '', emise: 'ok', payee: 'ok', contestee: 'ko', annulee: 'ko' }[f.statut] || ''}">${{ a_accepter: 'À accepter par le prestataire', emise: 'Acceptée' + (f.acceptation === 'tacite' ? ' (tacite)' : ''), payee: 'Payée', contestee: 'Contestée', annulee: 'Annulée' }[f.statut] || esc(f.statut)}</span></p>
+        ${f.statut === 'contestee' && f.contestation ? `<p>Motif du prestataire : ${esc(f.contestation)}</p>` : ''}</div>
+        <div class="pr-a"><a class="btn btn-outline btn-sm" href="facture.html?id=${encodeURIComponent(f.id)}&espace=${ctx.espace}" target="_blank" rel="noopener">Voir</a>
+        ${ctx.admin && f.statut === 'contestee' ? `<button class="btn btn-outline btn-sm" data-pr-fannule="${esc(f.id)}">Annuler la facture</button>` : ''}</div></div>`).join('')
       : '<div class="pr-v">Aucune facture. Elle est éditée automatiquement au nom du prestataire quand le rapport de ménage est validé.</div>';
 
     h += '<h2>Annuaire des prestataires</h2>';
@@ -173,7 +176,7 @@
           <input name="siret" inputmode="numeric" placeholder="SIRET (14 chiffres)" maxlength="17" aria-label="SIRET">
         </div>
         <div class="pr-a" style="justify-content:space-between"><span class="pr-m" id="pr-msg" role="status"></span><button class="btn btn-primary btn-sm" type="submit">Inscrire</button></div>
-        <p>Le prestataire reçoit aussitôt un e-mail d'invitation : il choisit son mot de passe puis dépose ses 4 documents. La direction valide, puis il apparaît dans l'annuaire.</p>
+        <p>Le prestataire reçoit aussitôt un e-mail d'invitation : il choisit son mot de passe puis dépose ses 3 documents et accepte son contrat. La direction valide, puis il apparaît dans l'annuaire.</p>
       </form>`;
     z.innerHTML = h + '</div>';
   }
@@ -241,6 +244,9 @@
     if (b.dataset.prVal) return agir(() => sb.from('prestataires').update({ statut: 'valide', motif: null, valide_le: new Date().toISOString() }).eq('id', b.dataset.prVal));
     if (b.dataset.prSus) { if (!confirm('Suspendre ce prestataire ? Il ne recevra plus de ménages.')) return; return agir(() => sb.from('prestataires').update({ statut: 'suspendu' }).eq('id', b.dataset.prSus)); }
     if (b.dataset.prRef) { const m = prompt('Motif du refus (visible par le prestataire) :'); if (m === null) return; return agir(() => sb.from('prestataires').update({ statut: 'refuse', motif: m.slice(0, 500) }).eq('id', b.dataset.prRef)); }
+    // Contrat, article 7.5 : une facture contestée est corrigée ou annulée par Maison Jayla.
+    if (b.dataset.prFannule) { if (!confirm('Annuler cette facture ? Le numéro reste dans la série, marqué « annulée ».')) return;
+      return agir(() => sb.from('factures_prestataire').update({ statut: 'annulee' }).eq('id', b.dataset.prFannule)); }
     if (b.dataset.prDok) {
       // Attestation Urssaf : authenticité contrôlée avec le code de vérification imprimé, sur urssaf.fr (date du contrôle gardée).
       if (b.dataset.prType === 'urssaf' && !confirm("Avez-vous contrôlé l'authenticité de l'attestation avec son code de vérification sur urssaf.fr ?")) return;

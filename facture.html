@@ -63,7 +63,7 @@ async function afficher() {
   document.title = `Facture ${f.numero} · ${e.entreprise || e.nom}`;
   z.innerHTML = `<article class="feuille">
     <div class="tete"><div><h1>Facture</h1><div class="num">N° ${esc(f.numero)}</div></div>
-      <div style="text-align:right"><div>Date d'émission : <b>${esc(d(f.date_emission))}</b></div><div class="num">${f.statut === 'annulee' ? '<b style="color:#A33A2E">ANNULÉE</b>' : f.statut === 'payee' ? 'Payée' : ''}</div></div></div>
+      <div style="text-align:right"><div>Date d'émission : <b>${esc(d(f.date_emission))}</b></div><div class="num">${f.statut === 'annulee' ? '<b style="color:#A33A2E">ANNULÉE</b>' : f.statut === 'payee' ? 'Payée' : f.statut === 'a_accepter' ? 'En attente d\'acceptation par le prestataire' : f.statut === 'contestee' ? '<b style="color:#A33A2E">Contestée par le prestataire</b>' : ''}</div></div></div>
     <div class="blocs">
       <div class="bloc"><h2>Prestataire</h2>
         <div><b>${esc(e.entreprise || e.nom)}</b></div>${e.entreprise ? `<div>${esc(e.nom)}</div>` : ''}
