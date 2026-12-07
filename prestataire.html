@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="calendrier-bandes.js"></script>
+<script src="contrat-prestataire.js"></script>
 <link rel="stylesheet" href="charte.css">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -51,6 +52,12 @@ h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mj-t
 .bandeau{border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px;line-height:1.45}
 .bandeau.attente{background:#F5EDE3;border:1px solid #DCC6A6;color:#5E4526}
 .bandeau.ko{background:#FBEDEB;border:1px solid #E5B9B3;color:#7A2A20}
+.contrat{font-size:14px;line-height:1.55;color:var(--mj-texte)}
+.contrat .ct-titre{font-family:var(--mj-font-titre);font-weight:500;font-size:22px;color:var(--mj-bordeaux);margin:0 0 12px;letter-spacing:0;text-transform:none}
+.contrat h3{font-size:15px;color:var(--mj-bordeaux);margin:16px 0 6px}
+.contrat p{margin:0 0 8px}.contrat ul{margin:0 0 8px 20px}.contrat li{margin-bottom:4px}
+.ct-manque{color:#A33A2E}
+.notice{font-size:13px;line-height:1.5;color:var(--mj-texte-2)}.notice p{margin:0 0 8px}.notice summary{cursor:pointer;font-weight:600;color:var(--mj-bordeaux);padding:4px 0;min-height:44px;display:flex;align-items:center}
 .carte{background:var(--mj-ivoire-clair);border:1px solid var(--mj-filet);border-radius:14px;padding:14px;margin-bottom:12px}
 .carte.a-repondre{border-color:var(--mj-bordeaux);box-shadow:0 0 0 1px var(--mj-bordeaux) inset}
 .ligne1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -156,10 +163,24 @@ nav.bas button[aria-current=page]{color:var(--mj-bordeaux);font-weight:600}
     <div id="v-documents" class="cache">
       <h1>Mes documents</h1>
       <p class="info" style="margin-bottom:14px">PDF ou photo, 5 Mo maximum. La direction Maison Jayla vérifie chaque document.</p>
+      <details class="carte notice" id="notice-rgpd"></details>
       <div id="l-docs"></div>
+      <h2>Mon contrat</h2>
+      <div id="l-contrat"></div>
       <h2>Mes informations de facturation</h2>
       <form class="carte" id="f-fiche" novalidate>
         <p class="info" style="margin:0 0 12px">Elles figurent sur les factures éditées à votre nom après chaque ménage.</p>
+        <label for="fi-forme">Statut</label>
+        <select class="champ" id="fi-forme">
+          <option value="">Choisir…</option>
+          <option value="entrepreneur individuel (EI)">Entrepreneur individuel, micro-entrepreneur (EI)</option>
+          <option value="EURL">Société : EURL</option>
+          <option value="SARL">Société : SARL</option>
+          <option value="SASU">Société : SASU</option>
+          <option value="SAS">Société : SAS</option>
+        </select>
+        <label for="fi-siret">Numéro SIRET</label>
+        <input class="champ" id="fi-siret" inputmode="numeric" maxlength="17" autocomplete="off" placeholder="14 chiffres">
         <label for="fi-adresse">Adresse de l'entreprise</label>
         <input class="champ" id="fi-adresse" maxlength="300" autocomplete="street-address">
         <label for="fi-tel">Téléphone</label>
@@ -211,6 +232,7 @@ function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&am
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.remove('cache'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add('cache'), 3500); }
 const fmtJour = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 const auj = () => new Date().toISOString().slice(0, 10);
+const fr = (d) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 function msgErreur(e) {
   const m = String(e?.message || e || '');
   if (/Invalid login/i.test(m)) return 'E-mail ou mot de passe incorrect.';
@@ -254,7 +276,7 @@ sb.auth.onAuthStateChange((ev) => { if (ev === 'PASSWORD_RECOVERY') { modeRecup 
 function afficherConnexion(m) { $('ecran-app').classList.add('cache'); $('ecran-connexion').classList.remove('cache'); mode(m || 'connexion'); }
 
 // ── Données ──
-let fiche = null, missions = [], docs = [], factures = [], occupations = [];
+let fiche = null, missions = [], docs = [], factures = [], occupations = [], contrat = null;
 const SYM = { EUR: '€', USD: '$', GBP: '£' };
 const prixTxt = (v, dev) => v == null ? '' : Number(v).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' ' + (SYM[dev] || dev || '€');
 
@@ -270,27 +292,42 @@ async function demarrer() {
 }
 
 async function charger() {
-  const [f, m, d, fa, oc] = await Promise.all([
-    sb.from('prestataires').select('id, nom, entreprise, statut, motif, adresse, telephone, tva_franchise, taux_tva').maybeSingle(),
+  const [f, m, d, ct, fa, oc] = await Promise.all([
+    sb.from('prestataires').select('id, nom, entreprise, statut, motif, adresse, telephone, tva_franchise, taux_tva, siret, forme').maybeSingle(),
     sb.rpc('mes_prestations', { p_depuis: auj() }),
-    sb.from('prestataire_documents').select('id, type, statut, motif, created_at').order('created_at', { ascending: false }),
+    sb.from('prestataire_documents').select('id, type, statut, motif, created_at, date_document, expire_le').order('created_at', { ascending: false }),
+    sb.from('prestataire_contrats').select('version, accepte_le').order('accepte_le', { ascending: false }).limit(1),
     sb.from('factures_prestataire').select('id, numero, date_emission, date_prestation, montant_ttc, devise, statut, client').order('date_emission', { ascending: false }).limit(100),
     sb.rpc('mes_occupations'),
   ]);
   occupations = (oc && oc.data) || [];
   if (f.error || m.error) { toast('Chargement impossible. Réessayez.'); return; }
   fiche = f.data; missions = m.data || []; docs = d.data || []; factures = fa.data || [];
+  contrat = (ct && ct.data && ct.data[0]) || null;
   $('qui-nom').textContent = fiche?.entreprise || fiche?.nom || '';
-  rendreFiche(); rendreMissions(); rendrePlanning(); rendreDocs(); rendreFactures();
-  if (fiche) { $('fi-adresse').value = fiche.adresse || ''; $('fi-tel').value = fiche.telephone || ''; $('fi-tva').value = fiche.tva_franchise ? 'franchise' : String(Number(fiche.taux_tva) || 20); }
+  rendreFiche(); rendreMissions(); rendrePlanning(); rendreDocs(); rendreContrat(); rendreFactures();
+  if (fiche) { $('fi-forme').value = fiche.forme || ''; $('fi-siret').value = fiche.siret || ''; $('fi-adresse').value = fiche.adresse || ''; $('fi-tel').value = fiche.telephone || ''; $('fi-tva').value = fiche.tva_franchise ? 'franchise' : String(Number(fiche.taux_tva) || 20); }
 }
 
+const contratOk = () => !!(contrat && contrat.version === window.MJContratPrestataire.VERSION);
+const urssafActuelle = () => docs.find((x) => x.type === 'urssaf' && x.statut !== 'refuse');
+const joursAvant = (iso) => Math.round((new Date(iso + 'T12:00:00') - new Date(auj() + 'T12:00:00')) / 864e5);
 function rendreFiche() {
   const b = $('bandeau-fiche');
-  if (!fiche || fiche.statut === 'valide') { b.innerHTML = ''; return; }
+  let extra = '';
+  if (fiche && fiche.statut !== 'refuse' && fiche.statut !== 'suspendu') {
+    if (!contratOk()) extra += `<div class="bandeau attente"><b>Votre contrat est à accepter</b> avant votre premier ménage.<button type="button" class="btn btn-plein" style="margin-top:10px" data-contrat-lire>Lire et accepter le contrat</button></div>`;
+    const u = urssafActuelle();
+    if (u && u.expire_le) {
+      const j = joursAvant(u.expire_le);
+      if (j < 0) extra += `<div class="bandeau ko">Votre attestation Urssaf a expiré le ${esc(fr(u.expire_le))}. Aucun ménage ne peut vous être proposé : déposez-en une nouvelle (onglet Documents).</div>`;
+      else if (j <= 30) extra += `<div class="bandeau attente">Votre attestation Urssaf expire le ${esc(fr(u.expire_le))}. Déposez-en une nouvelle avant cette date (onglet Documents).</div>`;
+    }
+  }
+  if (!fiche || fiche.statut === 'valide') { b.innerHTML = extra; return; }
   if (fiche.statut === 'en_attente') {
     const manquants = TYPES.filter((t) => !docs.some((x) => x.type === t.cle && x.statut !== 'refuse')).length;
-    b.innerHTML = `<div class="bandeau attente">Votre inscription est en cours de vérification par Maison Jayla.${manquants ? ` Il manque <b>${manquants} document${manquants > 1 ? 's' : ''}</b> : onglet Documents.` : ' Tous vos documents sont déposés.'}</div>`;
+    b.innerHTML = extra + `<div class="bandeau attente">Votre inscription est en cours de vérification par Maison Jayla.${manquants ? ` Il manque <b>${manquants} document${manquants > 1 ? 's' : ''}</b> : onglet Documents.` : ' Tous vos documents sont déposés.'}</div>`;
   } else {
     b.innerHTML = `<div class="bandeau ko">Votre compte est ${fiche.statut === 'suspendu' ? 'suspendu' : 'refusé'}.${fiche.motif ? ' Motif : ' + esc(fiche.motif) : ''} Contactez votre co-hôte.</div>`;
   }
@@ -377,7 +414,7 @@ function rendreFactures() {
 $('f-fiche').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const t = $('fi-tva').value;
-  const { error } = await sb.rpc('maj_ma_fiche', { p_adresse: $('fi-adresse').value, p_tva_franchise: t === 'franchise', p_taux: t === 'franchise' ? 0 : Number(t), p_telephone: $('fi-tel').value });
+  const { error } = await sb.rpc('maj_ma_fiche', { p_forme: $('fi-forme').value, p_siret: $('fi-siret').value.replace(/\s/g, ''), p_adresse: $('fi-adresse').value, p_tva_franchise: t === 'franchise', p_taux: t === 'franchise' ? 0 : Number(t), p_telephone: $('fi-tel').value });
   if (error) return toast(msgErreur(error));
   toast('Informations enregistrées.'); charger();
 });
@@ -386,12 +423,50 @@ const TYPES = [
   { cle: 'siret', nom: 'Extrait SIRET (avis INSEE ou Kbis)' },
   { cle: 'urssaf', nom: 'Attestation de vigilance URSSAF' },
   { cle: 'rc_pro', nom: 'Attestation RC professionnelle' },
-  { cle: 'rib', nom: 'RIB professionnel' },
 ];
+// Notice d'information (texte du Responsable juridique, validé par Mélanie le 6/12, partie 4).
+// Crochets remplis : contact, hébergeur et pays. Ligne « représentant dans l'Union » et « autres pays » laissées de côté
+// en attendant la décision de Mélanie et la confirmation du Responsable juridique.
+const NOTICE_RGPD = `<summary>Vos documents et vos données</summary>
+<p>Les documents que vous déposez ici sont reçus par MAISON J LTD (Maison Jayla), 7 Cochran Close, Crownhill, Milton Keynes, MK8 0AJ, Royaume-Uni, responsable du traitement. Contact : contact@maison-jayla.com.</p>
+<p>Pourquoi nous les demandons. Pour vérifier que votre entreprise est déclarée, à jour de ses cotisations et assurée avant de vous confier des ménages ; pour établir vos factures en votre nom ; pour suivre vos interventions et vos paiements. Ces traitements reposent sur le contrat que vous signez avec nous et sur notre intérêt légitime à ne travailler qu'avec des entreprises en règle.</p>
+<p>Ce qui est obligatoire. Le numéro SIRET, l'attestation Urssaf de moins de six mois et l'attestation d'assurance sont nécessaires : sans eux, aucun ménage ne peut vous être proposé. L'attestation Urssaf vous sera redemandée tous les six mois.</p>
+<p>Qui y a accès. La direction de Maison Jayla. Les co-hôtes voient votre nom, votre zone d'intervention et l'état de votre dossier, pas vos documents. Le propriétaire d'un logement où vous intervenez voit les informations qui figurent sur vos factures. Vos coordonnées bancaires ne nous sont pas transmises : vous les remettez directement à Stripe, qui traite vos paiements. Nos données sont hébergées par Supabase, en Allemagne (Union européenne).</p>
+<p>Combien de temps. Vos documents sont conservés pendant la durée de notre contrat, puis archivés cinq ans. Vos factures sont archivées dix ans. Un dossier non validé est supprimé au bout de trois mois.</p>
+<p>Hors de l'Union européenne. Maison Jayla est établie au Royaume-Uni, pays dont la Commission européenne reconnaît le niveau de protection des données.</p>
+<p>Vos droits. Vous pouvez demander l'accès à vos données, leur rectification, leur effacement, la limitation de leur traitement ou leur portabilité, et vous opposer aux traitements fondés sur notre intérêt légitime, en écrivant à contact@maison-jayla.com. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>`;
+function rendreContrat() {
+  const z = $('l-contrat'); if (!z) return;
+  z.innerHTML = contratOk()
+    ? `<div class="carte doc"><div><div class="t">Contrat d'accès à l'espace prestataire et mandat de facturation</div><div class="s"><span class="pastille p-ok">Accepté</span> le ${esc(new Date(contrat.accepte_le).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }))}</div></div><button type="button" class="btn btn-ligne" style="flex:none" data-contrat-lire>Relire</button></div>`
+    : `<div class="carte doc"><div><div class="t">Contrat d'accès à l'espace prestataire et mandat de facturation</div><div class="s"><span class="pastille p-ko">À accepter</span></div></div><button type="button" class="btn btn-plein" style="flex:none;width:auto" data-contrat-lire>Lire</button></div>`;
+}
+function ouvrirContrat() {
+  const C = window.MJContratPrestataire, ok = contratOk(), manque = C.manquants(fiche);
+  $('zone-feuille').innerHTML = `<div class="voile" id="voile"><div class="feuille" role="dialog" aria-modal="true" aria-label="Contrat" style="max-height:92vh;overflow:auto">
+    <div class="contrat">${C.html(fiche, ok ? new Date(contrat.accepte_le) : new Date())}</div>
+    ${ok ? '' : manque.length
+      ? `<p class="bandeau attente" style="margin-top:12px">Pour accepter, complétez d'abord dans l'onglet Documents, « Mes informations de facturation » : ${esc(manque.join(', '))}.</p>`
+      : `<label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0 10px;font-size:14px;color:var(--mj-texte)"><input type="checkbox" id="ct-coche" style="width:22px;height:22px;flex:none;margin-top:1px"> J'ai lu le contrat et j'en accepte les conditions, y compris le mandat de facturation (article 7).</label>`}
+    <div class="actions"><button class="btn btn-ligne" id="ct-fermer">Fermer</button>${ok || manque.length ? '' : '<button class="btn btn-plein" id="ct-ok" disabled>J\'accepte le contrat</button>'}</div>
+  </div></div>`;
+  const fermer = () => { $('zone-feuille').innerHTML = ''; };
+  $('ct-fermer').onclick = fermer;
+  $('voile').addEventListener('click', (e) => { if (e.target.id === 'voile') fermer(); });
+  if ($('ct-coche')) $('ct-coche').onchange = () => { $('ct-ok').disabled = !$('ct-coche').checked; };
+  if ($('ct-ok')) $('ct-ok').onclick = async () => {
+    $('ct-ok').disabled = true;
+    const { error } = await sb.rpc('accepter_contrat_prestataire', { p_version: C.VERSION, p_empreinte: await C.empreinte(), p_navigateur: navigator.userAgent.slice(0, 300) });
+    if (error) { $('ct-ok').disabled = false; return toast(msgErreur(error)); }
+    fermer(); toast('Contrat accepté. Merci !'); charger();
+  };
+}
 function rendreDocs() {
+  if (!$('notice-rgpd').innerHTML) $('notice-rgpd').innerHTML = NOTICE_RGPD;
   $('l-docs').innerHTML = TYPES.map((t) => {
     const d = docs.find((x) => x.type === t.cle);
-    const etat = !d ? 'Non déposé' : d.statut === 'valide' ? '' : d.statut === 'refuse' ? 'Refusé' + (d.motif ? ' : ' + d.motif : '') + '. Déposez-en un nouveau.' : 'Déposé le ' + new Date(d.created_at).toLocaleDateString('fr-FR') + ', en vérification';
+    const fin = d && d.expire_le ? (joursAvant(d.expire_le) < 0 ? ` Expirée le ${fr(d.expire_le)}.` : ` Valable jusqu'au ${fr(d.expire_le)}.`) : '';
+    const etat = !d ? 'Non déposé' : d.statut === 'valide' ? fin.trim() : d.statut === 'refuse' ? 'Refusé' + (d.motif ? ' : ' + d.motif : '') + '. Déposez-en un nouveau.' : 'Déposé le ' + new Date(d.created_at).toLocaleDateString('fr-FR') + ', en vérification';
     const p = !d ? '' : d.statut === 'valide' ? '<span class="pastille p-ok">Validé</span>' : d.statut === 'refuse' ? '<span class="pastille p-ko">Refusé</span>' : '<span class="pastille p-fait">En vérification</span>';
     return `<div class="carte doc"><div><div class="t">${esc(t.nom)}</div><div class="s">${p} ${esc(etat)}</div></div>
       <label class="btn btn-ligne" style="margin:0;flex:none">${d ? 'Remplacer' : 'Déposer'}<input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" data-doc="${t.cle}"></label></div>`;
@@ -414,6 +489,7 @@ document.addEventListener('click', async (ev) => {
     if (error) { ok.disabled = false; return toast(msgErreur(error)); }
     toast('Ménage accepté. Merci !'); return charger();
   }
+  if (ev.target.closest('[data-contrat-lire]')) return ouvrirContrat();
   const non = ev.target.closest('[data-non]');
   if (non) return ouvrirRefus(non.dataset.non);
   const r = ev.target.closest('[data-rapport]');
@@ -454,15 +530,45 @@ document.addEventListener('change', async (ev) => {
   if (f.size > 5 * 1024 * 1024) { inp.value = ''; return toast('Fichier trop lourd (5 Mo maximum).'); }
   const ext = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[f.type];
   if (!ext) { inp.value = ''; return toast('Format accepté : PDF, JPEG, PNG ou WebP.'); }
+  const type = inp.dataset.doc;
+  let dateDoc = null;
+  if (type === 'urssaf') {
+    // L'attestation doit dater de moins de six mois (contrat, article 3) : date demandée au dépôt.
+    dateDoc = await demanderDateUrssaf();
+    if (!dateDoc) { inp.value = ''; return; }
+  }
   toast('Envoi en cours…');
-  const chemin = `${fiche.id}/${inp.dataset.doc}-${Date.now()}.${ext}`;
+  const chemin = `${fiche.id}/${type}-${Date.now()}.${ext}`;
   const up = await sb.storage.from('prestataires-docs').upload(chemin, f, { contentType: f.type, upsert: false });
   if (up.error) { inp.value = ''; return toast('Envoi impossible. Réessayez.'); }
-  const { error } = await sb.from('prestataire_documents').insert({ prestataire_id: fiche.id, type: inp.dataset.doc, chemin });
+  const { error } = await sb.from('prestataire_documents').insert({ prestataire_id: fiche.id, type, chemin, date_document: dateDoc });
   inp.value = '';
+  if (error && /six mois|date/i.test(error.message || '')) return toast(error.message);
   if (error) return toast('Document envoyé mais non enregistré. Réessayez.');
   toast('Document déposé. Maison Jayla va le vérifier.'); charger();
 });
+
+function demanderDateUrssaf() {
+  return new Promise((fin) => {
+    const max = auj(), d = new Date(); d.setMonth(d.getMonth() - 6);
+    $('zone-feuille').innerHTML = `<div class="voile" id="voile"><div class="feuille" role="dialog" aria-modal="true" aria-labelledby="t-urssaf">
+      <h1 id="t-urssaf" style="font-size:22px">Date de l'attestation</h1>
+      <p class="info" style="margin-bottom:12px">Indiquez la date imprimée sur votre attestation de vigilance Urssaf. Elle doit dater de moins de six mois.</p>
+      <label for="u-date">Date de l'attestation</label>
+      <input class="champ" type="date" id="u-date" min="${d.toISOString().slice(0, 10)}" max="${max}">
+      <div class="actions"><button class="btn btn-ligne" id="u-annuler">Annuler</button><button class="btn btn-plein" id="u-ok">Continuer</button></div>
+    </div></div>`;
+    const fermer = (v) => { $('zone-feuille').innerHTML = ''; fin(v); };
+    $('u-annuler').onclick = () => fermer(null);
+    $('u-ok').onclick = () => {
+      const v = $('u-date').value;
+      if (!v) return toast('Indiquez la date de l\'attestation.');
+      if (v > max) return toast('La date ne peut pas être dans le futur.');
+      if (v < d.toISOString().slice(0, 10)) return toast('Cette attestation date de plus de six mois. Demandez-en une nouvelle sur urssaf.fr.');
+      fermer(v);
+    };
+  });
+}
 
 demarrer();
 </script>
