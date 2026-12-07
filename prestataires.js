@@ -6,7 +6,7 @@
 // Règle « sans réponse » (Mélanie, 05/12) : 24 h pour répondre ; si le ménage a lieu dans moins de 48 h, l'alerte est immédiate.
 (function (g) {
   const SEAU = 'prestataires-docs';
-  const DOCS = { siret: 'SIRET', urssaf: 'URSSAF', rc_pro: 'RC pro', rib: 'RIB' };
+  const DOCS = { siret: 'SIRET', urssaf: 'URSSAF', rc_pro: 'RC pro' }; // RIB retiré le 7/12 (minimisation : Stripe le recueille)
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fr = d => d ? new Date(String(d).slice(0, 10) + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
   const H = 3600e3;
@@ -61,7 +61,7 @@
       sb.from('logement_prestataire').select('dossier_id, prestataire_id, prix'),
       ids.length ? sb.from('menages_proprio').select('id, dossier_id, date, heure, statut, reponse, motif_refus, propose_le, prestataire_uuid, prestataire_nom, annule, source, cout')
         .in('dossier_id', ids).gte('date', auj).order('date') : Promise.resolve({ data: [] }),
-      ctx.admin ? sb.from('prestataire_documents').select('id, prestataire_id, type, chemin, statut, motif, created_at').order('created_at', { ascending: false }) : Promise.resolve({ data: [] }),
+      ctx.admin ? sb.from('prestataire_documents').select('id, prestataire_id, type, chemin, statut, motif, created_at, date_document, expire_le, verifie_le').order('created_at', { ascending: false }) : Promise.resolve({ data: [] }),
       sb.from('plafonds_menage').select('dossier_id, plafond, devise'),
       sb.from('factures_prestataire').select('id, numero, dossier_id, date_prestation, montant_ttc, devise, statut, emetteur').order('date_emission', { ascending: false }).limit(30),
     ]);
@@ -129,13 +129,23 @@
         const parType = Object.keys(DOCS).map(t => { const d = ds.find(x => x.type === t); return { t, d }; });
         const complet = parType.every(x => x.d && x.d.statut === 'valide');
         return `<div class="pr-c"><div><h3>${esc(p.entreprise || p.nom)}</h3><p>${esc(p.nom)} · ${esc(p.email)}${p.telephone ? ' · ' + esc(p.telephone) : ''}${p.siret ? ' · SIRET ' + esc(p.siret) : ''}</p></div>
-          <div class="pr-a"><button class="btn btn-primary btn-sm" data-pr-val="${esc(p.id)}" ${complet ? '' : 'disabled title="Validez d\'abord les 4 documents"'}>Valider</button>
+          <div class="pr-a"><button class="btn btn-primary btn-sm" data-pr-val="${esc(p.id)}" ${complet ? '' : 'disabled title="Validez d\'abord les 3 documents"'}>Valider</button>
           <button class="btn btn-outline btn-sm" data-pr-ref="${esc(p.id)}">Refuser</button></div>
           <div class="pr-docs">${parType.map(({ t, d }) => !d ? `<span class="pr-b ko">${DOCS[t]} manquant</span>`
             : `<span class="pr-b ${d.statut === 'valide' ? 'ok' : d.statut === 'refuse' ? 'ko' : ''}">${DOCS[t]}</span>
                <button class="btn btn-outline btn-sm" data-pr-voir="${esc(d.chemin)}">Voir</button>
-               ${d.statut === 'depose' ? `<button class="btn btn-outline btn-sm" data-pr-dok="${esc(d.id)}">OK</button><button class="btn btn-outline btn-sm" data-pr-dko="${esc(d.id)}">Refuser</button>` : ''}`).join(' ')}</div></div>`;
+               ${d.statut === 'depose' ? `<button class="btn btn-outline btn-sm" data-pr-dok="${esc(d.id)}" data-pr-type="${esc(d.type)}">OK</button><button class="btn btn-outline btn-sm" data-pr-dko="${esc(d.id)}">Refuser</button>` : ''}`).join(' ')}</div></div>`;
       }).join('');
+    }
+
+    // Nouveaux dépôts (attestation Urssaf tous les six mois, assurance à l'échéance) des prestataires déjà validés.
+    const aVerifier = ctx.admin ? ctx.docs.filter(d => d.statut === 'depose' && DOCS[d.type] && ctx.prest.some(p => p.id === d.prestataire_id && p.statut !== 'en_attente')) : [];
+    if (aVerifier.length) {
+      h += '<h2>Documents à vérifier</h2>';
+      h += aVerifier.map(d => { const p = ctx.prest.find(x => x.id === d.prestataire_id);
+        return `<div class="pr-c"><div><h3>${esc(p.entreprise || p.nom)} · ${DOCS[d.type]}</h3><p>Déposé le ${esc(fr(d.created_at.slice(0, 10)))}${d.date_document ? ' · attestation du ' + esc(fr(d.date_document)) : ''}</p></div>
+          <div class="pr-a"><button class="btn btn-outline btn-sm" data-pr-voir="${esc(d.chemin)}">Voir</button>
+          <button class="btn btn-outline btn-sm" data-pr-dok="${esc(d.id)}" data-pr-type="${esc(d.type)}">OK</button><button class="btn btn-outline btn-sm" data-pr-dko="${esc(d.id)}">Refuser</button></div></div>`; }).join('');
     }
 
     h += '<h2>Factures des prestataires</h2>';
@@ -231,7 +241,11 @@
     if (b.dataset.prVal) return agir(() => sb.from('prestataires').update({ statut: 'valide', motif: null, valide_le: new Date().toISOString() }).eq('id', b.dataset.prVal));
     if (b.dataset.prSus) { if (!confirm('Suspendre ce prestataire ? Il ne recevra plus de ménages.')) return; return agir(() => sb.from('prestataires').update({ statut: 'suspendu' }).eq('id', b.dataset.prSus)); }
     if (b.dataset.prRef) { const m = prompt('Motif du refus (visible par le prestataire) :'); if (m === null) return; return agir(() => sb.from('prestataires').update({ statut: 'refuse', motif: m.slice(0, 500) }).eq('id', b.dataset.prRef)); }
-    if (b.dataset.prDok) return agir(() => sb.from('prestataire_documents').update({ statut: 'valide', motif: null }).eq('id', b.dataset.prDok));
+    if (b.dataset.prDok) {
+      // Attestation Urssaf : authenticité contrôlée avec le code de vérification imprimé, sur urssaf.fr (date du contrôle gardée).
+      if (b.dataset.prType === 'urssaf' && !confirm("Avez-vous contrôlé l'authenticité de l'attestation avec son code de vérification sur urssaf.fr ?")) return;
+      return agir(() => sb.from('prestataire_documents').update({ statut: 'valide', motif: null, verifie_le: new Date().toISOString() }).eq('id', b.dataset.prDok));
+    }
     if (b.dataset.prDko) { const m = prompt('Motif (visible par le prestataire) :'); if (m === null) return; return agir(() => sb.from('prestataire_documents').update({ statut: 'refuse', motif: m.slice(0, 500) }).eq('id', b.dataset.prDko)); }
   });
 
