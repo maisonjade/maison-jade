@@ -1,5 +1,5 @@
 {
-  "_info": "Contenu du module 1 de l’Académie co-hôtes Maison Jayla. Texte de relecture du 27/11/2026 (11 corrections validées). Pour corriger un texte : modifier ce fichier uniquement, aucun code à toucher. Le champ note_interne n’est jamais affiché aux co-hôtes.",
+  "_info": "Contenu du module 1 de l’Académie co-hôtes Maison Jayla. Texte de relecture du 27/11/2026 (11 corrections validées), mis à jour le 29/11/2026 (jour 3 : compte au nom du propriétaire et visio de validation ; jour 9 : réservation instantanée). Pour corriger un texte : modifier ce fichier uniquement, aucun code à toucher. Le champ note_interne n’est jamais affiché aux co-hôtes.",
   "id": "m1",
   "num": 1,
   "titre": "Gérer un logement",
@@ -114,9 +114,9 @@
         "Un bon titre dit le type de logement, l'atout principal et le lieu. Il reste court et lisible sur mobile.",
         "Un bon descriptif commence par l'expérience (« Nous vous accueillons dans… ») puis liste les faits : couchages, équipements, accès, quartier.",
         "Donne toujours les faits à Claude : il ne doit rien deviner. Ce qu'il invente, le voyageur le reprochera dans un avis.",
-        "L'annonce est publiée sur le compte du propriétaire, à son nom. Tu prépares les textes et les photos. Toute modification passe par Maison Jayla et se fait avec l'accord du propriétaire."
+        "L'annonce est créée sur un compte ouvert au nom du propriétaire, avec ses identifiants. Tu prépares les textes et les photos. Au moment de la diffusion, nous appelons le propriétaire en visio : il relit l'annonce et la confirme. Rien n'est mis en ligne ni modifié sans sa validation. Il nous laisse ensuite l'accès à son compte, uniquement pour assurer le suivi."
       ],
-      "mission": "Fais rédiger par Claude 5 titres pour l'un de tes biens à partir de ses vrais atouts, choisis le meilleur et propose-le à Maison Jayla. Rien n'est publié sans l'accord du propriétaire.",
+      "mission": "Fais rédiger par Claude 5 titres pour l'un de tes biens à partir de ses vrais atouts, choisis le meilleur et propose-le à Maison Jayla. L'annonce n'est diffusée qu'après la visio de validation avec le propriétaire.",
       "demande_claude": "Voici les faits d'un logement : [type, surface, couchages, équipements, atouts, quartier]. Propose 5 titres Airbnb courts (moins de 50 caractères) et un descriptif de 150 mots au « nous », ton Maison Jayla. N'ajoute aucun équipement absent de la liste.",
       "quiz": [
         {
@@ -371,6 +371,7 @@
         "Tu es sur le terrain : tu repères les événements locaux, les périodes creuses et les logements concurrents.",
         "Claude peut t'aider à analyser une liste d'annonces concurrentes que tu as relevées (prix, note, équipements) pour situer ton bien.",
         "Le propriétaire fixe ses règles par écrit : prix plancher, prix plafond, prix de base par saison, durée minimale, périodes fermées. Maison Jayla applique ces règles sans jamais en sortir. Tu ne modifies ni un prix ni le calendrier : tu signales ce que tu observes à Maison Jayla. Un changement de règle est décidé par le propriétaire, par écrit ; il s'applique sous 7 jours, aux nouvelles réservations seulement.",
+        "Réservations : la réservation instantanée est activée sur l'annonce, dans les règles validées par le propriétaire. Si une demande arrive quand même à la main, tu l'acceptes seulement si elle respecte ces règles ; au moindre doute, tu demandes à Maison Jayla avant de répondre.",
         "Un trou de 1 ou 2 nuits entre deux séjours est à signaler rapidement ; il se traite dans les règles du propriétaire (durée minimale)."
       ],
       "mission": "Relève 5 annonces comparables à l'un de tes biens (prix, note, atouts) et demande à Claude une synthèse : où se situe ton bien, que lui manque-t-il ?",
