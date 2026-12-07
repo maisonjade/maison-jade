@@ -168,6 +168,8 @@ nav.bas button[aria-current=page]{color:var(--mj-bordeaux);font-weight:600}
       <div id="l-docs"></div>
       <h2>Mon contrat</h2>
       <div id="l-contrat"></div>
+      <h2>Mes paiements</h2>
+      <div id="l-paiement"></div>
       <h2>Mes informations de facturation</h2>
       <form class="carte" id="f-fiche" novalidate>
         <p class="info" style="margin:0 0 12px">Elles figurent sur les factures éditées à votre nom après chaque ménage.</p>
@@ -291,11 +293,12 @@ async function demarrer() {
   if (/type=(signup|invite|magiclink)/.test(location.hash)) history.replaceState(null, '', PAGE);
   $('ecran-connexion').classList.add('cache'); $('ecran-app').classList.remove('cache');
   await charger();
+  await retourStripe();
 }
 
 async function charger() {
   const [f, m, d, ct, fa, oc] = await Promise.all([
-    sb.from('prestataires').select('id, nom, entreprise, statut, motif, adresse, telephone, tva_franchise, taux_tva, siret, forme').maybeSingle(),
+    sb.from('prestataires').select('id, nom, entreprise, statut, motif, adresse, telephone, tva_franchise, taux_tva, siret, forme, stripe_compte, stripe_pret').maybeSingle(),
     sb.rpc('mes_prestations', { p_depuis: auj() }),
     sb.from('prestataire_documents').select('id, type, statut, motif, created_at, date_document, expire_le').order('created_at', { ascending: false }),
     sb.from('prestataire_contrats').select('version, accepte_le, empreinte').order('accepte_le', { ascending: false }).limit(1),
@@ -307,7 +310,7 @@ async function charger() {
   fiche = f.data; missions = m.data || []; docs = d.data || []; factures = fa.data || [];
   contrat = (ct && ct.data && ct.data[0]) || null;
   $('qui-nom').textContent = fiche?.entreprise || fiche?.nom || '';
-  rendreFiche(); rendreMissions(); rendrePlanning(); rendreDocs(); rendreContrat(); rendreFactures();
+  rendreFiche(); rendreMissions(); rendrePlanning(); rendreDocs(); rendreContrat(); rendrePaiement(); rendreFactures();
   if (fiche) { $('fi-forme').value = fiche.forme || ''; $('fi-siret').value = fiche.siret || ''; $('fi-adresse').value = fiche.adresse || ''; $('fi-tel').value = fiche.telephone || ''; $('fi-tva').value = fiche.tva_franchise ? 'franchise' : String(Number(fiche.taux_tva) || 20); }
 }
 
@@ -443,6 +446,32 @@ const NOTICE_RGPD = `<summary>Vos documents et vos données</summary>
 <p>Combien de temps. Vos documents sont conservés pendant la durée de notre contrat, puis archivés cinq ans. Vos factures sont archivées dix ans. Un dossier non validé est supprimé au bout de trois mois.</p>
 <p>Hors de l'Union européenne. Maison Jayla est établie au Royaume-Uni, pays dont la Commission européenne reconnaît le niveau de protection des données. Vos documents sont stockés en Allemagne. Nous utilisons trois prestataires techniques : Supabase (base de données et stockage des documents), Cloudflare (hébergement des pages) et EmailJS (envoi des e-mails). Certaines données peuvent être traitées par eux aux États-Unis : votre adresse e-mail, le contenu des e-mails que nous vous envoyons et des données techniques de connexion. Ces transferts sont encadrés par les clauses contractuelles types de la Commission européenne ou par le cadre de protection des données conclu entre l'Union européenne et les États-Unis. Vous pouvez nous en demander le détail à l'adresse de contact indiquée ci-dessus.</p>
 <p>Vos droits. Vous pouvez demander l'accès à vos données, leur rectification, leur effacement, la limitation de leur traitement ou leur portabilité, et vous opposer aux traitements fondés sur notre intérêt légitime, en écrivant à contact@maison-jayla.com. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>`;
+// Paiement du ménage (MODE TEST, 7/12) : le prestataire ouvre lui-même son compte Stripe et y saisit son RIB.
+// Maison Jayla ne voit ni ne garde aucun IBAN. Il est payé directement par le propriétaire (prélèvement SEPA).
+function rendrePaiement() {
+  const z = $('l-paiement'); if (!z || !fiche) return;
+  const etat = fiche.stripe_pret ? '<span class="pastille p-ok">Prêt</span> Vous pouvez recevoir les prélèvements des propriétaires.'
+    : fiche.stripe_compte ? '<span class="pastille p-ko">À terminer</span> Terminez l\'ouverture de votre compte chez Stripe.'
+    : '<span class="pastille p-ko">À ouvrir</span> Ouvrez votre compte de paiement Stripe et saisissez-y votre RIB.';
+  z.innerHTML = `<div class="carte"><div class="t" style="font-weight:600">Compte de paiement Stripe <span class="pastille p-fait">Mode test</span></div>
+    <div class="s" style="margin:6px 0 10px">${etat}</div>
+    <p class="info" style="margin-bottom:10px">Vos coordonnées bancaires sont saisies chez Stripe, jamais chez Maison Jayla. Les frais de Stripe sont à votre charge ; les versements sur votre compte bancaire sont automatiques.</p>
+    ${fiche.stripe_pret ? '' : '<button type="button" class="btn btn-plein" data-stripe-ouvrir>' + (fiche.stripe_compte ? 'Reprendre chez Stripe' : 'Ouvrir mon compte Stripe') + '</button>'}</div>`;
+}
+async function ouvrirStripe(b) {
+  b.disabled = true;
+  const { data, error } = await sb.functions.invoke('paiement-menage', { body: { action: 'onboarding' } });
+  b.disabled = false;
+  if (error || !data?.url) return toast(data?.erreur || 'Ouverture impossible pour le moment.');
+  location.href = data.url;
+}
+async function retourStripe() {
+  if (!/stripe-(retour|reprendre)/.test(location.hash)) return;
+  history.replaceState(null, '', location.pathname);
+  await sb.functions.invoke('paiement-menage', { body: { action: 'etat_compte' } });
+  await charger(); document.querySelector('[data-vue="documents"]')?.click();
+}
+
 function rendreContrat() {
   const z = $('l-contrat'); if (!z) return;
   z.innerHTML = contratOk()
@@ -506,6 +535,7 @@ document.addEventListener('click', async (ev) => {
     toast('Ménage accepté. Merci !'); return charger();
   }
   if (ev.target.closest('[data-contrat-lire]')) return ouvrirContrat();
+  const so = ev.target.closest('[data-stripe-ouvrir]'); if (so) return ouvrirStripe(so);
   const fok = ev.target.closest('[data-fact-ok]');
   if (fok) {
     fok.disabled = true;

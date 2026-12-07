@@ -348,6 +348,10 @@ html,body{height:100%;font-family:var(--mj-font-texte);background:var(--ivoire);
         </div>
       </div>
       <div class="card" style="margin-top:1rem">
+        <div class="card-hd"><span class="card-title">Prélèvement des ménages</span></div>
+        <div class="card-body" id="prelevements-menage"></div>
+      </div>
+      <div class="card" style="margin-top:1rem">
         <div class="card-hd"><span class="card-title">Règles du ménage</span></div>
         <div class="card-body" id="regles-menage"></div>
       </div>
@@ -442,6 +446,7 @@ let biensDossiers = []; // dossiers assignés à ce propriétaire
 let selectedDossierId = null;
 let allFactures = [];
 let allPlafonds = [];
+let allPrelevements = [], allMandats = [], allReleves = [];
 let calDate = new Date();
 let allReservations = {}; // {dossierId: [...reservations]}
 let allMenages = [];
@@ -615,6 +620,13 @@ async function loadReservationsProprio() {
   allFactures = fact || [];
   const { data: plaf } = await sb.from('plafonds_menage').select('dossier_id, plafond, devise');
   allPlafonds = plaf || [];
+  // Prélèvement des ménages (MODE TEST) : mandats, prélèvements et relevés mensuels des frais (règles RLS).
+  const [pr, md, rl] = await Promise.all([
+    sb.from('prelevements').select('id, facture_id, dossier_id, prestataire_nom, montant_menage, frais, total, devise, avis_le, preleve_apres, statut').order('avis_le', { ascending: false }),
+    sb.rpc('mes_mandats_menage'),
+    sb.from('releves_frais').select('id, numero, mois, total_frais, devise, dossier_ids').order('mois', { ascending: false }),
+  ]);
+  allPrelevements = pr.data || []; allMandats = md.data || []; allReleves = rl.data || [];
 
   if (e1 || e2) toast('⚠️ Problème de connexion — planning/ménages peut-être incomplets.', 5000);
 }
@@ -828,9 +840,42 @@ function renderReglesMenage() {
     </details>`;
 }
 
+// Avis de prélèvement sur 3 lignes : ménage (prestataire), frais d'intermédiation (Maison Jayla), total.
+function renderPrelevementsProprio() {
+  const el = document.getElementById('prelevements-menage'); if (!el) return;
+  const id = String(selectedDossierId);
+  const eur = v => Number(v).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const ST = { prevu: 'Prévu', envoye: 'En cours', reussi: 'Prélevé', echoue: 'Échec', rembourse: 'Remboursé', conteste: 'Contesté' };
+  const mandats = allMandats.filter(m => String(m.dossier_id) === id);
+  let h = '<p style="font-size:12px;color:var(--ink3);margin:0 0 10px">Mode test : aucun prélèvement réel n\'est effectué.</p>';
+  h += mandats.length ? mandats.map(m => `<div class="menage-row"><div><div class="menage-date">Mandat de prélèvement · ${esc(m.prestataire_nom)}</div>
+      <div class="menage-info">${m.mandat === 'actif' ? 'Signé : les ménages de ce prestataire sont prélevés automatiquement, au plus tôt 2 jours après l\'avis.' : m.compte_pret ? 'À signer dans l\'écran sécurisé de Stripe (une fois par prestataire).' : 'Le prestataire termine l\'ouverture de son compte de paiement.'}</div></div>
+      ${m.mandat === 'actif' ? '<span class="badge badge-valide">Actif</span>' : m.compte_pret ? `<button class="badge badge-planifie" style="border:0;cursor:pointer;min-height:36px" data-mandat="${esc(m.dossier_id)}">Signer</button>` : '<span class="badge badge-planifie">En attente</span>'}</div>`).join('')
+    : '<div class="empty">Aucun prestataire attitré pour ce logement, ou logement hors euros.</div>';
+  const pr = allPrelevements.filter(x => String(x.dossier_id) === id);
+  h += pr.map(x => `<div class="menage-row" style="display:block"><div class="menage-date">Prélèvement · ${ST[x.statut] || esc(x.statut)} · ${x.statut === 'prevu' ? 'au plus tôt le ' + new Date(x.preleve_apres).toLocaleDateString('fr-FR') : new Date(x.avis_le).toLocaleDateString('fr-FR')}</div>
+      <table style="width:100%;font-size:13px;margin-top:6px;border-collapse:collapse">
+        <tr><td>Ménage (${esc(x.prestataire_nom || 'prestataire')})</td><td style="text-align:right">${eur(x.montant_menage)}</td></tr>
+        <tr><td>Frais d'intermédiation (Maison Jayla)</td><td style="text-align:right">${eur(x.frais)}</td></tr>
+        <tr style="font-weight:600;border-top:1px solid var(--border)"><td>Total prélevé</td><td style="text-align:right">${eur(x.total)}</td></tr></table></div>`).join('');
+  const rl = allReleves.filter(r => (r.dossier_ids || []).map(String).includes(id));
+  if (rl.length) h += rl.map(r => `<div class="menage-row"><div><div class="menage-date">Relevé des frais ${esc(r.numero)}</div><div class="menage-info">${new Date(r.mois + 'T12:00:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })} · ${eur(r.total_frais)}</div></div>
+      <a class="badge badge-valide" style="text-decoration:none" href="releve-frais.html?id=${encodeURIComponent(r.id)}" target="_blank" rel="noopener">Voir</a></div>`).join('');
+  el.innerHTML = h;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-mandat]'); if (!b) return;
+  b.disabled = true;
+  const { data, error } = await sb.functions.invoke('paiement-menage', { body: { action: 'mandat', dossier_id: Number(b.dataset.mandat) } });
+  b.disabled = false;
+  if (error || !data?.url) return toast(data?.erreur || 'Ouverture impossible pour le moment.', 4000);
+  location.href = data.url;
+});
+
 function renderMenagesProprio() {
   renderFacturesProprio();
   renderReglesMenage();
+  renderPrelevementsProprio();
   const el = document.getElementById('menages-list');
   const filter = document.getElementById('menage-filter').value;
   let m = allMenages.filter(men => String(men.dossier_id) === String(selectedDossierId));

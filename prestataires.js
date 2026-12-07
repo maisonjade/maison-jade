@@ -56,17 +56,19 @@
     const liste = (biens() || []).filter(b => b.id);
     const ids = liste.map(b => String(b.id));
     const auj = new Date().toISOString().slice(0, 10);
-    const [p, a, m, d, pl, fa] = await Promise.all([
+    const [p, a, m, d, pl, prel, reg, fa] = await Promise.all([
       sb.from('prestataires').select('id, nom, entreprise, email, telephone, siret, statut, motif, cree_par, user_id, created_at').order('nom'),
       sb.from('logement_prestataire').select('dossier_id, prestataire_id, prix'),
       ids.length ? sb.from('menages_proprio').select('id, dossier_id, date, heure, statut, reponse, motif_refus, propose_le, prestataire_uuid, prestataire_nom, annule, source, cout')
         .in('dossier_id', ids).gte('date', auj).order('date') : Promise.resolve({ data: [] }),
       ctx.admin ? sb.from('prestataire_documents').select('id, prestataire_id, type, chemin, statut, motif, created_at, date_document, expire_le, verifie_le').order('created_at', { ascending: false }) : Promise.resolve({ data: [] }),
       sb.from('plafonds_menage').select('dossier_id, plafond, devise'),
+      ctx.admin ? sb.from('prelevements').select('id, dossier_id, prestataire_nom, montant_menage, frais, total, devise, statut, erreur').order('avis_le', { ascending: false }).limit(30) : Promise.resolve({ data: [] }),
+      ctx.admin ? sb.from('paiement_reglages').select('frais_taux, frais_min, delai_jours, actif').maybeSingle() : Promise.resolve({ data: null }),
       sb.from('factures_prestataire').select('id, numero, dossier_id, date_prestation, montant_ttc, devise, statut, emetteur, contestation, acceptation').order('date_emission', { ascending: false }).limit(30),
     ]);
     if (p.error || a.error || m.error) { zone.innerHTML = '<div class="pr-v">Prestataires indisponibles pour le moment (mise à jour de la base en attente).</div>'; return; }
-    Object.assign(ctx, { prest: p.data || [], attitres: a.data || [], menages: (m.data || []).filter(x => !x.annule), docs: d.data || [], liste, plafonds: pl.data || [], factures: fa.data || [] });
+    Object.assign(ctx, { prest: p.data || [], attitres: a.data || [], menages: (m.data || []).filter(x => !x.annule), docs: d.data || [], liste, plafonds: pl.data || [], factures: fa.data || [], prelevements: prel.data || [], reglages: reg.data || {} });
     rendre();
   }
 
@@ -146,6 +148,18 @@
         return `<div class="pr-c"><div><h3>${esc(p.entreprise || p.nom)} · ${DOCS[d.type]}</h3><p>Déposé le ${esc(fr(d.created_at.slice(0, 10)))}${d.date_document ? ' · attestation du ' + esc(fr(d.date_document)) : ''}</p></div>
           <div class="pr-a"><button class="btn btn-outline btn-sm" data-pr-voir="${esc(d.chemin)}">Voir</button>
           <button class="btn btn-outline btn-sm" data-pr-dok="${esc(d.id)}" data-pr-type="${esc(d.type)}">OK</button><button class="btn btn-outline btn-sm" data-pr-dko="${esc(d.id)}">Refuser</button></div></div>`; }).join('');
+    }
+
+    // Prélèvements des ménages (MODE TEST) : direction seulement ; remboursement = frais Maison Jayla remboursés aussi.
+    if (ctx.admin) {
+      const ST = { prevu: 'Prévu', envoye: 'En cours', reussi: 'Prélevé', echoue: 'Échec', rembourse: 'Remboursé', conteste: 'Contesté' };
+      const rg = ctx.reglages || {};
+      h += `<h2>Prélèvements des ménages <span class="pr-b">Mode test</span></h2>
+        <div class="pr-v">Frais d'intermédiation : ${esc(String(rg.frais_taux ?? '—'))} % du prix du ménage, minimum ${esc(String(rg.frais_min ?? '—'))} · prélèvement au plus tôt ${esc(String(rg.delai_jours ?? 2))} jours après l'avis · ${rg.actif ? 'lancement automatique ACTIF' : 'lancement automatique désactivé'}</div>`;
+      h += (ctx.prelevements || []).length ? ctx.prelevements.map(x => `<div class="pr-c"><div><h3>${esc(nomBien(x.dossier_id))} · ${esc(euros(x.total, x.devise))}</h3>
+          <p>Ménage ${esc(euros(x.montant_menage, x.devise))} (${esc(x.prestataire_nom || '')}) + frais ${esc(euros(x.frais, x.devise))} · <span class="pr-b ${x.statut === 'reussi' ? 'ok' : /echoue|conteste/.test(x.statut) ? 'ko' : ''}">${ST[x.statut] || esc(x.statut)}</span>${x.erreur ? ' · ' + esc(x.erreur) : ''}</p></div>
+          <div class="pr-a">${x.statut === 'reussi' ? `<button class="btn btn-outline btn-sm" data-pr-rembourser="${esc(x.id)}">Rembourser</button>` : ''}</div></div>`).join('')
+        : '<div class="pr-v">Aucun prélèvement. Il est créé quand le prestataire accepte sa facture.</div>';
     }
 
     h += '<h2>Factures des prestataires</h2>';
@@ -245,6 +259,11 @@
     if (b.dataset.prSus) { if (!confirm('Suspendre ce prestataire ? Il ne recevra plus de ménages.')) return; return agir(() => sb.from('prestataires').update({ statut: 'suspendu' }).eq('id', b.dataset.prSus)); }
     if (b.dataset.prRef) { const m = prompt('Motif du refus (visible par le prestataire) :'); if (m === null) return; return agir(() => sb.from('prestataires').update({ statut: 'refuse', motif: m.slice(0, 500) }).eq('id', b.dataset.prRef)); }
     // Contrat, article 7.5 : une facture contestée est corrigée ou annulée par Maison Jayla.
+    if (b.dataset.prRembourser) {
+      if (!confirm('Rembourser ce ménage au propriétaire ? Les frais d\'intermédiation de Maison Jayla sont remboursés aussi.')) return;
+      return agir(async () => { const { data, error } = await sb.functions.invoke('paiement-menage', { body: { action: 'rembourser', prelevement_id: b.dataset.prRembourser } });
+        return { error: error || (data && data.erreur ? { message: data.erreur } : null) }; });
+    }
     if (b.dataset.prFannule) { if (!confirm('Annuler cette facture ? Le numéro reste dans la série, marqué « annulée ».')) return;
       return agir(() => sb.from('factures_prestataire').update({ statut: 'annulee' }).eq('id', b.dataset.prFannule)); }
     if (b.dataset.prDok) {
