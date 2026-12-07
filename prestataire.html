@@ -57,6 +57,7 @@ h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mj-t
 .contrat h3{font-size:15px;color:var(--mj-bordeaux);margin:16px 0 6px}
 .contrat p{margin:0 0 8px}.contrat ul{margin:0 0 8px 20px}.contrat li{margin-bottom:4px}
 .ct-manque{color:#A33A2E}
+.contrat .ct-accepte{margin-top:14px;padding-top:10px;border-top:1px solid var(--mj-filet);word-break:break-all}
 .notice{font-size:13px;line-height:1.5;color:var(--mj-texte-2)}.notice p{margin:0 0 8px}.notice summary{cursor:pointer;font-weight:600;color:var(--mj-bordeaux);padding:4px 0;min-height:44px;display:flex;align-items:center}
 .carte{background:var(--mj-ivoire-clair);border:1px solid var(--mj-filet);border-radius:14px;padding:14px;margin-bottom:12px}
 .carte.a-repondre{border-color:var(--mj-bordeaux);box-shadow:0 0 0 1px var(--mj-bordeaux) inset}
@@ -297,7 +298,7 @@ async function charger() {
     sb.from('prestataires').select('id, nom, entreprise, statut, motif, adresse, telephone, tva_franchise, taux_tva, siret, forme').maybeSingle(),
     sb.rpc('mes_prestations', { p_depuis: auj() }),
     sb.from('prestataire_documents').select('id, type, statut, motif, created_at, date_document, expire_le').order('created_at', { ascending: false }),
-    sb.from('prestataire_contrats').select('version, accepte_le').order('accepte_le', { ascending: false }).limit(1),
+    sb.from('prestataire_contrats').select('version, accepte_le, empreinte').order('accepte_le', { ascending: false }).limit(1),
     sb.from('factures_prestataire').select('id, numero, date_emission, date_prestation, montant_ttc, devise, statut, client, accepte_le, acceptation, contestation').order('date_emission', { ascending: false }).limit(100),
     sb.rpc('mes_occupations'),
   ]);
@@ -432,15 +433,15 @@ const TYPES = [
   { cle: 'rc_pro', nom: 'Attestation RC professionnelle' },
 ];
 // Notice d'information (texte du Responsable juridique, validé par Mélanie le 6/12, partie 4).
-// Crochets remplis : contact, hébergeur et pays. Ligne « représentant dans l'Union » et « autres pays » laissées de côté
-// en attendant la décision de Mélanie et la confirmation du Responsable juridique.
+// Crochets remplis : contact, hébergeur et pays ; paragraphe « Hors de l'Union européenne » du Responsable juridique (7/12).
+// Ligne « représentant dans l'Union » laissée de côté en attendant la décision de Mélanie.
 const NOTICE_RGPD = `<summary>Vos documents et vos données</summary>
 <p>Les documents que vous déposez ici sont reçus par MAISON J LTD (Maison Jayla), 7 Cochran Close, Crownhill, Milton Keynes, MK8 0AJ, Royaume-Uni, responsable du traitement. Contact : contact@maison-jayla.com.</p>
 <p>Pourquoi nous les demandons. Pour vérifier que votre entreprise est déclarée, à jour de ses cotisations et assurée avant de vous confier des ménages ; pour établir vos factures en votre nom ; pour suivre vos interventions et vos paiements. Ces traitements reposent sur le contrat que vous signez avec nous et sur notre intérêt légitime à ne travailler qu'avec des entreprises en règle.</p>
 <p>Ce qui est obligatoire. Le numéro SIRET, l'attestation Urssaf de moins de six mois et l'attestation d'assurance sont nécessaires : sans eux, aucun ménage ne peut vous être proposé. L'attestation Urssaf vous sera redemandée tous les six mois.</p>
 <p>Qui y a accès. La direction de Maison Jayla. Les co-hôtes voient votre nom, votre zone d'intervention et l'état de votre dossier, pas vos documents. Le propriétaire d'un logement où vous intervenez voit les informations qui figurent sur vos factures. Vos coordonnées bancaires ne nous sont pas transmises : vous les remettez directement à Stripe, qui traite vos paiements. Nos données sont hébergées par Supabase, en Allemagne (Union européenne).</p>
 <p>Combien de temps. Vos documents sont conservés pendant la durée de notre contrat, puis archivés cinq ans. Vos factures sont archivées dix ans. Un dossier non validé est supprimé au bout de trois mois.</p>
-<p>Hors de l'Union européenne. Maison Jayla est établie au Royaume-Uni, pays dont la Commission européenne reconnaît le niveau de protection des données.</p>
+<p>Hors de l'Union européenne. Maison Jayla est établie au Royaume-Uni, pays dont la Commission européenne reconnaît le niveau de protection des données. Vos documents sont stockés en Allemagne. Nous utilisons trois prestataires techniques : Supabase (base de données et stockage des documents), Cloudflare (hébergement des pages) et EmailJS (envoi des e-mails). Certaines données peuvent être traitées par eux aux États-Unis : votre adresse e-mail, le contenu des e-mails que nous vous envoyons et des données techniques de connexion. Ces transferts sont encadrés par les clauses contractuelles types de la Commission européenne ou par le cadre de protection des données conclu entre l'Union européenne et les États-Unis. Vous pouvez nous en demander le détail à l'adresse de contact indiquée ci-dessus.</p>
 <p>Vos droits. Vous pouvez demander l'accès à vos données, leur rectification, leur effacement, la limitation de leur traitement ou leur portabilité, et vous opposer aux traitements fondés sur notre intérêt légitime, en écrivant à contact@maison-jayla.com. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>`;
 function rendreContrat() {
   const z = $('l-contrat'); if (!z) return;
@@ -451,15 +452,23 @@ function rendreContrat() {
 function ouvrirContrat() {
   const C = window.MJContratPrestataire, ok = contratOk(), manque = C.manquants(fiche);
   $('zone-feuille').innerHTML = `<div class="voile" id="voile"><div class="feuille" role="dialog" aria-modal="true" aria-label="Contrat" style="max-height:92vh;overflow:auto">
-    <div class="contrat">${C.html(fiche, ok ? new Date(contrat.accepte_le) : new Date())}</div>
+    <div class="contrat">${C.html(fiche, ok ? new Date(contrat.accepte_le) : new Date(), ok ? contrat : null)}</div>
     ${ok ? '' : manque.length
       ? `<p class="bandeau attente" style="margin-top:12px">Pour accepter, complétez d'abord dans l'onglet Documents, « Mes informations de facturation » : ${esc(manque.join(', '))}.</p>`
-      : `<label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0 10px;font-size:14px;color:var(--mj-texte)"><input type="checkbox" id="ct-coche" style="width:22px;height:22px;flex:none;margin-top:1px"> J'ai lu le contrat et j'en accepte les conditions, y compris le mandat de facturation (article 7).</label>`}
-    <div class="actions"><button class="btn btn-ligne" id="ct-fermer">Fermer</button>${ok || manque.length ? '' : '<button class="btn btn-plein" id="ct-ok" disabled>J\'accepte le contrat</button>'}</div>
+      : `<label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0 10px;font-size:14px;color:var(--mj-texte)"><input type="checkbox" id="ct-coche" style="width:22px;height:22px;flex:none;margin-top:1px"> J'ai lu et j'accepte le contrat d'accès à l'espace prestataire et le mandat de facturation.</label>`}
+    <div class="actions"><button class="btn btn-ligne" id="ct-fermer">Fermer</button>${ok ? '<button class="btn btn-plein" id="ct-pdf">Télécharger (PDF)</button>' : ''}${ok || manque.length ? '' : '<button class="btn btn-plein" id="ct-ok" disabled>Accepter le contrat</button>'}</div>
   </div></div>`;
   const fermer = () => { $('zone-feuille').innerHTML = ''; };
   $('ct-fermer').onclick = fermer;
   $('voile').addEventListener('click', (e) => { if (e.target.id === 'voile') fermer(); });
+  // Contrat accepté téléchargeable (texte du juridique) : copie imprimable, « Enregistrer en PDF » dans la fenêtre d'impression.
+  if ($('ct-pdf')) $('ct-pdf').onclick = () => {
+    const w = window.open('', '_blank'); if (!w) return toast('Autorisez l\'ouverture de fenêtres pour télécharger le contrat.');
+    w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Contrat prestataire Maison Jayla</title>
+      <style>body{font-family:Georgia,serif;font-size:12pt;line-height:1.5;max-width:720px;margin:24px auto;padding:0 16px;color:#222}h2{font-size:16pt}h3{font-size:12pt;margin:14px 0 4px}p{margin:0 0 8px}.ct-accepte{margin-top:16px;border-top:1px solid #999;padding-top:8px;word-break:break-all}</style>
+      </head><body>${document.querySelector('.contrat').innerHTML}</body></html>`);
+    w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+  };
   if ($('ct-coche')) $('ct-coche').onchange = () => { $('ct-ok').disabled = !$('ct-coche').checked; };
   if ($('ct-ok')) $('ct-ok').onclick = async () => {
     $('ct-ok').disabled = true;
