@@ -932,16 +932,11 @@ tr:hover td { background: var(--ivoire); }
               <input type="text" id="nc-nom" placeholder="Nom" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--ivoire)"></div>
             <div style="grid-column:1/-1"><label class="fl">Email <span style="color:var(--red)">*</span></label>
               <input type="email" id="nc-email" placeholder="email@exemple.fr" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--ivoire)"></div>
-            <div style="grid-column:1/-1"><label class="fl">Mot de passe provisoire <span style="color:var(--red)">*</span></label>
-              <div style="display:flex;gap:8px">
-                <input type="text" id="nc-pass" placeholder="8 caractères minimum" style="flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--ivoire)">
-                <button class="btn btn-outline btn-sm" onclick="genererMdp()">🎲 Générer</button>
-              </div>
-              <div style="font-size:12px;color:var(--ink3);margin-top:4px">À transmettre au co-hôte. Il pourra le changer ensuite.</div></div>
+            <div style="grid-column:1/-1;font-size:12px;color:var(--ink3)">La co-hôte reçoit un e-mail d'invitation : elle choisit elle-même son mot de passe.</div>
           </div>
           <div id="nc-message" style="display:none;margin-top:12px;padding:10px 14px;border-radius:6px;font-size:12.5px"></div>
           <div style="display:flex;gap:8px;margin-top:14px">
-            <button class="btn btn-primary" id="nc-btn" onclick="creerCohote()">👤 Créer le compte</button>
+            <button class="btn btn-primary" id="nc-btn" onclick="creerCohote()">Envoyer l'invitation</button>
             <button class="btn btn-outline" onclick="toggleFormCohote()">Annuler</button>
           </div>
         </div>
@@ -4194,50 +4189,19 @@ function msgCohote(txt, ok) {
   m.style.display = 'block';
 }
 
+// 10/12 : inscriptions publiques fermées (5/12) → invitation par e-mail (fonction inviter-cohote), plus de mot de passe à transmettre.
 async function creerCohote() {
   const email  = document.getElementById('nc-email').value.trim().toLowerCase();
-  const pass   = document.getElementById('nc-pass').value;
   const prenom = document.getElementById('nc-prenom').value.trim();
   const nom    = document.getElementById('nc-nom').value.trim();
   const btn    = document.getElementById('nc-btn');
-
-  if (!email || !pass) { msgCohote('Renseignez l\'email et le mot de passe.', false); return; }
-  if (pass.length < 8) { msgCohote('Le mot de passe doit faire au moins 8 caractères.', false); return; }
-
-  btn.disabled = true; btn.textContent = 'Création…';
-
-  // Client isolé : évite de déconnecter l'administrateur en cours
-  const sbTemp = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false }
-  });
-
-  const { data, error } = await sbTemp.auth.signUp({
-    email, password: pass,
-    options: { data: { prenom, nom, role: 'cohote' } }
-  });
-
-  btn.disabled = false; btn.textContent = '👤 Créer le compte';
-
-  if (error) {
-    const dejaPris = /already|registered|exists/i.test(error.message);
-    msgCohote(dejaPris ? 'Un compte existe déjà avec cet email.' : 'Erreur : ' + error.message, false);
-    return;
-  }
-
-  // Compléter le profil (le trigger l'a créé, on s'assure du nom/prénom)
-  if (data?.user?.id && (prenom || nom)) {
-    await sb.from('profiles').update({ prenom, nom, role: 'cohote' }).eq('id', data.user.id);
-  }
-
-  msgCohote(
-    '✅ <strong>Compte créé.</strong><br>Transmettez ces identifiants :<br>' +
-    '<div style="margin-top:6px;padding:8px 10px;background:var(--blanc);border-radius:4px;font-family:monospace;font-size:12px">' +
-    'Lien : cohote.html<br>Email : ' + email + '<br>Mot de passe : ' + pass + '</div>' +
-    '<div style="margin-top:6px">Assignez-lui maintenant ses biens ci-dessous.</div>', true);
-
-  ['nc-prenom','nc-nom','nc-email','nc-pass'].forEach(id => {
-    const el = document.getElementById(id); if (el) el.value = '';
-  });
+  if (!email) { msgCohote('Renseignez l\'e-mail.', false); return; }
+  btn.disabled = true; btn.textContent = 'Envoi…';
+  const { data, error } = await sb.functions.invoke('inviter-cohote', { body: { email, prenom, nom } });
+  btn.disabled = false; btn.textContent = 'Envoyer l\'invitation';
+  if (error || !data?.ok) { msgCohote((data && data.erreur) || 'L\'invitation n\'a pas pu être envoyée.', false); return; }
+  msgCohote('<strong>Invitation envoyée à ' + esc(email) + '.</strong><br>Elle choisit son mot de passe depuis l\'e-mail. Assignez-lui maintenant ses biens ci-dessous.', true);
+  ['nc-prenom','nc-nom','nc-email'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   loadAdminData();
 }
 
@@ -4253,7 +4217,8 @@ sb.auth.onAuthStateChange((event) => {
 });
 
 // Secours : détecter le jeton dans l'URL si l'événement n'est pas capté
-if (location.hash.includes('type=recovery')) {
+// Arrivée par lien d'invitation ou de mot de passe oublié : choisir son mot de passe.
+if (/type=(recovery|invite)/.test(location.hash)) {
   setTimeout(() => {
     const r = document.getElementById('reset-screen');
     if (r && r.style.display !== 'flex') {
