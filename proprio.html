@@ -548,8 +548,10 @@ async function loadApp() {
 async function loadBiensProprio() {
   // Chercher les dossiers où proprio_id = currentUser.id
   // OU les cohote_biens assignés à ce proprio via proprio_user_id
+  // 10/12 : plus de jointure dossier:dossier_id(*) (aucune clé étrangère en base : la requête échouait toujours
+  // et affichait « Erreur de connexion » à tout compte sans bien). Les dossiers sont lus juste après (règles RLS).
   const { data: propBiens, error: e1 } = await sb.from('proprio_biens')
-    .select('*, dossier:dossier_id(*)')
+    .select('dossier_id')
     .eq('proprio_id', currentUser.id);
 
   // Fallback : chercher dans dossiers par email propriétaire
@@ -572,8 +574,9 @@ async function loadBiensProprio() {
   if (propBiens && propBiens.length) {
     const idsExistants = biensDossiers.map(d => d.id);
     propBiens.forEach(b => {
-      if (!idsExistants.includes(b.dossier_id)) {
-        biensDossiers.push({ id: b.dossier_id, data: b.dossier?.data || {} });
+      if (!idsExistants.map(String).includes(String(b.dossier_id))) {
+        const d = (dossiers || []).find(x => String(x.id) === String(b.dossier_id));
+        if (d) biensDossiers.push(d);
       }
     });
   }
@@ -584,7 +587,9 @@ async function loadBiensProprio() {
   if (!biensDossiers.length) {
     sel.innerHTML = (e1 || e2)
       ? '<option value="">⚠️ Erreur de connexion — rechargez la page</option>'
-      : '<option value="">Aucun bien trouvé — contactez Maison Jayla</option>';
+      : (proprioProfile && proprioProfile.role === 'admin'
+        ? '<option value="">Compte direction : aucun logement rattaché à ce compte</option>'
+        : '<option value="">Aucun bien trouvé — contactez Maison Jayla</option>');
     return;
   }
   biensDossiers.forEach(d => {
