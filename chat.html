@@ -425,6 +425,8 @@ function esc(s) {
 
 let bienData = null;
 let bienId = null;
+// Lien personnel du séjour (10/12) : seul ce lien permet à l'assistant de donner l'accès et le WiFi.
+const sejour = new URLSearchParams(window.location.search).get('sejour') || '';
 let conversation = [];
 let isTyping = false;
 
@@ -563,7 +565,7 @@ async function sendMessage() {
   try {
     // Appel via la fonction serveur (chat-proxy) — la clé API reste côté serveur
     const { data, error } = await sb.functions.invoke('clever-endpoint', {
-      body: { bienId, messages: conversation }
+      body: { bienId, sejour, messages: conversation }
     });
     if (error || !data || data.error) throw new Error(data?.error || 'proxy');
     const reply = data.reply || '';
