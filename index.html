@@ -3150,6 +3150,8 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
             <button class="btn btn-ghost btn-sm" onclick="genQRCode()">📱 QR Code</button>
           </div>
           <div id="qr-container" style="display:none;margin-top:12px;text-align:center"></div>
+          <div style="margin-top:12px;font-size:12px;color:var(--ink2);line-height:1.5"><b>Ce lien général ne donne ni le code d'accès ni le WiFi.</b> Pour un voyageur, envoyez avant son arrivée le lien personnel de son séjour : il donne l'accès de 2 jours avant l'arrivée au lendemain du départ.</div>
+          <div id="liens-sejours" style="margin-top:8px"></div>
         </div>
 
         <!-- Accès espace propriétaire -->
@@ -8606,7 +8608,26 @@ function getChatbotUrl() {
   return `https://app.maison-jayla.com/chat.html?bien=${currentDosId}`;
 }
 
+// Liens personnels des séjours à venir (sécurité du 10/12) : à envoyer à chaque voyageur avant son arrivée.
+async function afficherLiensSejours() {
+  const z = document.getElementById('liens-sejours'); if (!z || !currentDosId) return;
+  const { data, error } = await sb.rpc('liens_assistant_sejours', { p_dossier: Number(currentDosId) });
+  if (error) { z.innerHTML = ''; return; }
+  const fr = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  z.innerHTML = (data || []).length ? (data || []).map(s => {
+    const url = `https://app.maison-jayla.com/chat.html?bien=${currentDosId}&sejour=${s.jeton}`;
+    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--border)">
+      <span style="font-size:12px">${esc(fr(s.debut))} → ${esc(fr(s.fin))} · ${esc(s.voyageur || 'Voyageur')} · ${esc(s.source || '')}</span>
+      <button class="btn btn-ghost btn-sm" data-lien-sejour="${esc(url)}">Copier le lien du séjour</button></div>`; }).join('')
+    : '<div style="font-size:12px;color:var(--ink3)">Aucun séjour à venir.</div>';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-lien-sejour]'); if (!b) return;
+  navigator.clipboard.writeText(b.dataset.lienSejour).then(() => showToast('Lien du séjour copié : envoyez-le au voyageur avant son arrivée.'));
+});
+
 function updateChatbotLinkDisplay() {
+  afficherLiensSejours();
   const el = document.getElementById('chatbot-link-display');
   if (!el) return;
   const url = getChatbotUrl();
@@ -8624,7 +8645,7 @@ function copyChatbotLink() {
   const url = getChatbotUrl();
   if (!url) return;
   navigator.clipboard.writeText(url).then(() => {
-    showToast('✅ Lien copié — collez-le dans votre annonce Airbnb !');
+    showToast('Lien général copié : questions générales seulement, sans code d\'accès.');
   });
 }
 
