@@ -55,7 +55,11 @@ html,body{height:100%;font-family:var(--mj-font-texte);background:var(--ivoire);
 .logout-btn:hover{background:rgba(255,255,255,0.2)}
 
 /* MAIN */
-.main{flex:1;padding:2rem 1.5rem;max-width:1100px;margin:0 auto;width:100%}
+.main{flex:1;padding:2rem 1.5rem;max-width:1320px;margin:0 auto;width:100%}
+/* Check-up du 11/12 : sur ordinateur, contenu plus large et textes plus lisibles. */
+@media (min-width:1024px){.nav-tab{font-size:14px!important;padding:11px!important}.kpi-label{font-size:13px}.kpi-val{font-size:38px}.card-title{font-size:20px}.menage-date{font-size:15px}.menage-info{font-size:13.5px}.rev-table{font-size:14px}}
+/* Calendrier : un logement affiché à la fois, en pleine largeur. */
+#cal-proprio .cb-logs{grid-template-columns:minmax(0,1fr)}
 
 /* BIEN SELECTOR */
 .bien-selector{background:var(--blanc);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:1.5rem;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
@@ -155,7 +159,7 @@ html,body{height:100%;font-family:var(--mj-font-texte);background:var(--ivoire);
 .welcome-text p{font-size:12px;color:rgba(255,255,255,0.6)}
 .welcome-code{background:rgba(255,255,255,0.1);border:1px solid rgba(165,124,82,0.4);border-radius:8px;padding:8px 14px;text-align:center}
 .welcome-code div:first-child{font-size:12px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:2px}
-.welcome-code div:last-child{font-family:var(--mj-font-titre);font-size:20px;color:var(--or);font-weight:400}
+.welcome-code div:last-child{font-family:var(--mj-font-titre);font-size:20px;color:var(--mj-dore-sur-bordeaux,#E3C9A0);font-weight:400}
 
 /* FOOTER */
 .proprio-footer{text-align:center;padding:1rem;font-size:12px;color:var(--ink3);border-top:1px solid var(--border);background:var(--blanc)}
@@ -550,12 +554,14 @@ async function loadBiensProprio() {
   // OU les cohote_biens assignés à ce proprio via proprio_user_id
   // 10/12 : plus de jointure dossier:dossier_id(*) (aucune clé étrangère en base : la requête échouait toujours
   // et affichait « Erreur de connexion » à tout compte sans bien). Les dossiers sont lus juste après (règles RLS).
-  const { data: propBiens, error: e1 } = await sb.from('proprio_biens')
-    .select('dossier_id')
-    .eq('proprio_id', currentUser.id);
+  const [pbRes, dosRes] = await Promise.all([
+    sb.from('proprio_biens').select('dossier_id').eq('proprio_id', currentUser.id),
+    sb.from('dossiers').select('id, data'),
+  ]);
+  const { data: propBiens, error: e1 } = pbRes;
 
   // Fallback : chercher dans dossiers par email propriétaire
-  const { data: dossiers, error: e2 } = await sb.from('dossiers').select('id, data');
+  const { data: dossiers, error: e2 } = dosRes;
   const userEmail = currentUser.email.toLowerCase();
 
   // Erreur réseau/serveur : ne pas confondre avec "aucun bien" — prévenir plutôt qu'inquiéter à tort.
@@ -607,32 +613,30 @@ async function loadBiensProprio() {
 }
 
 async function loadReservationsProprio() {
-  // Réservations (planning) depuis la table reservations — hors annulées
-  const { data: revs, error: e1 } = await sb.from('reservations').select('*').neq('statut', 'annulee');
-  if (e1) console.warn('Échec chargement réservations', e1);
-  allReservations = {};
-  (revs || []).forEach(r => {
-    if (!allReservations[r.dossier_id]) allReservations[r.dossier_id] = [];
-    allReservations[r.dossier_id].push(r);
-  });
-
-  // Charger les ménages
-  const { data: menages, error: e2 } = await sb.from('menages_proprio').select('*');
-  if (e2) console.warn('Échec chargement ménages', e2);
-  allMenages = (menages || []).filter(m => !m.annule);
-  // Factures émises au nom des prestataires (06/12) : lecture seule, uniquement celles de mes logements (règles RLS).
-  const { data: fact } = await sb.from('factures_prestataire').select('id, numero, dossier_id, date_prestation, montant_ttc, devise, statut, emetteur').order('date_emission', { ascending: false });
-  allFactures = fact || [];
-  const { data: plaf } = await sb.from('plafonds_menage').select('dossier_id, plafond, devise');
-  allPlafonds = plaf || [];
-  // Prélèvement des ménages (MODE TEST) : mandats, prélèvements et relevés mensuels des frais (règles RLS).
-  const [pr, md, rl] = await Promise.all([
+  // Check-up du 11/12 : toutes les lectures partent en même temps (avant : l'une après l'autre, environ 5 s).
+  const [rv, mn, fa, pl, pr, md, rl] = await Promise.all([
+    sb.from('reservations').select('*').neq('statut', 'annulee'),
+    sb.from('menages_proprio').select('*'),
+    // Factures émises au nom des prestataires : uniquement celles de mes logements, acceptées (règles RLS).
+    sb.from('factures_prestataire').select('id, numero, dossier_id, date_prestation, montant_ttc, devise, statut, emetteur').order('date_emission', { ascending: false }),
+    sb.from('plafonds_menage').select('dossier_id, plafond, devise'),
+    // Prélèvement des ménages (MODE TEST) : prélèvements, mandats et relevés mensuels des frais.
     sb.from('prelevements').select('id, facture_id, dossier_id, prestataire_nom, montant_menage, frais, total, devise, avis_le, preleve_apres, statut').order('avis_le', { ascending: false }),
     sb.rpc('mes_mandats_menage'),
     sb.from('releves_frais').select('id, numero, mois, total_frais, devise, dossier_ids').order('mois', { ascending: false }),
   ]);
+  const e1 = rv.error, e2 = mn.error;
+  if (e1) console.warn('Échec chargement réservations', e1);
+  if (e2) console.warn('Échec chargement ménages', e2);
+  allReservations = {};
+  (rv.data || []).forEach(r => {
+    if (!allReservations[r.dossier_id]) allReservations[r.dossier_id] = [];
+    allReservations[r.dossier_id].push(r);
+  });
+  allMenages = (mn.data || []).filter(m => !m.annule);
+  allFactures = fa.data || [];
+  allPlafonds = pl.data || [];
   allPrelevements = pr.data || []; allMandats = md.data || []; allReleves = rl.data || [];
-
   if (e1 || e2) toast('⚠️ Problème de connexion — planning/ménages peut-être incomplets.', 5000);
 }
 
@@ -646,13 +650,10 @@ async function onBienChange() {
   afficherCouverture(data);
 
   // Co-hôte attitré — chercher dans cohote_biens
-  const { data: cohBien } = await sb.from('cohote_biens').select('cohote_id').eq('dossier_id', selectedDossierId).maybeSingle();
-  if (cohBien?.cohote_id) {
-    const { data: cohProfile } = await sb.from('profiles').select('prenom, nom').eq('id', cohBien.cohote_id).maybeSingle();
-    document.getElementById('cohote-name').textContent = cohProfile ? (cohProfile.prenom + ' ' + (cohProfile.nom||'')).trim() : '—';
-  } else {
-    document.getElementById('cohote-name').textContent = 'À assigner';
-  }
+  // Check-up du 11/12 : le propriétaire ne peut pas lire le profil du co-hôte ; la base lui donne seulement son nom.
+  sb.rpc('cohote_attitre', { p_dossier: Number(selectedDossierId) }).then(({ data: nomCoh }) => {
+    document.getElementById('cohote-name').textContent = nomCoh || 'À assigner';
+  });
 
   // Rafraîchir toutes les sections
   renderKPIs(data);
@@ -724,7 +725,7 @@ function renderKPIs(dosData) {
 function renderNextArrival() {
   const el = document.getElementById('next-arrival');
   const revs = (allReservations[selectedDossierId] || [])
-    .filter(r => new Date(r.date_debut || r.date) >= new Date())
+    .filter(r => !r.bloque && new Date(r.date_debut || r.date) >= new Date())
     .sort((a,b) => new Date(a.date_debut||a.date) - new Date(b.date_debut||b.date));
 
   if (!revs.length) {
@@ -897,12 +898,7 @@ function renderMenagesProprio() {
     <div class="menage-row">
       <div>
         <div class="menage-date">${new Date(men.date).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</div>
-        <div class="menage-info">
-          ${esc(men.prestataire_nom || men.prestataire || '—')} ·
-          ${esc(men.heure) || '11:00'} ·
-          ${men.duree ? men.duree+'h' : ''}
-          ${men.notes ? ' · '+esc(men.notes) : ''}
-        </div>
+        <div class="menage-info">${[esc(men.prestataire_nom || men.prestataire || '—'), esc(men.heure || '11:00'), men.duree ? men.duree + 'h' : '', men.notes ? esc(men.notes) : ''].filter(Boolean).join(' · ')}</div>
       </div>
       <span class="badge ${statuts[men.statut]||'badge-planifie'}">${labels[men.statut]||men.statut}</span>
     </div>`).join('');
@@ -948,7 +944,7 @@ function renderRevenusTable(dosData) {
     <tr>
       <td>${v.mois.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</td>
       <td>${euro(v.brut)}</td>
-      <td class="rev-negative">-${euro(v.comm)}</td>
+      <td class="rev-negative">${Math.round(v.comm) ? '-' + euro(v.comm) : '—'}</td>
       <td class="rev-positive">${euro(v.net)}</td>
       <td title="Payé par les voyageurs ${euro(men.encaisse)} − frais plateforme ${euro(men.frais)} − prestataire ${euro(men.cout)}">${signe(men.solde)}</td>
       <td style="font-weight:600">${euro(v.net + men.solde)}</td>
@@ -961,7 +957,7 @@ function renderRevenusTable(dosData) {
     <tr style="font-weight:700;border-top:2px solid var(--jade-bd)">
       <td>Total</td>
       <td>${euro(t.brut)}</td>
-      <td class="rev-negative">-${euro(t.comm)}</td>
+      <td class="rev-negative">${Math.round(t.comm) ? '-' + euro(t.comm) : '—'}</td>
       <td class="rev-positive">${euro(t.net)}</td>
       <td>${signe(tm.solde)}</td>
       <td>${euro(t.net + tm.solde)}</td>
