@@ -1,6 +1,6 @@
 // ══ CALENDRIER EN BANDES — module commun, 06/12 ══
 // Modèle du Directeur marketing validé par Mélanie (action it-cal-cohote-detail-0612, maquette v8) :
-// un mois par logement, une bande bordeaux par réservation, du milieu du jour d'arrivée au milieu du jour de départ ;
+// un mois par logement (plusieurs à la suite avec l'option nbMois, 11/12), une bande bordeaux par réservation, du milieu du jour d'arrivée au milieu du jour de départ ;
 // prénom et prix sur la bande quand Beds24 les fournit (sinon la plateforme) ; dates fermées hachurées ;
 // ligne « Aujourd'hui » ; toucher une bande ouvre la fiche de la réservation ; liste des séjours repliée dans la carte.
 // Écrit une fois, réglé par espace (option « espace ») : co-hôte aujourd'hui ; direction, propriétaire, prestataire ensuite.
@@ -33,7 +33,11 @@
 .cb-mois button{width:44px;height:44px;border-radius:50%;border:1px solid var(--cb-f);background:#fff;color:var(--cb-b);cursor:pointer;display:grid;place-items:center;padding:0}
 .cb-logs{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
 @media(max-width:560px){.cb-logs{grid-template-columns:minmax(0,1fr)}}
-.cb-log{background:#fff;border:1px solid var(--cb-f);border-radius:14px;padding:12px;display:grid;gap:10px;min-width:0}
+.cb-log{background:#fff;border:1px solid var(--cb-f);border-radius:14px;padding:12px;display:grid;gap:10px;min-width:0;align-content:start}
+.cb-mt{font-family:var(--mj-font-titre,Georgia,serif);font-weight:600;font-size:18px;text-transform:capitalize;color:var(--cb-e);margin:8px 0 2px}
+.cb-ajout{min-height:44px;border-radius:999px;border:1px solid var(--cb-b);background:#fff;color:var(--cb-b);font-weight:600;font-size:14px;cursor:pointer;padding:0 18px}
+.cb-ajout.plein{background:var(--cb-b);color:#F5EFE7}
+.cb-liste li[data-cb-aller]{cursor:pointer}.cb-liste li[data-cb-aller]:hover span:first-child{text-decoration:underline}
 .cb-log header{position:static;display:block;background:none;padding:0;margin:0;color:inherit;box-shadow:none}
 .cb-log header b{font-size:15px;display:block;color:var(--cb-e)}
 .cb-log header span{font-size:12px;color:var(--cb-e2)}
@@ -101,8 +105,8 @@
     return `<p class="cb-auj"><b>Aujourd'hui</b><span>${p.join(' ')}</span></p>`;
   }
 
-  function grille(l, li) {
-    const an = etat.an, mois = etat.mois, auj = iso(new Date());
+  function grille(l, li, an, mois) {
+    const auj = iso(new Date());
     const nb = new Date(an, mois + 1, 0).getDate(), decal = (new Date(an, mois, 1).getDay() + 6) % 7, rangs = Math.ceil((decal + nb) / 7);
     const j = d => `${an}-${String(mois + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     const premier = j(1), dernier = j(nb);
@@ -143,7 +147,7 @@
           h += `<button type="button" class="${cl.join(' ')}" data-cb="${li}:${i}" style="left:calc(${k.a / 7 * 100}% + 2px);width:calc(${larg / 7 * 100}% - 4px)" aria-label="${esc(libelle(s))}, ${esc(s.plateforme || '')}, du ${esc(long(s.arrivee))} au ${esc(court(s.depart))}${p ? ', ' + esc(p) : ''}">${esc(txt)}</button>`;
         });
       });
-      if (etat.espace === 'presta') (l.menages || []).forEach((m, i) => {
+      if (etat.espace === 'presta' || etat.espace === 'cohote') (l.menages || []).forEach((m, i) => {
         if (m.date < premier || m.date > dernier) return;
         const xm = x(m.date); if (Math.floor(xm / 7) !== r) return;
         h += `<button type="button" class="cb-m${m.ok ? '' : ' att'}${etat.sel === 'm' + li + ':' + i ? ' sel' : ''}" data-cbm="${li}:${i}" style="left:${(xm - r * 7) / 7 * 100}%" aria-label="Ménage ${esc(long(m.date))}, ${m.ok ? 'accepté' : 'à confirmer'}">${balai}</button>`;
@@ -165,12 +169,26 @@
       ${p ? `<div class="cb-prix">${esc(p)}<small>${esc(legende)}</small></div>` : ''}</div>
       ${ligne ? `<p class="cb-vers"><span>${esc(ligne[0])}</span><b>${esc(ligne[1])}</b></p>` : ''}
       <div class="cb-io"><div><small>Arrivée</small><b>${esc(court(s.arrivee))}</b>${ha ? `<em>dès ${ha}</em>` : ''}</div><div><small>Départ</small><b>${esc(court(s.depart))}</b>${hd ? `<em>avant ${hd}</em>` : ''}</div></div>
-      <p class="cb-men">${balai}<span>Ménage ${esc(long(s.depart))}${hd ? ', après ' + hd : ''}</span></p>
+      ${s.voyageurs ? `<p class="cb-men"><span>${esc(s.voyageurs)}</span></p>` : ''}
+      ${ligneMenage(l, s, hd)}
       ${!s.nom && !p ? `<p class="cb-petit">${s.plateforme === 'Booking' ? 'Booking ne transmet ni nom ni prix par calendrier, et ne distingue pas un séjour d\'une date fermée.' : 'Nom et prix : transmis par la plateforme une fois reliée en direct à Beds24.'}</p>` : ''}`;
+  }
+
+  // Co-hôte (11/12) : la fiche dit si le ménage du départ est vraiment prévu, et permet de l'ajouter.
+  function ligneMenage(l, s, hd) {
+    if (etat.espace !== 'cohote' || !l.menages) return `<p class="cb-men">${balai}<span>Ménage ${esc(long(s.depart))}${hd ? ', après ' + hd : ''}</span></p>`;
+    const li = etat.logements.indexOf(l), m = l.menages.find(x => x.date === s.depart);
+    if (m) return `<p class="cb-men">${balai}<span>Ménage prévu ${esc(long(m.date))}${m.heure ? ' à ' + esc(heure(m.heure)) : ''} · ${m.presta ? esc(m.presta) + (m.ok ? ' (accepté)' : ' (à confirmer)') : 'prestataire à attribuer'}</span></p>`;
+    return `<p class="cb-men">${balai}<span>Aucun ménage prévu pour ce départ.</span></p>
+      <button type="button" class="cb-ajout plein" data-cb-ajout="${li}|${esc(s.depart)}">Ajouter le ménage du ${esc(court(s.depart))}</button>`;
   }
 
   function ficheMenage(l, m) {
     if (!m) return '<p class="vide">Touchez une pastille ménage pour voir la mission.</p>';
+    if (etat.espace === 'cohote') return `<div class="cb-haut"><div><span class="cb-plat">Ménage · ${m.presta ? (m.ok ? 'accepté' : 'à confirmer') : 'prestataire à attribuer'}</span><h3>${esc(long(m.date))}</h3></div>
+      ${montant(m.prix, m.devise) ? `<div class="cb-prix">${esc(montant(m.prix, m.devise))}<small>prix prestataire</small></div>` : ''}</div>
+      <div class="cb-io"><div><small>À partir de</small><b>${esc(heure(m.heure) || heure(l.heures?.depart) || '—')}</b><em>après le départ</em></div>
+        <div><small>Prestataire</small><b>${esc(m.presta || 'À attribuer')}</b><em>${m.presta ? 'notifié' : 'rubrique Ménages et prestataires'}</em></div></div>`;
     const p = montant(m.prix, m.devise);
     return `<div class="cb-haut"><div><span class="cb-plat">Ménage · ${m.ok ? 'accepté' : 'à confirmer'}</span><h3>${esc(long(m.date))}</h3></div>
       ${p ? `<div class="cb-prix">${esc(p)}<small>votre prix</small></div>` : ''}</div>
@@ -186,20 +204,26 @@
     }
     const auj = iso(new Date());
     const av = l.resas.filter(r => r.depart >= auj);
-    const lignes = av.map(r => `<li><span>${esc(court(r.arrivee))} → ${esc(court(r.depart))}</span><span>${r.ferme ? 'Fermé' : `${nuits(r)} nuit${nuits(r) > 1 ? 's' : ''} · ${esc(r.plateforme || '')}`}</span></li>`).join('');
-    return `<details class="cb-liste"><summary>Séjours à venir (${av.filter(r => !r.ferme).length})</summary>${lignes ? `<ul>${lignes}</ul>` : '<p class="cb-note">Aucun séjour à venir.</p>'}</details>`;
+    const lignes = av.map(r => `<li${r.ferme ? '' : ` data-cb-aller="${etat.logements.indexOf(l)}:${l.resas.indexOf(r)}"`}><span>${esc(court(r.arrivee))} → ${esc(court(r.depart))}</span><span>${r.ferme ? 'Fermé' : `${nuits(r)} nuit${nuits(r) > 1 ? 's' : ''} · ${esc(r.plateforme || '')}`}</span></li>`).join('');
+    const ajout = etat.espace === 'cohote' && l.menages ? `<button type="button" class="cb-ajout" data-cb-ajout="${etat.logements.indexOf(l)}|">+ Ajouter un ménage</button>` : '';
+    return `<details class="cb-liste"><summary>Séjours à venir (${av.filter(r => !r.ferme).length})</summary>${lignes ? `<ul>${lignes}</ul>` : '<p class="cb-note">Aucun séjour à venir.</p>'}</details>${ajout}`;
+  }
+
+  function moisAffiches() {
+    return Array.from({ length: etat.nbMois }, (_, k) => { const d = new Date(etat.an, etat.mois + k, 1); return [d.getFullYear(), d.getMonth()]; });
   }
 
   function rendre() {
     const z = document.getElementById(etat.zone); if (!z) return;
     const auj = iso(new Date());
-    const titre = new Date(etat.an, etat.mois, 15).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    const ms = moisAffiches(), nomM = ([a, m], o) => new Date(a, m, 15).toLocaleDateString('fr-FR', o);
+    const titre = ms.length > 1 ? `${nomM(ms[0], { month: 'long' })} → ${nomM(ms[ms.length - 1], { month: 'long', year: 'numeric' })}` : nomM(ms[0], { month: 'long', year: 'numeric' });
     const cartes = etat.logements.map((l, li) => {
       const hs = [l.suivi ? 'Suivi par ' + l.suivi : '', l.heures?.arrivee ? 'Arrivée dès ' + heure(l.heures.arrivee) : '', l.heures?.depart ? 'départ avant ' + heure(l.heures.depart) : ''].filter(Boolean).join(' · ');
       const [sl, si] = String(etat.sel || '').split(':').map(Number);
       return `<section class="cb-log"><header><b>${esc(l.nom)}</b>${hs ? `<span>${esc(hs)}</span>` : ''}</header>
         ${ligneAuj(l, auj)}
-        <div>${grille(l, li)}</div>
+        <div>${moisAffiches().map(([an, mo], k) => (etat.nbMois > 1 ? `<p class="cb-mt">${esc(new Date(an, mo, 15).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }))}</p>` : '') + grille(l, li, an, mo)).join('')}</div>
         <div class="cb-fiche" id="cb-fiche-${li}" aria-live="polite">${etat.espace === 'presta' ? ficheMenage(l, String(etat.sel || '').startsWith('m' + li + ':') ? l.menages[Number(String(etat.sel).split(':')[1])] : null) : fiche(l, sl === li ? l.resas[si] : null)}</div>
         ${liste(l)}</section>`;
     }).join('');
@@ -213,7 +237,7 @@
     style();
     const prec = etat && etat.zone === zone ? etat : null;
     const d = new Date();
-    etat = { zone, logements, espace: (opts && opts.espace) || 'cohote', an: prec ? prec.an : d.getFullYear(), mois: prec ? prec.mois : d.getMonth(), sel: null };
+    etat = { zone, logements, espace: (opts && opts.espace) || 'cohote', nbMois: Math.max(1, Number(opts && opts.nbMois) || 1), an: prec ? prec.an : d.getFullYear(), mois: prec ? prec.mois : d.getMonth(), sel: null };
     // fiche ouverte d'office : la réservation en cours ou la prochaine, sur le premier logement qui en a une
     const auj = iso(d);
     for (let li = 0; li < logements.length && !etat.sel; li++) {
@@ -247,6 +271,20 @@
       document.dispatchEvent(new CustomEvent('mj-ouvrir-mission', { detail: { id: mi.dataset.cbMission } }));
       return;
     }
+    const al = e.target.closest('[data-cb-aller]');
+    if (al && document.getElementById(etat.zone)?.contains(al)) {
+      const [li, i] = al.dataset.cbAller.split(':').map(Number), r = etat.logements[li].resas[i];
+      etat.an = Number(r.arrivee.slice(0, 4)); etat.mois = Number(r.arrivee.slice(5, 7)) - 1; etat.sel = li + ':' + i;
+      rendre();
+      document.getElementById('cb-fiche-' + li)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const aj = e.target.closest('[data-cb-ajout]');
+    if (aj && document.getElementById(etat.zone)?.contains(aj)) {
+      const [li, date] = aj.dataset.cbAjout.split('|'), l = etat.logements[Number(li)];
+      document.dispatchEvent(new CustomEvent('mj-ajouter-menage', { detail: { logement: l, date, heure: l.heures?.depart || '' } }));
+      return;
+    }
     const b = e.target.closest('[data-cb]');
     if (b && document.getElementById(etat.zone)?.contains(b)) {
       etat.sel = b.dataset.cb;
@@ -255,6 +293,8 @@
       document.querySelectorAll(`#${etat.zone} [data-cb="${etat.sel}"]`).forEach(x => x.classList.add('sel'));
       const f = document.getElementById('cb-fiche-' + li);
       if (f) f.innerHTML = fiche(etat.logements[li], etat.logements[li].resas[i]);
+      // Agenda sur plusieurs mois : la fiche est sous les mois, on l'amène à l'écran si elle n'y est pas.
+      if (f && etat.nbMois > 1) { const r = f.getBoundingClientRect(); if (r.top > innerHeight || r.bottom < 0) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     }
   });
 
