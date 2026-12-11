@@ -445,6 +445,8 @@ tr:hover td { background: var(--ivoire); }
 .tp-dlg::backdrop { background: rgba(42,34,36,.35); }
 .tp-dlg h2 { font-size: 24px; color: var(--jade); margin-bottom: 12px; }
 .tp-dlg form { display: flex; flex-direction: column; gap: 12px; }
+#men-dlg label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--ink2, #43222A); }
+#men-dlg input, #men-dlg textarea { font: inherit; font-weight: 400; font-size: 16px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
 .tp-choix { border: none; padding: 0; margin: 0; } .tp-choix legend { font-size: 13px; font-weight: 600; color: var(--ink2); margin-bottom: 6px; }
 .tp-choix > div { display: flex; flex-wrap: wrap; gap: 6px; }
 .tp-puce { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 14px; cursor: pointer; color: var(--ink2); }
@@ -2814,14 +2816,17 @@ async function loadCalCohote(forcer) {
       const auj = new Date().toISOString().slice(0, 10);
       const toutes = (d.resas || []).filter(x => x.status !== 'cancelled').sort((a, b) => a.arrival < b.arrival ? -1 : 1);
       const f = d.fiche || {};
-      calCoh.logements.push({ nom: l.nom, heures: { arrivee: f.checkInStart || '', depart: f.checkOutEnd || '' },
-        resas: toutes.map(x => ({ id: x.id, arrivee: x.arrival, depart: x.departure, ferme: x.status === 'black',
+      const voy = x => { const a = Number(x.numAdult) || 0, c = Number(x.numChild) || 0;
+        return a ? `${a} adulte${a > 1 ? 's' : ''}${c ? ` · ${c} enfant${c > 1 ? 's' : ''}` : ''}` : ''; };
+      calCoh.logements.push({ nom: l.nom, dossier_id: l.dossier_id, heures: { arrivee: f.checkInStart || '', depart: f.checkOutEnd || '' }, menages: [],
+        resas: toutes.map(x => ({ id: x.id, arrivee: x.arrival, depart: x.departure, ferme: x.status === 'black', voyageurs: voy(x),
           plateforme: x.status === 'black' ? 'Airbnb' : plat(x), nom: x.voyageur || null, prix: Number(x.price) > 0 ? Number(x.price) : null, devise: f.currency || 'EUR' })) });
     }
     calCoh.plat = plat;
     el.className = '';
     el.innerHTML = '<div id="cal-coh-grille"></div><p style="font-size:12px;color:var(--ink3);margin-top:12px">Réservations lues dans Beds24 (mises à jour toutes les 10 minutes environ).</p>';
-    MJCalendrier.afficher('cal-coh-grille', calCoh.logements, { espace: 'cohote' });
+    await chargerMenagesCal();
+    MJCalendrier.afficher('cal-coh-grille', calCoh.logements, { espace: 'cohote', nbMois: 3 });
   } catch (e) {
     el.className = '';
     const msg = String(e.message || e);
@@ -2832,6 +2837,49 @@ async function loadCalCohote(forcer) {
 }
 
 async function refreshCalCohote() { await loadCalCohote(true); }
+
+// 11/12 : ménages prévus affichés dans l'agenda (pastilles + fiche), et ajout d'un ménage depuis l'agenda.
+async function chargerMenagesCal() {
+  const ids = calCoh.logements.map(l => l.dossier_id).filter(Boolean).map(String);
+  if (!ids.length) return;
+  const depuis = new Date(Date.now() - 31 * 864e5).toISOString().slice(0, 10);
+  const { data, error } = await sb.from('menages_proprio').select('id,dossier_id,date,heure,prestataire_nom,prestataire_uuid,reponse,cout')
+    .in('dossier_id', ids).eq('annule', false).gte('date', depuis).order('date');
+  if (error) { alerteReseau(error, 'les ménages'); return; }
+  for (const l of calCoh.logements) l.menages = (data || []).filter(m => m.dossier_id === String(l.dossier_id)).map(m => ({
+    id: m.id, date: m.date, heure: m.heure, presta: m.prestataire_uuid ? m.prestataire_nom : null, ok: m.reponse === 'acceptee', prix: Number(m.cout) || null, devise: 'EUR' }));
+}
+
+document.addEventListener('mj-ajouter-menage', e => {
+  const { logement, date, heure } = e.detail || {};
+  if (!logement || !logement.dossier_id) { showToast('Ce logement n\'est pas encore relié : ajout impossible.'); return; }
+  let dlg = document.getElementById('men-dlg');
+  if (!dlg) {
+    dlg = document.createElement('dialog'); dlg.id = 'men-dlg'; dlg.className = 'tp-dlg';
+    dlg.innerHTML = `<form method="dialog" id="men-form"><h2 style="margin:0;color:var(--jade)">Ajouter un ménage</h2><p id="men-log" style="margin:0;color:var(--ink3);font-size:14px"></p>
+      <label>Date<input type="date" id="men-date" required></label><label>À partir de<input type="time" id="men-heure" required></label>
+      <label>Note pour le prestataire (facultatif)<textarea id="men-note" rows="2" maxlength="300"></textarea></label>
+      <p style="margin:0;font-size:13px;color:var(--ink3)">Le prestataire attitré du logement est prévenu automatiquement.</p>
+      <div style="display:flex;gap:8px"><button type="button" class="btn btn-outline" style="flex:1" onclick="this.closest('dialog').close()">Annuler</button><button type="submit" class="btn btn-primary" style="flex:2" id="men-ok">Ajouter</button></div></form>`;
+    document.body.appendChild(dlg);
+    dlg.querySelector('form').addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const b = document.getElementById('men-ok'); b.disabled = true;
+      const { error } = await sb.from('menages_proprio').insert({ dossier_id: String(dlg.dataset.dossier), date: document.getElementById('men-date').value,
+        heure: document.getElementById('men-heure').value, statut: 'planifie', type: 'menage', source: 'manuel', notes: document.getElementById('men-note').value.trim() || null });
+      b.disabled = false;
+      if (error) { showToast('Ajout impossible : ' + error.message); return; }
+      dlg.close(); showToast('Ménage ajouté.');
+      await chargerMenagesCal(); MJCalendrier.afficher('cal-coh-grille', calCoh.logements, { espace: 'cohote', nbMois: 3 });
+    });
+  }
+  dlg.dataset.dossier = logement.dossier_id;
+  document.getElementById('men-log').textContent = logement.nom;
+  const auj = new Date().toISOString().slice(0, 10);
+  document.getElementById('men-date').min = auj; document.getElementById('men-date').value = date || auj;
+  document.getElementById('men-heure').value = heure || '11:00'; document.getElementById('men-note').value = '';
+  dlg.showModal();
+});
 
 // Calendrier en bandes (06/12) : module commun calendrier-bandes.js (MJCalendrier).
 const calCoh = { logements: [] };
