@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Calculs d'argent (honoraires, part co-hôte, TVA, frais de ménage)
+        run: node tests/calculs-argent.js
       - name: Installer le navigateur de test
         run: |
           npm install --no-save playwright@1.49.1
