@@ -18,35 +18,39 @@
     return n > 0 ? n : null;
   }
 
+  // 12/12 (GO Mélanie) : arrondi au centime, la moitié s'éloignant de zéro (comme round(x, 2) dans la base),
+  // aussi pour les montants négatifs (remboursements). Avant : arrondi à l'euro, -212,5 donnait -212 ici et -213 en base.
+  const r2 = x => Math.sign(x) * Math.round(Math.abs(x) * 100 + 1e-9) / 100;
+
   function calcFin1(montantBrut, fraisPlateforme, pct) {
     const t = taux(pct);
-    const netPercu = Math.round((parseFloat(montantBrut) || 0) - (parseFloat(fraisPlateforme) || 0));
-    const commission = t == null ? null : Math.round(netPercu * t / 100);
-    return { pct: t, netPercu, commission, netProprio: commission == null ? null : netPercu - commission };
+    const netPercu = r2((parseFloat(montantBrut) || 0) - (parseFloat(fraisPlateforme) || 0));
+    const commission = t == null ? null : r2(netPercu * t / 100);
+    return { pct: t, netPercu, commission, netProprio: commission == null ? null : r2(netPercu - commission) };
   }
 
   // Part co-hôte : honoraires MJ (= commission FIN-1) × part co-hôte, + 85 % des services à la carte.
   function calcCohote(netPercu, pct, partPct, services) {
     const honoraires = calcFin1(netPercu, 0, pct).commission || 0;
     const serv = parseFloat(services) || 0;
-    const commGestion  = honoraires * (parseFloat(partPct) || 0) / 100;
-    const commServices = serv * PART_SERVICES_COHOTE;
+    const commGestion  = r2(honoraires * (parseFloat(partPct) || 0) / 100);
+    const commServices = r2(serv * PART_SERVICES_COHOTE);
     return {
       honoraires,
       commGestion,
       commServices,
-      partMJ: honoraires - commGestion + serv * (1 - PART_SERVICES_COHOTE),
-      total: commGestion + commServices
+      partMJ: r2(honoraires - commGestion + serv - commServices),
+      total: r2(commGestion + commServices)
     };
   }
 
   // Ménage (hors commission MJ) : payé par le voyageur, frais plateforme déduits sur cette ligne,
   // puis coût du prestataire en charge. solde = ce que le ménage rapporte (ou coûte) au propriétaire.
   function calcMenage(payeVoyageur, fraisPlateforme, coutPrestataire) {
-    const encaisse = Math.round(parseFloat(payeVoyageur) || 0);
-    const frais = Math.round(parseFloat(fraisPlateforme) || 0);
-    const cout = Math.round(parseFloat(coutPrestataire) || 0);
-    return { encaisse, frais, net: encaisse - frais, cout, solde: encaisse - frais - cout };
+    const encaisse = r2(parseFloat(payeVoyageur) || 0);
+    const frais = r2(parseFloat(fraisPlateforme) || 0);
+    const cout = r2(parseFloat(coutPrestataire) || 0);
+    return { encaisse, frais, net: r2(encaisse - frais), cout, solde: r2(encaisse - frais - cout) };
   }
 
   g.MJ = { OFFRES, PART_SERVICES_COHOTE, taux, calcFin1, calcCohote, calcMenage };

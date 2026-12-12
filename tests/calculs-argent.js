@@ -9,8 +9,8 @@
 //     pour que le test casse si elle change sans que ce test soit revu ;
 //   - fonction SQL frais_menage (greatest(round(prix × 4 / 100, 2), 0,99) au 12/12) : reproduite ici,
 //     taux et minimum à revoir si la table paiement_reglages change.
-// Écart connu (12/12) : sur un montant NÉGATIF tombant sur un demi-euro (remboursement), JavaScript arrondit
-// -212,5 à -212 et la base (trigger reservations_fin1, qui fait foi) à -213. Non corrigé : à trancher (P-09).
+// Arrondi (12/12, GO Mélanie) : au centime partout, la moitié s'éloignant de zéro, comme round(x, 2) dans la base
+// (trigger reservations_fin1) ; montants négatifs (remboursements) compris.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -21,6 +21,7 @@ vm.runInNewContext(fs.readFileSync(path.join(RACINE, 'fin1.js'), 'utf8'), { wind
 const MJ = fenetre.MJ;
 
 let echecs = 0, total = 0;
+const r2t = x => Math.round(x * 100) / 100;
 function egal(nom, obtenu, attendu) {
   total++;
   const ok = attendu === null ? obtenu === null : Math.abs(obtenu - attendu) < 1e-9;
@@ -59,19 +60,24 @@ egal('Ex1 somme co-hôte + MJ = honoraires + services', c.total + c.partMJ, 187 
 
 // ── Exemple 2 : offre Essentielle 16 %, montants avec centimes, co-hôte à 60 %, sans service ──
 f = MJ.calcFin1(523.40, 78.51, 16);
-egal('Ex2 net perçu (arrondi à l\'euro)', f.netPercu, 445);
-egal('Ex2 honoraires HT', f.commission, 71);
-egal('Ex2 net propriétaire', f.netProprio, 374);
-egal('Ex2 TVA', tva(f.commission), 14.2);
-egal('Ex2 TTC', ttc(f.commission), 85.2);
+egal('Ex2 net perçu (au centime)', f.netPercu, 444.89);
+egal('Ex2 honoraires HT', f.commission, 71.18);
+egal('Ex2 net propriétaire', f.netProprio, 373.71);
+egal('Ex2 TVA', tva(f.commission), 14.24);
+egal('Ex2 TTC', ttc(f.commission), 85.42);
 c = MJ.calcCohote(f.netPercu, 16, 60, 0);
-egal('Ex2 co-hôte total', c.total, 42.6);
-egal('Ex2 part Maison Jayla', c.partMJ, 28.4);
+egal('Ex2 co-hôte total', c.total, 42.71);
+egal('Ex2 part Maison Jayla', c.partMJ, 28.47);
+egal('Ex2 somme co-hôte + MJ = honoraires', r2t(c.total + c.partMJ), 71.18);
 
-// ── Exemple 3 : offre Signature 25 %, arrondi d'un demi-euro, ménage payé 60 €, frais 9 €, prestataire 35 € ──
+// ── Exemple 3 : offre Signature 25 %, demi-euro gardé au centime, ménage payé 60 €, frais 9 €, prestataire 35 € ──
 f = MJ.calcFin1(850, 0, 25);
-egal('Ex3 honoraires HT (212,5 arrondi à 213)', f.commission, 213);
-egal('Ex3 net propriétaire', f.netProprio, 637);
+egal('Ex3 honoraires HT (212,50 gardé)', f.commission, 212.5);
+egal('Ex3 net propriétaire', f.netProprio, 637.5);
+// Remboursement : même arrondi que la base (round(x, 2), moitié loin de zéro), y compris en négatif.
+egal('Ex3 remboursement honoraires', MJ.calcFin1(-850, 0, 25).commission, -212.5);
+egal('Ex3 demi-centime négatif', MJ.calcFin1(-0.05, 0, 10).commission, -0.01);
+egal('Ex3 demi-centime positif', MJ.calcFin1(0.05, 0, 10).commission, 0.01);
 const m = MJ.calcMenage(60, 9, 35);
 egal('Ex3 ménage net encaissé', m.net, 51);
 egal('Ex3 ménage solde propriétaire', m.solde, 16);
