@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://lvfncstosaaqgtfozthw.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
+<!-- Formulaire de candidature de la page « Devenir co-hôte » (action it-mail-pieces-1612, 16/12).
+     Pas encore en ligne : noindex tant que Mélanie n'a pas donné son GO. Aucune pièce n'est demandée ici
+     (décision du 16/12 : dépôt sécurisé après le premier rendez-vous). -->
+<meta name="robots" content="noindex">
+<title>Devenir co-hôte · Maison Jayla</title>
+<meta name="description" content="Rejoignez Maison Jayla comme co-hôte : laissez vos coordonnées, Mélanie vous recontacte pour un premier rendez-vous.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="charte.css">
+<style>
+:root{
+  --ivoire:var(--mj-ivoire); --surface:#FFFFFF; --ligne:#E3D9CE; --encre:#43222A; --doux:#6E4E55;
+  --bordeaux:var(--mj-bordeaux); --voile:var(--mj-bordeaux-voile); --or:var(--mj-dore); --or-clair:#F4ECDD; --erreur:#9B2F2F;
+  --titre:"Cormorant Garamond", Georgia, serif; --texte:"Montserrat","Segoe UI",Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ivoire);color:var(--encre);font-family:var(--texte);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--bordeaux)}
+.page{min-height:100vh;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+@media (max-width:900px){.page{grid-template-columns:1fr;min-height:0}}
+
+.marque{background:var(--bordeaux);color:var(--ivoire);padding:48px clamp(20px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:40px;position:relative;overflow:hidden}
+.marque::after{content:"";position:absolute;right:-120px;bottom:-120px;width:340px;height:340px;border:1px solid rgba(197,164,119,.35);border-radius:50%}
+.logo{font-family:var(--titre);font-size:26px;letter-spacing:.32em;text-transform:uppercase;font-weight:500}
+.logo small{display:block;font-family:var(--texte);font-size:12px;letter-spacing:.3em;color:#D9C29A;margin-top:4px}
+.marque h1{font-family:var(--titre);font-weight:400;font-size:clamp(36px,4.6vw,56px);line-height:1.04;margin:0 0 18px;text-wrap:balance}
+.marque h1 em{color:#D9C29A;font-style:italic}
+.marque p{color:rgba(245,239,231,.85);max-width:440px;margin:0}
+.etapes-suite{list-style:none;padding:0;margin:0;display:grid;gap:12px;font-size:14px;counter-reset:e}
+.etapes-suite li{display:flex;gap:12px;align-items:flex-start;color:rgba(245,239,231,.9);counter-increment:e}
+.etapes-suite li::before{content:counter(e);flex:none;font-family:var(--titre);font-size:20px;line-height:1.1;color:#D9C29A;width:16px}
+@media (max-width:900px){.marque{padding:28px 16px 32px;gap:24px}.marque::after{display:none}.etapes-suite{display:none}}
+
+.zone{padding:48px clamp(16px,5vw,72px);display:flex;flex-direction:column;justify-content:center}
+@media (max-width:900px){.zone{padding:24px 16px 48px}}
+.carte{background:var(--surface);border:1px solid var(--ligne);border-radius:4px;padding:clamp(22px,4vw,40px);max-width:620px;width:100%;margin:0 auto}
+.surtitre{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--or);font-weight:700;margin-bottom:6px}
+h2{font-family:var(--titre);font-weight:500;font-size:clamp(26px,3vw,34px);line-height:1.15;margin:0 0 6px;color:var(--bordeaux)}
+.intro{color:var(--doux);margin:0 0 24px;font-size:15px}
+.grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grille .large{grid-column:1/-1}
+@media (max-width:520px){.grille{grid-template-columns:1fr}}
+label.champ,.champ{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--encre);min-width:0}
+.champ .aide{font-weight:400;color:var(--doux);font-size:12px}
+input[type=text],input[type=email],input[type=tel]{font:inherit;font-size:16px;font-weight:400;padding:12px 14px;border:1px solid var(--ligne);border-radius:3px;background:var(--ivoire);color:var(--encre);width:100%}
+input:focus{outline:none;border-color:var(--bordeaux);background:#fff;box-shadow:0 0 0 3px var(--voile)}
+.invalide input{border-color:var(--erreur)}
+.choix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.puce{position:relative}
+.puce input{position:absolute;opacity:0;pointer-events:none}
+.puce span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:10px;border:1px solid var(--ligne);border-radius:3px;font-size:14px;font-weight:500;cursor:pointer;background:var(--ivoire)}
+.puce input:checked+span{border-color:var(--bordeaux);background:var(--bordeaux);color:var(--ivoire)}
+.puce input:focus-visible+span{box-shadow:0 0 0 3px var(--or-clair)}
+.rgpd{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--doux);font-weight:400}
+.rgpd input{margin-top:3px;width:18px;height:18px;accent-color:var(--bordeaux);flex:none}
+.piege{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.note{font-size:13px;color:var(--encre);background:var(--voile);border-left:3px solid var(--bordeaux);padding:12px 14px;margin:20px 0 0}
+.actions{display:flex;justify-content:flex-end;margin-top:24px}
+.btn{font:inherit;font-size:15px;font-weight:700;letter-spacing:.04em;border:none;border-radius:3px;padding:15px 26px;cursor:pointer;background:var(--bordeaux);color:var(--ivoire)}
+.btn:hover{background:#43222A}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+@media (max-width:520px){.btn{width:100%}}
+.erreur{color:var(--erreur);font-size:13px;margin-top:14px;min-height:1em}
+.mention{font-size:12px;color:var(--doux);border-top:1px solid var(--ligne);padding-top:14px;margin:24px 0 0}
+.merci{text-align:center;padding:12px 0}
+.merci h2{margin-bottom:12px}
+.merci p{margin:0 0 12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="page">
+  <aside class="marque">
+    <div class="logo">Maison Jayla<small>Conciergerie &amp; valorisation</small></div>
+    <div>
+      <h1>Devenez <em>co-hôte</em> Maison Jayla</h1>
+      <p>Vous aimez recevoir et vous souhaitez développer votre activité de conciergerie avec une maison qui vous accompagne ? Laissez-nous vos coordonnées.</p>
+    </div>
+    <ol class="etapes-suite">
+      <li>Vous envoyez ce formulaire : vous recevez aussitôt un e-mail de confirmation.</li>
+      <li>Mélanie vous appelle pour fixer un premier rendez-vous.</li>
+      <li>Après le rendez-vous, vous déposez vos pièces par un lien sécurisé.</li>
+    </ol>
+  </aside>
+
+  <section class="zone">
+    <form class="carte" id="form" novalidate>
+      <div id="saisie">
+        <div class="surtitre">Candidature</div>
+        <h2>Faisons connaissance</h2>
+        <p class="intro">Deux minutes suffisent. Aucun document n'est demandé à ce stade.</p>
+        <div class="grille">
+          <label class="champ">Prénom<input type="text" id="prenom" autocomplete="given-name" required maxlength="60"></label>
+          <label class="champ">Nom<input type="text" id="nom" autocomplete="family-name" required maxlength="80"></label>
+          <label class="champ">E-mail<input type="email" id="email" autocomplete="email" required maxlength="200"></label>
+          <label class="champ">Téléphone<input type="tel" id="telephone" autocomplete="tel" required maxlength="30" placeholder="06 12 34 56 78"></label>
+          <label class="champ large">Ville ou zone d'activité<input type="text" id="zone" autocomplete="address-level2" required maxlength="120" placeholder="Par exemple : Nice et alentours"></label>
+          <div class="champ large" role="radiogroup" aria-labelledby="immat-titre">
+            <span id="immat-titre">Votre activité est-elle déjà immatriculée ? <span class="aide">(micro-entreprise, société…)</span></span>
+            <div class="choix">
+              <label class="puce"><input type="radio" name="immatriculee" value="oui"><span>Oui</span></label>
+              <label class="puce"><input type="radio" name="immatriculee" value="non"><span>Pas encore</span></label>
+            </div>
+          </div>
+          <div class="piege" aria-hidden="true"><label>Site web<input type="text" id="site" tabindex="-1" autocomplete="off"></label></div>
+          <label class="rgpd large"><input type="checkbox" id="consentement" required>
+            <span>J'accepte que Maison Jayla utilise ces informations pour étudier ma candidature et me recontacter. Elles ne sont jamais revendues ni partagées.</span>
+          </label>
+        </div>
+        <p class="note">N'envoyez aucune pièce justificative par e-mail. Après notre rendez-vous, vous recevrez un lien pour les déposer en toute sécurité.</p>
+        <div class="erreur" id="erreur" role="alert"></div>
+        <div class="actions"><button type="submit" class="btn" id="envoyer">Envoyer ma candidature</button></div>
+        <p class="mention">Responsable du traitement : MAISON J LTD (Royaume-Uni). Vos informations servent uniquement à traiter votre candidature. Sans suite, elles sont effacées au plus tard 12 mois après votre envoi. Pour les consulter, les corriger ou les faire effacer : <a href="mailto:contact@maison-jayla.com">contact@maison-jayla.com</a>.</p>
+      </div>
+
+      <div id="merci" class="merci" hidden aria-live="polite" tabindex="-1">
+        <div class="surtitre">Merci</div>
+        <h2>Votre candidature est bien reçue</h2>
+        <p>Un e-mail de confirmation vient de vous être envoyé avec la liste des pièces à préparer.</p>
+        <p>Mélanie vous contactera personnellement dans les prochains jours pour convenir d'un premier rendez-vous.</p>
+        <p class="mention">Vous ne trouvez pas l'e-mail ? Pensez à regarder dans vos courriers indésirables.</p>
+      </div>
+    </form>
+  </section>
+</main>
+
+<script>
+(function () {
+  const FONCTION = 'https://lvfncstosaaqgtfozthw.supabase.co/functions/v1/candidature-cohote';
+  const CLE_PUBLIQUE = 'sb_publishable_UrB6X04fyAOhnN7aHropFQ_mwubBip2';
+  const $ = id => document.getElementById(id);
+  const form = $('form');
+  const EMAIL_OK = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
+
+  function marquer(id, ko) { const l = $(id).closest('.champ'); if (l) l.classList.toggle('invalide', ko); }
+  function verifier() {
+    const v = id => $(id).value.trim();
+    ['prenom', 'nom', 'email', 'telephone', 'zone'].forEach(id => marquer(id, false));
+    if (!v('prenom') || !v('nom')) { marquer(v('prenom') ? 'nom' : 'prenom', true); return 'Merci d\'indiquer votre prénom et votre nom.'; }
+    if (!EMAIL_OK.test(v('email'))) { marquer('email', true); return 'Merci de vérifier votre adresse e-mail.'; }
+    if (v('telephone').replace(/\D/g, '').length < 9) { marquer('telephone', true); return 'Merci de vérifier votre numéro de téléphone.'; }
+    if (!v('zone')) { marquer('zone', true); return 'Merci d\'indiquer votre ville ou votre zone.'; }
+    if (!form.querySelector('input[name=immatriculee]:checked')) return 'Merci d\'indiquer si votre activité est déjà immatriculée.';
+    if (!$('consentement').checked) return 'Merci de cocher la case sur vos données.';
+    return '';
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = verifier();
+    $('erreur').textContent = err;
+    if (err) return;
+    $('envoyer').disabled = true; $('envoyer').textContent = 'Envoi…';
+    try {
+      const r = await fetch(FONCTION, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', apikey: CLE_PUBLIQUE },
+        body: JSON.stringify({
+          prenom: $('prenom').value.trim(), nom: $('nom').value.trim(), email: $('email').value.trim(),
+          telephone: $('telephone').value.trim(), zone: $('zone').value.trim(),
+          immatriculee: form.querySelector('input[name=immatriculee]:checked').value,
+          consentement: true, site: $('site').value,
+        }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) throw new Error(d.erreur || 'Votre candidature n\'a pas pu être envoyée. Réessayez dans un instant ou écrivez à contact@maison-jayla.com.');
+      $('saisie').hidden = true; $('merci').hidden = false; $('merci').focus();
+    } catch (x) {
+      $('erreur').textContent = x.message && !/fetch/i.test(x.message) ? x.message : 'Connexion impossible. Vérifiez votre réseau puis réessayez.';
+    } finally { $('envoyer').disabled = false; $('envoyer').textContent = 'Envoyer ma candidature'; }
+  });
+})();
+</script>
+</body>
+</html>
