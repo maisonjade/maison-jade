@@ -171,7 +171,7 @@
       <div class="cb-io"><div><small>Arrivée</small><b>${esc(court(s.arrivee))}</b>${ha ? `<em>dès ${ha}</em>` : ''}</div><div><small>Départ</small><b>${esc(court(s.depart))}</b>${hd ? `<em>avant ${hd}</em>` : ''}</div></div>
       ${s.voyageurs ? `<p class="cb-men"><span>${esc(s.voyageurs)}</span></p>` : ''}
       ${ligneMenage(l, s, hd)}
-      ${!s.nom && !p ? `<p class="cb-petit">${s.plateforme === 'Booking' ? 'Booking ne transmet ni nom ni prix par calendrier, et ne distingue pas un séjour d\'une date fermée.' : 'Nom et prix : transmis par la plateforme une fois reliée en direct à Beds24.'}</p>` : ''}`;
+      ${!s.nom && !p && etat.espace !== 'proprio' ? `<p class="cb-petit">${s.plateforme === 'Booking' ? 'Booking ne transmet ni nom ni prix par calendrier, et ne distingue pas un séjour d\'une date fermée.' : 'Nom et prix : transmis par la plateforme une fois reliée en direct à Beds24.'}</p>` : ''}`;
   }
 
   // Co-hôte (11/12) : la fiche dit si le ménage du départ est vraiment prévu, et permet de l'ajouter.
