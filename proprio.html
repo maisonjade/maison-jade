@@ -271,7 +271,7 @@ html,body{height:100%;font-family:var(--mj-font-texte);background:var(--ivoire);
       <button class="nav-tab active" onclick="showSection('tableau-bord',this)">📊 Vue d'ensemble</button>
       <button class="nav-tab" onclick="showSection('calendrier',this)">📅 Calendrier</button>
       <button class="nav-tab" onclick="showSection('menages',this)">🧹 Ménages</button>
-      <button class="nav-tab" onclick="showSection('revenus',this)">💰 Revenus</button>
+      <button class="nav-tab" id="tab-revenus" onclick="showSection('revenus',this)">💰 Revenus</button>
       <button class="nav-tab" onclick="showSection('incidents',this)">🔧 Incidents</button>
       <button class="nav-tab" onclick="showSection('documents',this)">📄 Documents</button>
     </div>
@@ -285,13 +285,13 @@ html,body{height:100%;font-family:var(--mj-font-texte);background:var(--ivoire);
           <div class="kpi-val" id="kpi-resas">—</div>
           <div class="kpi-sub" id="kpi-nuits">— nuits</div>
         </div>
-        <div class="kpi-card">
+        <div class="kpi-card" data-montant>
           <div class="kpi-icon">💰</div>
           <div class="kpi-label">Revenus bruts</div>
           <div class="kpi-val or" id="kpi-ca">—</div>
           <div class="kpi-sub">Ce mois (via plateforme)</div>
         </div>
-        <div class="kpi-card">
+        <div class="kpi-card" data-montant>
           <div class="kpi-icon">✅</div>
           <div class="kpi-label">Votre revenu net</div>
           <div class="kpi-val green" id="kpi-net">—</div>
@@ -678,6 +678,14 @@ async function afficherCouverture(data) {
 }
 
 // Montants FIN-1 d'une réservation : valeurs calculées en base (trigger) si présentes, sinon calcul partagé.
+// 16/12, décision de Mélanie (d-r2-montants-1612) : montants des réservations masqués, sans aucune mention,
+// tant qu'Airbnb et Booking ne sont pas reliés en direct à Beds24 (le calendrier importé ne donne pas les prix).
+// Passer à true le jour de la liaison directe. Les factures et prélèvements de ménage restent affichés.
+const MONTANTS_VISIBLES = false;
+if (!MONTANTS_VISIBLES) document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-montant], #tab-revenus, #section-revenus').forEach(x => { x.hidden = true; x.style.display = 'none'; });
+});
+
 function montantsFin1(r, pct) {
   const f = MJ.calcFin1(r.montant_brut, r.frais_plateforme, pct);
   const comm = (r.commission_mj != null) ? parseFloat(r.commission_mj) : (f.commission || 0);
@@ -795,7 +803,8 @@ function renderCalendrierProprio() {
     const nom = r.voyageur && !/^Voyageur\b/.test(r.voyageur) ? r.voyageur : null;
     return { id: r.id, arrivee: String(r.date_debut).slice(0, 10), depart: String(r.date_fin).slice(0, 10), ferme: !!r.bloque,
       plateforme: r.bloque ? 'Airbnb' : (PLAT[r.source] || 'Réservation'), nom,
-      prix: brut > 0 ? brut : null, versement: Number(r.net_percu) > 0 ? Number(r.net_percu) : (brut > 0 && frais > 0 ? brut - frais : null),
+      prix: MONTANTS_VISIBLES && brut > 0 ? brut : null,
+      versement: !MONTANTS_VISIBLES ? null : Number(r.net_percu) > 0 ? Number(r.net_percu) : (brut > 0 && frais > 0 ? brut - frais : null),
       devise: d.devise || 'EUR' };
   }).sort((a, b) => a.arrivee < b.arrivee ? -1 : 1);
   const nomBien = d.surnom || d.codeMJ || (d.adresse || '').split(',')[0] || 'Mon logement';
