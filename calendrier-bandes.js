@@ -37,6 +37,20 @@
 .cb-mt{font-family:var(--mj-font-titre,Georgia,serif);font-weight:600;font-size:18px;text-transform:capitalize;color:var(--cb-e);margin:8px 0 2px}
 .cb-ajout{min-height:44px;border-radius:999px;border:1px solid var(--cb-b);background:#fff;color:var(--cb-b);font-weight:600;font-size:14px;cursor:pointer;padding:0 18px}
 .cb-ajout.plein{background:var(--cb-b);color:#F5EFE7}
+.cb-log header{display:flex!important;justify-content:space-between;align-items:flex-start;gap:8px}
+.cb-agr{flex:none;min-height:36px;border:1px solid var(--cb-f);border-radius:999px;background:#fff;color:var(--cb-b);font-size:12px;font-weight:600;padding:0 12px;cursor:pointer}
+.cb-log.cb-grand{position:fixed;inset:0;z-index:2000;border-radius:0;overflow:auto;padding:16px max(16px,calc((100vw - 1100px)/2));align-content:start}
+.cb-log.cb-grand .cb-c{height:92px;font-size:14px}.cb-log.cb-grand .cb-b{height:30px;line-height:30px;font-size:13px}
+.cb-log.cb-grand header b{font-size:20px}
+.cb-sv{display:grid;gap:6px;font-size:13px;border-top:1px solid var(--cb-f);padding-top:10px}
+.cb-sv p{margin:0;display:flex;justify-content:space-between;gap:10px}.cb-sv p b{font-weight:600;text-align:right}
+.cb-sv .cb-notes{display:block;white-space:pre-wrap;background:#fff;border:1px solid var(--cb-f);border-radius:8px;padding:8px 10px;color:var(--cb-e)}
+.cb-svf{display:grid;gap:10px;font-size:13px;border-top:1px solid var(--cb-f);padding-top:10px}
+.cb-svf label{display:grid;gap:4px;font-weight:600;color:var(--cb-e)}
+.cb-svf input,.cb-svf select,.cb-svf textarea{font:inherit;font-weight:400;font-size:16px;padding:8px 10px;border:1px solid var(--cb-f);border-radius:8px;background:#fff;min-width:0}
+.cb-svf .cb-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cb-svf .cb-ok{display:flex;gap:8px;align-items:center;font-weight:500}.cb-svf .cb-ok input{width:20px;height:20px}
+.cb-svf .cb-msg{margin:0;font-size:12px;color:#8A2D2D}
 .cb-ajout.cb-discret{min-height:40px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-weight:500;font-size:13px;justify-self:start;padding:0 4px}
 .cb-liste li[data-cb-aller]{cursor:pointer}.cb-liste li[data-cb-aller]:hover span:first-child{text-decoration:underline}
 .cb-log header{position:static;display:block;background:none;padding:0;margin:0;color:inherit;box-shadow:none}
@@ -160,7 +174,8 @@
 
   function fiche(l, s) {
     if (!s) return '<p class="vide">Touchez une réservation pour voir sa fiche.</p>';
-    const ha = heure(l.heures?.arrivee), hd = heure(l.heures?.depart);
+    const sv = s.suivi || {};
+    const ha = heure(sv.heure_arrivee || l.heures?.arrivee), hd = heure(sv.heure_depart || l.heures?.depart);
     const nom = s.nom || `Voyageur ${s.plateforme || ''}`.trim();
     const pv = montant(s.prix, s.devise), vs = montant(s.versement, s.devise), proprio = etat.espace === 'proprio';
     const p = proprio ? (vs || pv) : pv;
@@ -171,8 +186,33 @@
       ${ligne ? `<p class="cb-vers"><span>${esc(ligne[0])}</span><b>${esc(ligne[1])}</b></p>` : ''}
       <div class="cb-io"><div><small>Arrivée</small><b>${esc(court(s.arrivee))}</b>${ha ? `<em>dès ${ha}</em>` : ''}</div><div><small>Départ</small><b>${esc(court(s.depart))}</b>${hd ? `<em>avant ${hd}</em>` : ''}</div></div>
       ${s.voyageurs ? `<p class="cb-men"><span>${esc(s.voyageurs)}</span></p>` : ''}
+      ${blocSuivi(l, s)}
       ${ligneMenage(l, s, hd)}
       ${!s.nom && !p && etat.espace !== 'proprio' ? `<p class="cb-petit">${s.plateforme === 'Booking' ? 'Booking ne transmet ni nom ni prix par calendrier, et ne distingue pas un séjour d\'une date fermée.' : 'Nom et prix : transmis par la plateforme une fois reliée en direct à Beds24.'}</p>` : ''}`;
+  }
+
+  // 18/12 (demande de Mélanie) : suivi de la réservation. Heures réelles, options arrivée tôt / départ tard (prix réglé par
+  // virement ou via Airbnb, sans frais ajoutés), notes internes. Co-hôte et direction modifient ; le propriétaire voit
+  // heures et options ; le prestataire n'a pas cette fiche (il voit les heures dans ses missions).
+  function blocSuivi(l, s) {
+    const sv = s.suivi; if (!sv || etat.espace === 'presta') return '';
+    const li = etat.logements.indexOf(l), i = l.resas.indexOf(s), dev = s.devise || 'EUR';
+    if (etat.edition === li + ':' + i) return `<form class="cb-svf" data-cb-svf="${li}:${i}">
+      <div class="cb-2"><label>Arrivée à<input type="time" name="ha" value="${esc(sv.heure_arrivee || l.heures?.arrivee || '')}"></label>
+        <label>Départ à<input type="time" name="hd" value="${esc(sv.heure_depart || l.heures?.depart || '')}"></label></div>
+      <div class="cb-2"><label>Arrivée tôt (prix)<input type="number" name="ot" min="0" step="1" inputmode="decimal" value="${sv.opt_arrivee_tot || ''}" placeholder="0"></label>
+        <label>Départ tard (prix)<input type="number" name="od" min="0" step="1" inputmode="decimal" value="${sv.opt_depart_tard || ''}" placeholder="0"></label></div>
+      <div class="cb-2"><label>Réglé par<select name="pa"><option value="virement"${sv.opt_paiement !== 'airbnb' ? ' selected' : ''}>Virement</option><option value="airbnb"${sv.opt_paiement === 'airbnb' ? ' selected' : ''}>Airbnb</option></select></label>
+        <label class="cb-ok"><input type="checkbox" name="py"${sv.opt_paye ? ' checked' : ''}>Options payées</label></div>
+      ${sv.modifiable ? `<label>Notes de suivi (internes)<textarea name="no" rows="3" maxlength="4000">${esc(sv.notes || '')}</textarea></label>` : ''}
+      <p class="cb-msg" aria-live="polite"></p>
+      <div class="cb-2"><button type="button" class="cb-ajout" data-cb-svannule>Annuler</button><button type="submit" class="cb-ajout plein">Enregistrer</button></div></form>`;
+    const opts = [sv.opt_arrivee_tot > 0 ? ['Arrivée tôt', montant(sv.opt_arrivee_tot, dev)] : null, sv.opt_depart_tard > 0 ? ['Départ tard', montant(sv.opt_depart_tard, dev)] : null].filter(Boolean);
+    const regl = opts.length ? `${sv.opt_paiement === 'airbnb' ? 'via Airbnb' : 'par virement'} · ${sv.opt_paye ? 'payé' : 'à encaisser'}` : '';
+    const lignes = opts.map(([a, b]) => `<p><span>${esc(a)}</span><b>${esc(b)}</b></p>`).join('') + (regl ? `<p><span>Règlement des options</span><b>${esc(regl)}</b></p>` : '');
+    const notes = sv.notes && etat.espace !== 'proprio' ? `<span class="cb-notes">${esc(sv.notes)}</span>` : '';   // notes internes : jamais côté propriétaire
+    const bouton = sv.modifiable ? `<button type="button" class="cb-ajout" data-cb-svedit="${li}:${i}">${lignes || notes ? 'Modifier le suivi' : 'Heures, options et notes'}</button>` : '';
+    return lignes || notes || bouton ? `<div class="cb-sv">${lignes}${notes}${bouton}</div>` : '';
   }
 
   // Co-hôte (11/12) : la fiche dit si le ménage du départ est vraiment prévu, et permet de l'ajouter.
@@ -194,7 +234,7 @@
     return `<div class="cb-haut"><div><span class="cb-plat">Ménage · ${m.ok ? 'accepté' : 'à confirmer'}</span><h3>${esc(long(m.date))}</h3></div>
       ${p ? `<div class="cb-prix">${esc(p)}<small>votre prix</small></div>` : ''}</div>
       <div class="cb-io"><div><small>À partir de</small><b>${esc(heure(m.heure) || '11 h')}</b><em>départ des voyageurs</em></div>
-        <div><small>${m.arriveeMeme ? 'Terminé avant' : 'Arrivée suivante'}</small><b>${m.arriveeMeme ? esc(heure(l.heures?.arrivee) || 'l\'arrivée') : 'pas ce jour'}</b><em>${m.arriveeMeme ? 'arrivée le jour même' : 'vous avez la journée'}</em></div></div>
+        <div><small>${m.arriveeMeme ? 'Terminé avant' : 'Arrivée suivante'}</small><b>${m.arriveeMeme ? esc(heure(m.arriveeHeure || l.heures?.arrivee) || 'l\'arrivée') : 'pas ce jour'}</b><em>${m.arriveeMeme ? 'arrivée le jour même' : 'vous avez la journée'}</em></div></div>
       <button type="button" class="cb-mission" data-cb-mission="${esc(m.id)}">Ouvrir la mission</button>`;
   }
 
@@ -222,7 +262,9 @@
     const cartes = etat.logements.map((l, li) => {
       const hs = [l.suivi ? 'Suivi par ' + l.suivi : '', l.heures?.arrivee ? 'Arrivée dès ' + heure(l.heures.arrivee) : '', l.heures?.depart ? 'départ avant ' + heure(l.heures.depart) : ''].filter(Boolean).join(' · ');
       const [sl, si] = String(etat.sel || '').split(':').map(Number);
-      return `<section class="cb-log"><header><b>${esc(l.nom)}</b>${hs ? `<span>${esc(hs)}</span>` : ''}</header>
+      const grand = etat.grand === li;
+      return `<section class="cb-log${grand ? ' cb-grand' : ''}"${grand ? ' role="dialog" aria-modal="true"' : ''}><header><div><b>${esc(l.nom)}</b>${hs ? `<span>${esc(hs)}</span>` : ''}</div>
+        <button type="button" class="cb-agr" data-cb-agr="${li}" aria-label="${grand ? 'Réduire le calendrier' : 'Agrandir le calendrier'}">${grand ? 'Fermer ✕' : 'Agrandir ⤢'}</button></header>
         ${ligneAuj(l, auj)}
         <div>${moisAffiches().map(([an, mo], k) => (etat.nbMois > 1 ? `<p class="cb-mt">${esc(new Date(an, mo, 15).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }))}</p>` : '') + grille(l, li, an, mo)).join('')}</div>
         <div class="cb-fiche" id="cb-fiche-${li}" aria-live="polite">${etat.espace === 'presta' ? ficheMenage(l, String(etat.sel || '').startsWith('m' + li + ':') ? l.menages[Number(String(etat.sel).split(':')[1])] : null) : fiche(l, sl === li ? l.resas[si] : null)}</div>
@@ -238,7 +280,7 @@
     style();
     const prec = etat && etat.zone === zone ? etat : null;
     const d = new Date();
-    etat = { zone, logements, espace: (opts && opts.espace) || 'cohote', nbMois: Math.max(1, Number(opts && opts.nbMois) || 1), an: prec ? prec.an : d.getFullYear(), mois: prec ? prec.mois : d.getMonth(), sel: null };
+    etat = { zone, logements, espace: (opts && opts.espace) || 'cohote', nbMois: Math.max(1, Number(opts && opts.nbMois) || 1), grand: null, edition: null, an: prec ? prec.an : d.getFullYear(), mois: prec ? prec.mois : d.getMonth(), sel: null };
     // fiche ouverte d'office : la réservation en cours ou la prochaine, sur le premier logement qui en a une
     const auj = iso(d);
     for (let li = 0; li < logements.length && !etat.sel; li++) {
@@ -272,6 +314,24 @@
       document.dispatchEvent(new CustomEvent('mj-ouvrir-mission', { detail: { id: mi.dataset.cbMission } }));
       return;
     }
+    const ag = e.target.closest('[data-cb-agr]');
+    if (ag && document.getElementById(etat.zone)?.contains(ag)) {
+      const li = Number(ag.dataset.cbAgr); etat.grand = etat.grand === li ? null : li;
+      document.documentElement.style.overflow = etat.grand === null ? '' : 'hidden';
+      return rendre();
+    }
+    const ed = e.target.closest('[data-cb-svedit]');
+    if (ed && document.getElementById(etat.zone)?.contains(ed)) {
+      etat.edition = ed.dataset.cbSvedit; const [li, i] = etat.edition.split(':').map(Number);
+      const f = document.getElementById('cb-fiche-' + li); if (f) f.innerHTML = fiche(etat.logements[li], etat.logements[li].resas[i]);
+      return;
+    }
+    const an = e.target.closest('[data-cb-svannule]');
+    if (an && document.getElementById(etat.zone)?.contains(an)) {
+      const [li, i] = etat.edition.split(':').map(Number); etat.edition = null;
+      const f = document.getElementById('cb-fiche-' + li); if (f) f.innerHTML = fiche(etat.logements[li], etat.logements[li].resas[i]);
+      return;
+    }
     const al = e.target.closest('[data-cb-aller]');
     if (al && document.getElementById(etat.zone)?.contains(al)) {
       const [li, i] = al.dataset.cbAller.split(':').map(Number), r = etat.logements[li].resas[i];
@@ -297,6 +357,31 @@
       // Agenda sur plusieurs mois : la fiche est sous les mois, on l'amène à l'écran si elle n'y est pas.
       if (f && etat.nbMois > 1) { const r = f.getBoundingClientRect(); if (r.top > innerHeight || r.bottom < 0) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     }
+  });
+
+  document.addEventListener('submit', e => {
+    const f = e.target.closest && e.target.closest('[data-cb-svf]');
+    if (!f || !etat || !document.getElementById(etat.zone)?.contains(f)) return;
+    e.preventDefault();
+    const [li, i] = f.dataset.cbSvf.split(':').map(Number), l = etat.logements[li], s = l.resas[i], v = new FormData(f);
+    const val = { heure_arrivee: String(v.get('ha') || ''), heure_depart: String(v.get('hd') || ''),
+      opt_arrivee_tot: Number(v.get('ot')) || 0, opt_depart_tard: Number(v.get('od')) || 0, opt_paiement: String(v.get('pa') || 'virement'),
+      opt_paye: v.get('py') === 'on', notes: v.has('no') ? String(v.get('no') || '') : (s.suivi.notes || '') };
+    // Heure par défaut du logement : on n'enregistre que ce qui s'en écarte.
+    if (val.heure_arrivee === (l.heures?.arrivee || '')) val.heure_arrivee = '';
+    if (val.heure_depart === (l.heures?.depart || '')) val.heure_depart = '';
+    const msg = f.querySelector('.cb-msg'), btn = f.querySelector('[type=submit]'); btn.disabled = true; msg.textContent = '';
+    const fini = (err) => {
+      btn.disabled = false;
+      if (err) { msg.textContent = String(err); return; }
+      Object.assign(s.suivi, val); etat.edition = null;
+      const fe = document.getElementById('cb-fiche-' + li); if (fe) fe.innerHTML = fiche(l, s);
+    };
+    document.dispatchEvent(new CustomEvent('mj-suivi-enregistrer', { detail: { reservationId: s.suivi.id, valeurs: val, fini } }));
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && etat && etat.grand !== null) { etat.grand = null; document.documentElement.style.overflow = ''; rendre(); }
   });
 
   g.MJCalendrier = { afficher };
