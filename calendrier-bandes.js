@@ -37,6 +37,7 @@
 .cb-mt{font-family:var(--mj-font-titre,Georgia,serif);font-weight:600;font-size:18px;text-transform:capitalize;color:var(--cb-e);margin:8px 0 2px}
 .cb-ajout{min-height:44px;border-radius:999px;border:1px solid var(--cb-b);background:#fff;color:var(--cb-b);font-weight:600;font-size:14px;cursor:pointer;padding:0 18px}
 .cb-ajout.plein{background:var(--cb-b);color:#F5EFE7}
+.cb-ajout.cb-discret{min-height:40px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-weight:500;font-size:13px;justify-self:start;padding:0 4px}
 .cb-liste li[data-cb-aller]{cursor:pointer}.cb-liste li[data-cb-aller]:hover span:first-child{text-decoration:underline}
 .cb-log header{position:static;display:block;background:none;padding:0;margin:0;color:inherit;box-shadow:none}
 .cb-log header b{font-size:15px;display:block;color:var(--cb-e)}
@@ -205,7 +206,7 @@
     const auj = iso(new Date());
     const av = l.resas.filter(r => r.depart >= auj);
     const lignes = av.map(r => `<li${r.ferme ? '' : ` data-cb-aller="${etat.logements.indexOf(l)}:${l.resas.indexOf(r)}"`}><span>${esc(court(r.arrivee))} → ${esc(court(r.depart))}</span><span>${r.ferme ? 'Fermé' : `${nuits(r)} nuit${nuits(r) > 1 ? 's' : ''} · ${esc(r.plateforme || '')}`}</span></li>`).join('');
-    const ajout = etat.espace === 'cohote' && l.menages ? `<button type="button" class="cb-ajout" data-cb-ajout="${etat.logements.indexOf(l)}|">+ Ajouter un ménage</button>` : '';
+    const ajout = etat.espace === 'cohote' && l.menages ? `<button type="button" class="cb-ajout cb-discret" data-cb-ajout="${etat.logements.indexOf(l)}|">+ Ménage à une autre date</button>` : '';
     return `<details class="cb-liste"><summary>Séjours à venir (${av.filter(r => !r.ferme).length})</summary>${lignes ? `<ul>${lignes}</ul>` : '<p class="cb-note">Aucun séjour à venir.</p>'}</details>${ajout}`;
   }
 
