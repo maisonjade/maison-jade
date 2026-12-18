@@ -358,7 +358,7 @@ function carte(m) {
     <div class="logement">${esc(m.logement)}</div>
     <div class="adresse">${esc(m.adresse || '')}</div>
     ${m.prix != null ? `<div class="info"><b>${esc(prixTxt(m.prix, m.devise))}</b> pour ce ménage</div>` : ''}
-    <div class="info">Ménage après départ${m.heure ? ' · à partir de ' + esc(m.heure) : ''}${m.arrivee_suivante ? ' · prochaine arrivée ' + (m.arrivee_suivante === m.date ? '<b>le jour même</b>' : 'le ' + esc(new Date(m.arrivee_suivante + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }))) : ''}</div>
+    <div class="info">Ménage après départ${m.heure ? ' · à partir de ' + esc(m.heure) : ''}${m.arrivee_suivante ? ' · prochaine arrivée ' + (m.arrivee_suivante === m.date ? '<b>le jour même</b>' : 'le ' + esc(new Date(m.arrivee_suivante + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }))) + (m.arrivee_suivante_heure ? (m.arrivee_suivante === m.date ? ' <b>à ' : ' à ') + esc(m.arrivee_suivante_heure) + (m.arrivee_suivante === m.date ? '</b>' : '') : '') : ''}</div>
     ${m.notes ? `<div class="info">${esc(m.notes)}</div>` : ''}
     ${m.reponse === 'acceptee' && m.acces ? `<div class="acces"><b>Accès</b>\n${esc(m.acces)}</div>` : ''}
     ${actions}
@@ -382,7 +382,7 @@ function rendreCalendrier() {
     nom,
     resas: occupations.filter(o => o.logement === nom).map((o, i) => ({ id: 'o' + i, arrivee: String(o.arrivee), depart: String(o.depart), ferme: false, plateforme: '' })),
     menages: missions.filter(m => m.logement === nom && m.reponse !== 'refusee').map(m => ({ id: m.id, date: m.date, heure: m.heure,
-      ok: m.reponse === 'acceptee', arriveeMeme: m.arrivee_suivante === m.date, prix: m.prix, devise: m.devise })),
+      ok: m.reponse === 'acceptee', arriveeMeme: m.arrivee_suivante === m.date, arriveeHeure: m.arrivee_suivante_heure || '', prix: m.prix, devise: m.devise })),
   }));
   MJCalendrier.afficher('cal-presta', logs, { espace: 'presta' });
 }
