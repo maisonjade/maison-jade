@@ -805,7 +805,10 @@ function renderCalendrierProprio() {
       plateforme: r.bloque ? 'Airbnb' : (PLAT[r.source] || 'Réservation'), nom,
       prix: MONTANTS_VISIBLES && brut > 0 ? brut : null,
       versement: !MONTANTS_VISIBLES ? null : Number(r.net_percu) > 0 ? Number(r.net_percu) : (brut > 0 && frais > 0 ? brut - frais : null),
-      devise: d.devise || 'EUR' };
+      devise: d.devise || 'EUR',
+      // 18/12 : heures réelles et options payantes (revenu du logement, visible par le propriétaire ; pas de notes internes).
+      suivi: { id: r.id, heure_arrivee: r.heure_arrivee || '', heure_depart: r.heure_depart || '', opt_arrivee_tot: Number(r.opt_arrivee_tot) || 0,
+        opt_depart_tard: Number(r.opt_depart_tard) || 0, opt_paiement: r.opt_paiement || '', opt_paye: !!r.opt_paye, modifiable: false } };
   }).sort((a, b) => a.arrivee < b.arrivee ? -1 : 1);
   const nomBien = d.surnom || d.codeMJ || (d.adresse || '').split(',')[0] || 'Mon logement';
   MJCalendrier.afficher('cal-proprio', [{ nom: nomBien, heures: { arrivee: d.checkin || '', depart: d.checkout || '' }, resas }], { espace: 'proprio' });

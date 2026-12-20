@@ -2825,7 +2825,7 @@ async function loadCalCohote(forcer) {
     calCoh.plat = plat;
     el.className = '';
     el.innerHTML = '<div id="cal-coh-grille"></div><p style="font-size:12px;color:var(--ink3);margin-top:12px">Réservations lues dans Beds24 (mises à jour toutes les 10 minutes environ).</p>';
-    await chargerMenagesCal();
+    await Promise.all([chargerMenagesCal(), chargerSuiviCal()]);
     MJCalendrier.afficher('cal-coh-grille', calCoh.logements, { espace: 'cohote', nbMois: 3 });
   } catch (e) {
     el.className = '';
@@ -2849,6 +2849,36 @@ async function chargerMenagesCal() {
   for (const l of calCoh.logements) l.menages = (data || []).filter(m => m.dossier_id === String(l.dossier_id)).map(m => ({
     id: m.id, date: m.date, heure: m.heure, presta: m.prestataire_uuid ? m.prestataire_nom : null, ok: m.reponse === 'acceptee', prix: Number(m.cout) || null, devise: 'EUR' }));
 }
+
+// 18/12 : suivi des réservations (heures réelles, options arrivée tôt / départ tard, notes internes), lu dans la base
+// (lignes « b24-<id> » écrites par la synchronisation horaire) et enregistré par maj_suivi_reservation().
+async function chargerSuiviCal() {
+  const ids = calCoh.logements.map(l => l.dossier_id).filter(Boolean);
+  if (!ids.length) return;
+  const { data, error } = await sb.from('reservations').select('id,uid_ical,heure_arrivee,heure_depart,opt_arrivee_tot,opt_depart_tard,opt_paiement,opt_paye')
+    .in('dossier_id', ids).like('uid_ical', 'b24-%');
+  if (error) { alerteReseau(error, 'le suivi des réservations'); return; }
+  const notes = {};
+  if ((data || []).length) {
+    const n = await sb.from('reservation_notes').select('reservation_id,notes').in('reservation_id', data.map(r => r.id));
+    (n.data || []).forEach(x => { notes[x.reservation_id] = x.notes; });
+  }
+  const parUid = Object.fromEntries((data || []).map(r => [r.uid_ical, r]));
+  for (const l of calCoh.logements) for (const s of l.resas) {
+    const r = parUid['b24-' + s.id];
+    s.suivi = r ? { id: r.id, heure_arrivee: r.heure_arrivee || '', heure_depart: r.heure_depart || '', opt_arrivee_tot: Number(r.opt_arrivee_tot) || 0,
+      opt_depart_tard: Number(r.opt_depart_tard) || 0, opt_paiement: r.opt_paiement || 'virement', opt_paye: !!r.opt_paye, notes: notes[r.id] || '', modifiable: true } : null;
+  }
+}
+
+document.addEventListener('mj-suivi-enregistrer', async e => {
+  const { reservationId, valeurs: v, fini } = e.detail || {};
+  const { error } = await sb.rpc('maj_suivi_reservation', { p_id: reservationId, p_heure_arrivee: v.heure_arrivee, p_heure_depart: v.heure_depart,
+    p_opt_tot: v.opt_arrivee_tot, p_opt_tard: v.opt_depart_tard, p_paiement: v.opt_paiement, p_paye: v.opt_paye, p_notes: v.notes });
+  if (error) { fini('Enregistrement impossible : ' + error.message); return; }
+  await chargerMenagesCal();   // l'heure du ménage suit l'heure de départ
+  fini(null); showToast('Suivi enregistré.');
+});
 
 document.addEventListener('mj-ajouter-menage', e => {
   const { logement, date, heure } = e.detail || {};
