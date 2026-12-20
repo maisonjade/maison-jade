@@ -1684,6 +1684,8 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
 
   <!-- Téléphone : un mois en grille par logement (la frise de 31 jours ne tient pas sur 390 px) -->
   <div id="cal-mobile" aria-live="polite"></div>
+  <!-- Fiche d'une réservation (ouverte au clic sur une bande) : manquait, le clic ne faisait rien (20/12) -->
+  <div id="reserModal" style="display:none"></div>
 
   <!-- Liste réservations -->
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-top:1.25rem;box-shadow:0 2px 12px rgba(26,23,16,0.06)">
@@ -5938,46 +5940,32 @@ function renderCal() {
         </div>
       </td>`;
 
+    // 20/12 : une réservation = UNE case qui couvre tous ses jours (colspan). Avant, le texte restait coincé
+    // dans la première case de 36 px et « 2n » se superposait aux horaires. Toute la bande est cliquable.
+    const fond = date => { const t = date.getTime(); return t === today.getTime() ? 'var(--goldbg)' : date < today ? 'rgba(0,0,0,0.02)' : 'white'; };
     for (let d = 1; d <= daysInMonth; d++) {
       const e = dayMap[d];
       const date = new Date(calYear, calMonth, d); date.setHours(0,0,0,0);
-      const isToday = date.getTime() === today.getTime();
-      const isPast = date < today;
-
-      if (e) {
-        const voyageur = voyageurName(e.r.summary);
-        const isBlocked = voyageur.includes('Bloqué');
-        const uid = encodeURIComponent(e.r.uid || '');
-        const borderR = e.isLast ? '1px solid var(--border)' : 'none';
-        let inner = '';
-        const heureCI2 = dos.checkin ? dos.checkin.replace('À partir de ','').replace('à partir de ','').trim().slice(0,5) : '16:00';
-        const heureCO2 = dos.checkout ? dos.checkout.replace('Avant ','').replace('avant ','').trim().slice(0,5) : '11:00';
-        if (e.isFirst && e.isLast) {
-          inner = `<div style="margin:8px 2px;height:44px;background:${isBlocked?'repeating-linear-gradient(45deg,#e8e8e8,#e8e8e8 4px,#f5f5f5 4px,#f5f5f5 8px)':color};border-radius:8px;display:flex;align-items:center;padding:0 10px;overflow:hidden;position:relative">
-            <div style="display:flex;flex-direction:column;gap:1px;overflow:hidden">
-              <span style="font-size:12px;font-weight:700;color:${isBlocked?'#999':'white'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${isBlocked?'🔒 Bloqué':e.r.platformIcon+' '+voyageur}</span>
-              ${!isBlocked?`<span style="font-size:12px;color:rgba(255,255,255,0.7)">✈️ ${heureCI2} · 🧳 ${heureCO2} · ${e.nuits}n</span>`:''}
-            </div>
-          </div>`;
-        } else if (e.isFirst) {
-          const heureCI = dos.checkin ? dos.checkin.replace('À partir de ','').replace('à partir de ','').trim().slice(0,5) : '16:00';
-          const heureCO = dos.checkout ? dos.checkout.replace('Avant ','').replace('avant ','').trim().slice(0,5) : '11:00';
-          inner = `<div style="margin:8px 0 8px 2px;height:44px;background:${isBlocked?'#e8e8e8':color};border-radius:8px 0 0 8px;display:flex;align-items:center;padding:0 10px;overflow:hidden;position:relative">
-            <div style="display:flex;flex-direction:column;gap:1px;overflow:hidden">
-              <span style="font-size:12px;font-weight:700;color:${isBlocked?'#999':'white'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${isBlocked?'🔒':e.r.platformIcon+' '+voyageur}</span>
-              ${!isBlocked?`<span style="font-size:12px;color:rgba(255,255,255,0.7);white-space:nowrap">✈️ ${heureCI} → 🧳 ${heureCO}</span>`:''}
-            </div>
-            ${!isBlocked?`<span style="position:absolute;bottom:4px;right:6px;font-size:12px;color:rgba(255,255,255,0.7);font-weight:500">${e.nuits}n</span>`:''}
-          </div>`;
-        } else if (e.isLast) {
-          inner = `<div style="margin:8px 2px 8px 0;height:44px;background:${isBlocked?'#e8e8e8':color};border-radius:0 8px 8px 0"></div>`;
-        } else {
-          inner = `<div style="margin:8px 0;height:44px;background:${isBlocked?'#e8e8e8':color}"></div>`;
-        }
-        tbody += `<td onclick="openReservModal(${dos.id},'${uid}')" style="padding:0;border-right:${borderR};background:${isToday?'var(--goldbg)':isPast?'rgba(0,0,0,0.02)':'white'};cursor:pointer;vertical-align:middle">${inner}</td>`;
-      } else {
-        tbody += `<td style="height:64px;border-right:1px solid var(--border);background:${isToday?'var(--goldbg)':isPast?'rgba(0,0,0,0.02)':'white'}"></td>`;
-      }
+      if (!e) { tbody += `<td style="height:64px;border-right:1px solid var(--border);background:${fond(date)}"></td>`; continue; }
+      let span = 1;
+      while (d + span <= daysInMonth && dayMap[d + span] && dayMap[d + span].r === e.r) span++;
+      const voyageur = voyageurName(e.r.summary);
+      const isBlocked = voyageur.includes('Bloqué');
+      const uid = encodeURIComponent(e.r.uid || '');
+      const s = new Date(e.r.start), f = new Date(e.r.end);
+      const coupeAvant = s < new Date(calYear, calMonth, 1), coupeApres = f > new Date(calYear, calMonth + 1, 1);
+      const rayon = `${coupeAvant ? 0 : 8}px ${coupeApres ? 0 : 8}px ${coupeApres ? 0 : 8}px ${coupeAvant ? 0 : 8}px`;
+      const dates = `${s.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} → ${f.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`;
+      const nuitsTxt = e.nuits + (e.nuits > 1 ? ' nuits' : ' nuit');
+      const titre = isBlocked ? `Dates fermées · ${dates}` : `${e.r.platformLabel || ''} · ${voyageur} · ${dates} · ${nuitsTxt}`;
+      const large = span >= 2, tresLarge = span >= 4;
+      const texte = isBlocked
+        ? `<span style="font-size:12px;color:#888">🔒${large ? ' Fermé' : ''}</span>`
+        : `<span style="font-size:12px;font-weight:700;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.r.platformIcon || ''} ${large ? esc(voyageur) : ''}</span>
+           ${span >= 2 ? `<span style="font-size:12px;color:rgba(255,255,255,0.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nuitsTxt}${tresLarge ? ' · ' + dates : ''}</span>` : ''}`;
+      const bande = `<div style="margin:8px 2px;height:44px;background:${isBlocked ? 'repeating-linear-gradient(45deg,#e8e8e8,#e8e8e8 4px,#f5f5f5 4px,#f5f5f5 8px)' : color};border-radius:${rayon};display:flex;flex-direction:column;justify-content:center;gap:1px;padding:0 8px;overflow:hidden;min-width:0">${texte}</div>`;
+      tbody += `<td colspan="${span}" title="${esc(titre)}" onclick="openReservModal(${dos.id},'${uid}')" style="padding:0;border-right:1px solid var(--border);background:${fond(date)};cursor:pointer;vertical-align:middle;max-width:0">${bande}</td>`;
+      d += span - 1;
     }
     tbody += '</tr>';
   });
