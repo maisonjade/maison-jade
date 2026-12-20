@@ -371,7 +371,7 @@ input:focus,select:focus{outline:none;border-color:var(--jade);background:#fff;b
       emailjs.init({ publicKey: EJS_PUBLIC });
       emailjs.send(EJS_SERVICE, EJS_TEMPLATE_AVIS, {
         to_email: c.email, nom: c.nom, ville: d.ville || '',
-        fourchette: eur(d.revenu_brut_bas) + ' – ' + eur(d.revenu_brut_haut),
+        fourchette: eur(d.revenu_brut_bas) + ' à ' + eur(d.revenu_brut_haut),
       }).catch(() => {});
     } catch (_) {}
   }

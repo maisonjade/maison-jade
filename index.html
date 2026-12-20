@@ -9198,21 +9198,28 @@ function avisEmail() {
   if (!a.contact_email) { showToast('⚠️ Pas d\'adresse email pour ce contact'); return; }
   avisPDF();
   const prenom = (a.contact_nom || '').trim().split(/\s+/)[0] || '';
-  const bien = [AV.TYPES[a.type_bien] || a.type_bien, a.ville].filter(Boolean).join(' à ');
   const signe = (document.getElementById('tb-user')?.textContent || '').trim();
-  const sujet = 'Votre estimation de revenus locatifs · Maison Jayla';
+  const sujet = `${prenom ? prenom + ', d' : 'D'}écouvrez le potentiel locatif de votre bien`;
   const corps = `Bonjour${prenom ? ' ' + prenom : ''},
 
-Merci pour votre confiance. Vous trouverez ci-joint l'estimation de revenus locatifs de votre bien${bien ? ' (' + bien + ')' : ''}.
+Merci d'avoir réalisé votre estimation avec Maison Jayla ! Vous la trouverez en pièce jointe.
 
-En location courte durée, il pourrait générer entre ${AV.eur(a.revenu_brut_bas)} et ${AV.eur(a.revenu_brut_haut)} de chiffre d'affaires par an.
+Votre bien${a.ville ? ' à ' + a.ville : ''} pourrait générer ${AV.eur(a.revenu_brut_bas)} à ${AV.eur(a.revenu_brut_haut)} de chiffre d'affaires annuel en location courte durée.
 
-Cette estimation reste indicative et non exhaustive : elle s'appuie sur les données de marché de votre secteur et ne tient pas compte des éléments que nous découvrirons sur place (décoration, standing, équipements, état du logement, environnement…). Un bien haut de gamme et un bien du quotidien peuvent obtenir des résultats très différents.
+Pour valoriser votre patrimoine et vous libérer des contraintes de gestion, nous proposons trois formules :
 
-C'est notre premier rendez-vous de découverte, chez vous, qui permet d'établir une estimation définitive et de vous présenter la formule la plus adaptée. Quand seriez-vous disponible ?
+• Essentielle — Une gestion optimisée de votre activité locative, tout en conservant vos propres prestataires.
+• Sérénité — Une prise en charge complète pour profiter de vos revenus locatifs en toute tranquillité.
+• Signature — Un accompagnement sur mesure pour valoriser votre bien, affirmer son identité et optimiser son positionnement sur le marché.
 
-Bien cordialement,
-${signe ? signe + '\n' : ''}Maison Jayla`;
+Chaque bien étant unique, cette première estimation reste indicative. Une visite nous permettra d'affiner son potentiel en tenant compte de son standing, de sa décoration, de ses équipements et de son environnement.
+
+Nous vous contacterons sous 48 à 72 heures pour organiser votre rendez-vous de découverte.
+
+Au plaisir de vous accompagner dans votre projet,
+${signe ? signe + '\n' : ''}L'équipe Maison Jayla
+
+Estimation indicative fondée sur les données de marché disponibles, ne constituant ni une garantie de revenus ni une expertise immobilière.`;
   const lien = document.createElement('a');
   lien.href = `mailto:${encodeURIComponent(a.contact_email)}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
   setTimeout(() => lien.click(), 600);
