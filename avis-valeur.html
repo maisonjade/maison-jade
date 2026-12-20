@@ -88,6 +88,15 @@ input:focus,select:focus{outline:none;border-color:var(--jade);background:#fff;b
 .fourchette small{display:block;font-family:var(--texte);font-size:13px;color:var(--doux);letter-spacing:.04em;margin-top:10px}
 .net{background:var(--or-clair);border-radius:3px;padding:16px 18px;margin:24px 0;font-size:15px}
 .net strong{color:var(--jade);font-size:18px;font-variant-numeric:tabular-nums}
+.offres-titre{font-weight:600;color:var(--jade);margin:26px 0 12px;font-size:15px}
+.offres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.offre{text-align:left;position:relative;border:1px solid var(--or-clair);border-radius:4px;padding:16px 14px;background:#fff;min-width:0}
+.offre.phare{border-color:var(--jade);box-shadow:0 4px 16px rgba(84,44,53,.10)}
+.offre-badge{position:absolute;top:-10px;left:14px;background:var(--jade);color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px}
+.offre-nom{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--jade)}
+.offre-acc{font-size:13px;margin:4px 0 8px;opacity:.85}
+.offre ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55}
+@media (max-width:720px){.offres{grid-template-columns:1fr}}
 .suite{color:var(--encre);margin:0 0 18px}
 .mention{font-size:12px;color:var(--doux);border-top:1px solid var(--ligne);padding-top:16px;margin-top:24px;text-align:left}
 .attente{display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 0;text-align:center;color:var(--doux)}
@@ -212,7 +221,16 @@ input:focus,select:focus{outline:none;border-color:var(--jade);background:#fff;b
         <div class="surtitre">Votre estimation</div>
         <h2 id="res-titre">Revenus locatifs estimés</h2>
         <div class="fourchette"><span id="res-fourchette"></span><small>de chiffre d'affaires brut par an, en location courte durée</small></div>
-        <div class="net">Soit environ <strong id="res-net"></strong> net pour vous par an avec notre formule Sérénité (commission 22&nbsp;% TTC, frais de plateforme déduits).</div>
+        <!-- 20/12 : plus de « net après commission » sur le site ; on présente les formules (demande de Mélanie). -->
+        <div class="offres-titre">Trois formules pour en profiter sans y passer de temps</div>
+        <div class="offres">
+          <div class="offre"><div class="offre-nom">Essentielle</div><div class="offre-acc">Vous gardez vos prestataires, nous faisons vivre l'annonce</div>
+            <ul><li>Création et optimisation de l'annonce</li><li>Prix ajustés et calendrier suivi</li><li>Réponses aux voyageurs</li><li>Arrivées et départs</li><li>Rapport de performance</li></ul></div>
+          <div class="offre phare"><div class="offre-badge">Recommandée</div><div class="offre-nom">Sérénité</div><div class="offre-acc">Nous nous occupons de tout, ménage compris</div>
+            <ul><li>Tout de la formule Essentielle</li><li>Notre réseau de prestataires</li><li>Ménage et blanchisserie inclus</li><li>Accueil personnalisé des voyageurs</li><li>Point mensuel</li></ul></div>
+          <div class="offre"><div class="offre-nom">Signature</div><div class="offre-acc">Pour viser le haut du marché</div>
+            <ul><li>Tout de la formule Sérénité</li><li>Diffusion sur plusieurs plateformes</li><li>Conseil déco et mise en valeur</li><li>Accompagnement administratif</li><li>Assistance prioritaire 7 j/7</li></ul></div>
+        </div>
         <p class="suite"><strong>Nous vous recontactons sous 48 à 72&nbsp;h</strong> pour affiner cette estimation avec vous et répondre à vos questions.</p>
         <p class="mention">Estimation indicative fondée sur la méthode Maison Jayla et les données de marché disponibles. Elle ne constitue ni une garantie de revenus ni une expertise. Hors charges du propriétaire (taxe de séjour, charges, assurance, fiscalité) ; les frais de ménage sont refacturés aux voyageurs.</p>
       </div>
@@ -225,7 +243,7 @@ input:focus,select:focus{outline:none;border-color:var(--jade);background:#fff;b
   const FONCTION = 'https://lvfncstosaaqgtfozthw.supabase.co/functions/v1/avis-valeur';
   const CLE_PUBLIQUE = 'sb_publishable_UrB6X04fyAOhnN7aHropFQ_mwubBip2';
   // Email du résultat au propriétaire : renseigner l'ID du modèle EmailJS quand il sera créé.
-  const EJS_SERVICE = 'service_MJ', EJS_PUBLIC = 'n9pQrNC68qD4-NKa0', EJS_TEMPLATE_AVIS = '';
+  const EJS_SERVICE = 'service_37a417e', EJS_PUBLIC = 'n9pQrNC68qD4-NKa0', EJS_TEMPLATE_AVIS = 'template_o3nzix4';
   const LIEN_CONFIDENTIALITE = ''; // à renseigner quand la page sera en ligne
 
   const $ = id => document.getElementById(id);
@@ -337,7 +355,6 @@ input:focus,select:focus{outline:none;border-color:var(--jade);background:#fff;b
       if (!r.ok) throw new Error(d.error || 'Le service est momentanément indisponible. Réessayez dans un instant.');
       $('res-titre').textContent = d.ville ? 'Votre bien · ' + d.ville : 'Revenus locatifs estimés';
       $('res-fourchette').textContent = eur(d.revenu_brut_bas) + ' – ' + eur(d.revenu_brut_haut);
-      $('res-net').textContent = eur(d.net_serenite_bas) + ' à ' + eur(d.net_serenite_haut);
       $('attente').hidden = true; $('resultat').hidden = false;
       form.querySelectorAll('.etapes span').forEach(s => s.classList.add('ok'));
       envoyerEmail(corps.contact, d);
@@ -354,8 +371,7 @@ input:focus,select:focus{outline:none;border-color:var(--jade);background:#fff;b
       emailjs.init({ publicKey: EJS_PUBLIC });
       emailjs.send(EJS_SERVICE, EJS_TEMPLATE_AVIS, {
         to_email: c.email, nom: c.nom, ville: d.ville || '',
-        fourchette: eur(d.revenu_brut_bas) + ' – ' + eur(d.revenu_brut_haut),
-        net_serenite: eur(d.net_serenite_bas) + ' à ' + eur(d.net_serenite_haut),
+        fourchette: eur(d.revenu_brut_bas) + ' à ' + eur(d.revenu_brut_haut),
       }).catch(() => {});
     } catch (_) {}
   }
