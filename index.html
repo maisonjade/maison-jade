@@ -1988,7 +1988,7 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
       <label style="font-size:12px">Co-hôte <select id="avis-d-cohote" style="padding:6px 8px;border:1px solid var(--border);border-radius:6px"></select></label>
       <button class="btn btn-ghost btn-sm" onclick="avisRecalculer(false)">♻️ Recalculer</button>
       <button class="btn btn-ghost btn-sm" onclick="avisRecalculer(true)" title="Relance une recherche de marché (payante)">🔎 Nouvelle recherche marché</button>
-      <label style="font-size:12px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="avis-d-conf"> Confiance sur le PDF</label>
+      <label style="font-size:12px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="avis-d-conf"> Indice de confiance affiché</label>
       <button class="btn btn-primary btn-sm" onclick="avisPDF()">📄 PDF propriétaire</button>
       <button class="btn btn-ghost btn-sm" id="avis-d-convertir" onclick="avisConvertir()">➜ Convertir en dossier</button>
     </div>
@@ -8307,11 +8307,25 @@ function notifAfficher() {
   if (!el) return;
   if (!notifListe.length) { el.innerHTML = '<div class="notif-vide">Aucune notification pour le moment.</div>'; return; }
   el.innerHTML = notifListe.map(n => `
-    <div class="notif-item${n.lu ? '' : ' non-lu'}${n.type === 'chat_alerte' ? ' urgent' : ''}">
+    <div class="notif-item${n.lu ? '' : ' non-lu'}${n.type === 'chat_alerte' ? ' urgent' : ''}" role="button" tabindex="0" onclick="notifOuvrir('${esc(n.id)}')" onkeydown="if(event.key==='Enter')notifOuvrir('${esc(n.id)}')" style="cursor:pointer">
       <div class="t">${esc(n.titre || 'Notification')}</div>
       <div>${esc(n.message || '')}</div>
       <div class="d">${new Date(n.created_at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</div>
     </div>`).join('');
+}
+// 20/12 : toucher une notification la marque lue et emmène au bon endroit (rubrique, dossier du logement).
+async function notifOuvrir(id) {
+  const n = notifListe.find(x => String(x.id) === String(id)); if (!n) return;
+  document.getElementById('notif-panel').style.display = 'none';
+  document.getElementById('notif-btn').setAttribute('aria-expanded', 'false');
+  if (!n.lu) { n.lu = true; sb.from('notifications').update({ lu: true }).eq('id', n.id).then(() => notifCharger()); }
+  const lien = String(n.lien || '');
+  const bien = (lien.match(/[?&]bien=(\d+)/) || [])[1];
+  const rubrique = (lien.match(/#([a-z_-]+)/) || [])[1]
+    || { avis_valeur: 'avis', menage_sans_reponse: 'menages' }[n.type];
+  if (n.type === 'chat_alerte' && bien && D.dossiers.some(d => String(d.id) === bien)) { openDos(Number(bien)); return; }
+  if (rubrique && document.getElementById('view-' + rubrique)) { sv(rubrique, document.querySelector(`.ni[onclick*="'${rubrique}'"]`)); window.scrollTo(0, 0); return; }
+  showToast('Cette notification ne mène à aucune page précise.');
 }
 function notifBasculer() {
   const p = document.getElementById('notif-panel'), b = document.getElementById('notif-btn');
@@ -9143,7 +9157,11 @@ function avisOuvrir(id) {
   document.getElementById('avis-d-cohote').innerHTML = `<option value="">— Aucun —</option>` + AVIS_COHOTES.map(c => `<option value="${esc(c.id)}"${c.id === a.cohote_id ? ' selected' : ''}>${esc(avisNomCohote(c.id))}</option>`).join('');
   document.getElementById('avis-d-notes').value = a.notes_internes || '';
   document.getElementById('avis-d-corps').innerHTML = AV.detailHtml(a);
-  document.getElementById('avis-d-convertir').style.display = a.dossier_id ? 'none' : '';
+  // 20/12 : déjà converti → le bouton ouvre le dossier au lieu de disparaître.
+  const btConv = document.getElementById('avis-d-convertir');
+  const dosLie = a.dossier_id && D.dossiers.find(d => String(d.id) === String(a.dossier_id));
+  btConv.style.display = a.dossier_id && !dosLie ? 'none' : '';
+  btConv.textContent = dosLie ? '➜ Ouvrir le dossier' : '➜ Convertir en dossier';
   const d = document.getElementById('avis-detail'); d.style.display = 'block';
   d.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -9179,7 +9197,8 @@ function avisPDF() {
 }
 
 async function avisConvertir() {
-  const a = avisCourant; if (!a || a.dossier_id) return;
+  const a = avisCourant; if (!a) return;
+  if (a.dossier_id) { const lie = D.dossiers.find(d => String(d.id) === String(a.dossier_id)); if (lie) openDos(lie.id); return; }
   const parts = (a.contact_nom || 'Prospect').trim().split(/\s+/);
   const check = await checkDuplicate(a.contact_tel, a.contact_email, a.adresse);
   if (check.is_duplicate && !check.is_own) { alertDoublonModal(check); return; }
@@ -9223,6 +9242,7 @@ async function avisConvertir() {
   };
   setTimeout(lier, 1500);
   showToast('✅ Dossier prospect créé — ' + dos.codeMJ);
+  openDos(dos.id); // 20/12 : on arrive directement sur le dossier créé
 }
 
 function avisNouveau() {
