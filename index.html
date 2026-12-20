@@ -1990,6 +1990,7 @@ h1,h2,h3,h4{font-family:var(--mj-font-titre);font-weight:300;}
       <button class="btn btn-ghost btn-sm" onclick="avisRecalculer(true)" title="Relance une recherche de marché (payante)">🔎 Nouvelle recherche marché</button>
       <label style="font-size:12px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="avis-d-conf"> Indice de confiance affiché</label>
       <button class="btn btn-primary btn-sm" onclick="avisPDF()">📄 PDF propriétaire</button>
+      <button class="btn btn-ghost btn-sm" onclick="avisEmail()" title="Ouvre ta messagerie avec le mail déjà écrit et prépare le PDF à joindre">✉️ Envoyer par email</button>
       <button class="btn btn-ghost btn-sm" id="avis-d-convertir" onclick="avisConvertir()">➜ Convertir en dossier</button>
     </div>
     <div id="avis-d-corps"></div>
@@ -9190,6 +9191,31 @@ async function avisRecalculer(forcer) {
   } catch (e) { showToast('❌ ' + e.message); }
 }
 
+// 20/12 : envoi de l'estimation en un clic. Le PDF s'ouvre (choisir « Enregistrer en PDF »), puis la messagerie
+// s'ouvre avec le mail déjà écrit ; il reste à glisser le PDF en pièce jointe (un lien « mailto » ne peut pas joindre de fichier).
+function avisEmail() {
+  const a = avisCourant; if (!a) return;
+  if (!a.contact_email) { showToast('⚠️ Pas d\'adresse email pour ce contact'); return; }
+  avisPDF();
+  const prenom = (a.contact_nom || '').trim().split(/\s+/)[0] || '';
+  const bien = [AV.TYPES[a.type_bien] || a.type_bien, a.ville].filter(Boolean).join(' à ');
+  const signe = (document.getElementById('tb-user')?.textContent || '').trim();
+  const sujet = 'Votre estimation de revenus locatifs · Maison Jayla';
+  const corps = `Bonjour${prenom ? ' ' + prenom : ''},
+
+Merci pour votre confiance. Vous trouverez ci-joint l'estimation de revenus locatifs de votre bien${bien ? ' (' + bien + ')' : ''}.
+
+En location courte durée, il pourrait générer entre ${AV.eur(a.revenu_brut_bas)} et ${AV.eur(a.revenu_brut_haut)} de chiffre d'affaires par an.
+
+Nous serions ravis d'en parler avec vous et de vous présenter nos formules d'accompagnement. Quand seriez-vous disponible pour un échange de quelques minutes ?
+
+Bien cordialement,
+${signe ? signe + '\n' : ''}Maison Jayla`;
+  const lien = document.createElement('a');
+  lien.href = `mailto:${encodeURIComponent(a.contact_email)}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
+  setTimeout(() => lien.click(), 600);
+  showToast('✉️ Enregistre le PDF, puis glisse-le dans le mail qui s\'ouvre');
+}
 function avisPDF() {
   if (!avisCourant) return;
   try { AV.pdf(avisCourant, { confiance: document.getElementById('avis-d-conf').checked, auteur: document.getElementById('tb-user')?.textContent || '' }); }
