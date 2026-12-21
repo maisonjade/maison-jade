@@ -88,15 +88,27 @@ input:focus,select:focus{outline:none;border-color:var(--jade);background:#fff;b
 .fourchette small{display:block;font-family:var(--texte);font-size:13px;color:var(--doux);letter-spacing:.04em;margin-top:10px}
 .net{background:var(--or-clair);border-radius:3px;padding:16px 18px;margin:24px 0;font-size:15px}
 .net strong{color:var(--jade);font-size:18px;font-variant-numeric:tabular-nums}
-.offres-titre{font-weight:600;color:var(--jade);margin:26px 0 12px;font-size:15px}
-.offres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
-.offre{text-align:left;position:relative;border:1px solid var(--or-clair);border-radius:4px;padding:16px 14px;background:#fff;min-width:0}
-.offre.phare{border-color:var(--jade);box-shadow:0 4px 16px rgba(84,44,53,.10)}
-.offre-badge{position:absolute;top:-10px;left:14px;background:var(--jade);color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px}
-.offre-nom{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--jade)}
-.offre-acc{font-size:13px;margin:4px 0 8px;opacity:.85}
-.offre ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55}
-@media (max-width:720px){.offres{grid-template-columns:1fr}}
+.offres-titre{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:30px;line-height:1.1;text-align:center;color:#542C35;margin:28px 0 18px}
+.offres{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:22px}
+.offre{position:relative;display:flex;flex-direction:column;text-align:left;background:#fff;border:1px solid #E3D9CE;border-radius:4px;min-width:0}
+.offre-photo{height:132px;background-size:cover;background-repeat:no-repeat;border-radius:4px 4px 0 0}
+.offre-corps{padding:14px 16px 16px}
+.offre-nom{font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:600;line-height:1;color:#542C35;margin:0 0 6px}
+.offre-tag{font-size:13.5px;font-weight:600;line-height:1.35;margin:0 0 4px;color:#43222A}
+.offre-expl{font-size:13px;line-height:1.5;margin:0 0 12px;color:#5E3D45}
+.offre-bas{display:flex;align-items:center;gap:10px}
+.niveau{display:flex;gap:4px}.niveau i{width:7px;height:7px;border-radius:50%;border:1px solid #542C35}.niveau i.on{background:#542C35}
+.puce{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:#7D6139}
+.offre.phare{background:#542C35;border-color:#542C35}
+.offre.phare .offre-nom{color:#C5A477}.offre.phare .offre-tag{color:#F5EFE7}.offre.phare .offre-expl{color:#E8DDD0}
+.offre.phare .niveau i{border-color:#C5A477}.offre.phare .niveau i.on{background:#C5A477}.offre.phare .puce{color:#D9C29A}
+.offre-badge{position:absolute;z-index:2;top:-9px;right:14px;background:#F5EFE7;color:#542C35;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border:1px solid #C5A477;border-radius:10px}
+.cta-ecrire{text-align:center;margin:22px 0 4px}
+.btn-ecrire{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 28px;width:100%;background:#542C35;color:#F5EFE7;font:600 13px/1 'Montserrat',sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border-radius:2px}
+.btn-ecrire svg{width:18px;height:18px;stroke:#C5A477;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.btn-ecrire:hover,.btn-ecrire:focus-visible{background:#6B3A45}
+.delai{font-size:12px;color:#5E3D45;margin:10px 0 0}
+@media (min-width:720px){.offres-titre{font-size:38px;margin-bottom:26px}.offres{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.offre-photo{height:170px}.btn-ecrire{width:auto;min-width:280px}}
 .suite{color:var(--encre);margin:0 0 18px}
 .mention{font-size:12px;color:var(--doux);border-top:1px solid var(--ligne);padding-top:16px;margin-top:24px;text-align:left}
 .attente{display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 0;text-align:center;color:var(--doux)}
@@ -221,17 +233,42 @@ input:focus,select:focus{outline:none;border-color:var(--jade);background:#fff;b
         <div class="surtitre">Votre estimation</div>
         <h2 id="res-titre">Revenus locatifs estimés</h2>
         <div class="fourchette"><span id="res-fourchette"></span><small>de chiffre d'affaires brut par an, en location courte durée</small></div>
-        <!-- 20/12 : plus de « net après commission » sur le site ; on présente les formules (demande de Mélanie). -->
-        <div class="offres-titre">Trois formules pour en profiter sans y passer de temps</div>
+        <!-- 21/12 : bloc des formules, maquette V6 du Directeur marketing validée par Mélanie (d-formules-simulateur-go-2112). Aucun montant, aucune liste. -->
+        <h3 class="offres-titre">Votre logement entre de bonnes mains</h3>
         <div class="offres">
-          <div class="offre"><div class="offre-nom">Essentielle</div><div class="offre-acc">Vous gardez vos prestataires, nous faisons vivre l'annonce</div>
-            <ul><li>Création et optimisation de l'annonce</li><li>Prix ajustés et calendrier suivi</li><li>Réponses aux voyageurs</li><li>Arrivées et départs</li><li>Rapport de performance</li></ul></div>
-          <div class="offre phare"><div class="offre-badge">Recommandée</div><div class="offre-nom">Sérénité</div><div class="offre-acc">Nous nous occupons de tout, ménage compris</div>
-            <ul><li>Tout de la formule Essentielle</li><li>Notre réseau de prestataires</li><li>Ménage et blanchisserie inclus</li><li>Accueil personnalisé des voyageurs</li><li>Point mensuel</li></ul></div>
-          <div class="offre"><div class="offre-nom">Signature</div><div class="offre-acc">Pour viser le haut du marché</div>
-            <ul><li>Tout de la formule Sérénité</li><li>Diffusion sur plusieurs plateformes</li><li>Conseil déco et mise en valeur</li><li>Accompagnement administratif</li><li>Assistance prioritaire 7 j/7</li></ul></div>
+          <article class="offre">
+            <div class="offre-photo" style="background-image:url(images/ambiance/formule-essentielle.jpg);background-position:center 62%" role="img" aria-label="Clés et porte-clés maisonnette dorée"></div>
+            <div class="offre-corps">
+              <div class="offre-nom">Essentielle</div>
+              <p class="offre-tag">Votre équipe, notre savoir-faire.</p>
+              <p class="offre-expl">Vous gardez vos prestataires. Nous faisons rayonner votre annonce, accueillons vos voyageurs et coordonnons tout&nbsp;: vous n'avez plus rien à suivre.</p>
+              <div class="offre-bas"><span class="niveau" aria-hidden="true"><i class="on"></i><i></i><i></i></span><span class="puce">Sans engagement</span></div>
+            </div>
+          </article>
+          <article class="offre phare">
+            <span class="offre-badge">Notre conseil</span>
+            <div class="offre-photo" style="background-image:url(images/ambiance/formule-serenite.jpg);background-position:center 52%" role="img" aria-label="Chambre lumineuse aux tons naturels"></div>
+            <div class="offre-corps">
+              <div class="offre-nom">Sérénité</div>
+              <p class="offre-tag">Vous profitez, nous nous occupons de tout.</p>
+              <p class="offre-expl">Notre réseau de prestataires prend soin de votre logement. Des photos professionnelles le mettent en valeur, et vous n'avez qu'un seul interlocuteur.</p>
+              <div class="offre-bas"><span class="niveau" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></span><span class="puce">Sans engagement</span></div>
+            </div>
+          </article>
+          <article class="offre">
+            <div class="offre-photo" style="background-image:url(images/ambiance/formule-signature.jpg);background-position:center 50%" role="img" aria-label="Salon chaleureux aux tons terracotta"></div>
+            <div class="offre-corps">
+              <div class="offre-nom">Signature</div>
+              <p class="offre-tag">Un logement qui ne ressemble à aucun autre.</p>
+              <p class="offre-expl">Nous créons une identité pour votre logement&nbsp;: photos professionnelles, et un pack d'accueil offert chaque mois. Pour le faire monter en gamme.</p>
+              <div class="offre-bas"><span class="niveau" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="puce">12 mois</span></div>
+            </div>
+          </article>
         </div>
-        <p class="suite"><strong>Nous vous recontactons sous 48 à 72&nbsp;h</strong> pour affiner cette estimation avec vous et répondre à vos questions.</p>
+        <div class="cta-ecrire">
+          <a class="btn-ecrire" href="mailto:contact@maison-jayla.com?subject=Mon%20estimation%20Maison%20Jayla"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/></svg>Nous écrire</a>
+          <p class="delai">Réponse sous 48 à 72&nbsp;h</p>
+        </div>
         <p class="mention">Estimation indicative fondée sur la méthode Maison Jayla et les données de marché disponibles. Elle ne constitue ni une garantie de revenus ni une expertise. Hors charges du propriétaire (taxe de séjour, charges, assurance, fiscalité) ; les frais de ménage sont refacturés aux voyageurs.</p>
       </div>
     </form>
