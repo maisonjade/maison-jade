@@ -4,40 +4,52 @@
    (--jade, --ink, --gold…) et la couche ui-2026.css pointent vers ces valeurs.
    Pour changer une couleur ou une police partout : la changer ICI uniquement. */
 :root {
-  /* Couleurs de la charte */
-  --mj-bordeaux: #542C35;
-  --mj-bordeaux-profond: #43222A;
-  --mj-ivoire: #F5EFE7;
-  --mj-ivoire-clair: #FBF8F3;
-  --mj-taupe: #B9A99A;
-  --mj-dore: #7D6139;               /* petits textes dorés sur fond clair (contraste 5,1:1) */
-  --mj-dore-sur-bordeaux: #D9C29A;  /* petits textes dorés sur bordeaux (contraste 6,8:1) */
-  --mj-champagne: #C5A477;          /* grands titres sur bordeaux et filets uniquement */
+  /* Kit de marque final du 21/12/2026 : trois teintes seulement.
+     Chocolat #392720 (textes, fonds sombres, boutons), blanc cassé #F7F1E8 (fonds clairs, textes sur chocolat),
+     beige pierre #D8C8B2 (accents, filets, bordures ; jamais pour du texte sur fond clair).
+     Les anciens noms de variables (--mj-bordeaux, --mj-dore…) sont gardés pour ne rien casser : ils pointent vers ces teintes. */
+  --mj-chocolat: #392720;
+  --mj-blanc-casse: #F7F1E8;
+  --mj-beige-pierre: #D8C8B2;
+  --mj-bordeaux: #392720;
+  --mj-bordeaux-profond: #392720;
+  --mj-ivoire: #F7F1E8;
+  --mj-ivoire-clair: #F7F1E8;
+  --mj-taupe: #D8C8B2;
+  --mj-dore: #392720;               /* petits textes dorés sur fond clair (contraste 5,1:1) */
+  --mj-dore-sur-bordeaux: #D8C8B2;  /* petits textes dorés sur bordeaux (contraste 6,8:1) */
+  --mj-champagne: #D8C8B2;          /* grands titres sur bordeaux et filets uniquement */
 
   /* Teintes dérivées de la charte (pour le texte courant, les filets et les fonds doux) */
-  --mj-texte: #43222A;              /* = bordeaux profond, contraste 12,3:1 sur ivoire */
-  --mj-texte-2: #5E3D45;            /* bordeaux sombre, textes secondaires, 8,4:1 */
-  --mj-texte-3: #6E4E55;            /* bordeaux adouci, légendes, 6,4:1 */
-  --mj-filet: #E3D9CE;              /* taupe très clair */
-  --mj-filet-fort: #D4C6B8;
-  --mj-bordeaux-voile: #F3E8E6;     /* fond doux bordeaux (élément survolé, pastille) */
-  --mj-bordeaux-clair: #6B3A45;     /* survol des boutons bordeaux */
+  --mj-texte: #392720;              /* = bordeaux profond, contraste 12,3:1 sur ivoire */
+  --mj-texte-2: #392720;            /* bordeaux sombre, textes secondaires, 8,4:1 */
+  --mj-texte-3: #392720;            /* bordeaux adouci, légendes, 6,4:1 */
+  --mj-filet: #D8C8B2;              /* taupe très clair */
+  --mj-filet-fort: #D8C8B2;
+  --mj-bordeaux-voile: #D8C8B2;     /* fond doux bordeaux (élément survolé, pastille) */
+  --mj-bordeaux-clair: #4D352C;     /* survol des boutons bordeaux */
 
   /* Polices de la charte */
-  --mj-font-titre: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  --mj-font-texte: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+  --mj-font-titre: 'Bodoni Moda', Georgia, 'Times New Roman', serif;
+  --mj-font-texte: 'Jost', 'Helvetica Neue', Arial, sans-serif;
 
-  /* Photos d'ambiance (dossier images/ambiance). Photos affichées nettes, sans voile ; si un fichier manque, l'aplat bordeaux reste seul. */
-  --mj-photo-connexion: url("images/ambiance/connexion.jpg");
-  --mj-photo-connexion-tel: url("images/ambiance/connexion-tel.jpg");  /* ruban de soie bordeaux, en fond plein écran sur téléphone */
+  /* Photos d'ambiance (dossier images/ambiance). Photos affichées nettes, sans voile ; si un fichier manque, l'aplat chocolat reste seul. */
+  --mj-photo-connexion: url("images/ambiance/formule-serenite.jpg");  /* 21/12 : l'ancienne photo (coussins bordeaux) sort de la marque */
+  --mj-photo-connexion-tel: url("images/boucle-beige.svg");  /* 21/12 : aplat chocolat et boucle beige (le ruban bordeaux sort de la marque) */
   --mj-photo-accueil: url("images/ambiance/accueil.jpg");
   --mj-photo-accueil-cohote: url("images/ambiance/accueil-cohote.jpg");
 }
 
-/* Nom de la maison en lettres espacées (tient lieu de logo tant que le logo n'est pas choisi) */
-.mj-marque { font-family: var(--mj-font-titre) !important; font-style: normal !important; text-transform: uppercase !important; letter-spacing: .32em !important; font-weight: 500 !important; white-space: nowrap; }
-.mj-marque em { font-style: normal !important; color: inherit !important; }
-.login-logo.mj-marque, .loading-logo.mj-marque { font-size: 22px !important; }
+/* Écriture du nom en attendant le logo : « Maison » en Bodoni Moda droit, « Jayla » en italique (kit du 21/12) */
+.mj-marque { font-family: var(--mj-font-titre) !important; font-style: normal !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 400 !important; white-space: nowrap; }
+.mj-marque em { font-style: italic !important; color: inherit !important; font-weight: 400 !important; }
+.login-logo.mj-marque, .loading-logo.mj-marque { font-size: 34px !important; line-height: 1.1 !important; }
+/* La mention sous le nom, en Jost Medium capitales espacées */
+.login-logo.mj-marque::after, .loading-logo.mj-marque::after { content: "Conciergerie · Réseau de co-hôtes"; display: block; font-family: var(--mj-font-texte); font-style: normal; font-weight: 500; font-size: 10.5px; letter-spacing: .24em; text-transform: uppercase; margin-top: 8px; white-space: normal; }
+
+/* Titres en deux temps : l'amorce en capitales Jost SemiBold, le mot important en grande italique Bodoni Moda */
+.ph h1, .page-title h1 { font-family: var(--mj-font-texte) !important; font-weight: 600 !important; text-transform: uppercase !important; letter-spacing: .06em !important; font-size: 22px !important; line-height: 1.15 !important; }
+.ph h1 em, .page-title h1 em { display: inline-block; font-family: var(--mj-font-titre) !important; font-style: italic !important; font-weight: 400 !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 1.75em !important; line-height: 1 !important; }
 
 /* Les champs et boutons héritent de la police du texte (sinon le navigateur impose Arial) */
 button, input, select, textarea { font-family: inherit; }

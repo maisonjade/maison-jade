@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<link rel="icon" type="image/svg+xml" href="/images/boucle-chocolat.svg">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://lvfncstosaaqgtfozthw.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Maison Jayla · Assistant</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <link rel="stylesheet" href="charte.css">
 <style>
@@ -49,7 +50,7 @@ html, body {
   border: 1.5px solid rgba(165,124,82,0.5);
   display: flex; align-items: center; justify-content: center;
   font-family: var(--mj-font-titre);
-  font-size: 18px; color: #D9C29A;
+  font-size: 18px; color: #D8C8B2;
   font-style: italic; flex-shrink: 0;
 }
 .header-info { flex: 1; min-width: 0; }
@@ -286,7 +287,7 @@ html, body {
   cursor: pointer;
   font-size: 18px;
   display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 4px 12px rgba(84,44,53,0.3);
+  box-shadow: 0 4px 12px rgba(57,39,32,0.3);
   z-index: 10;
   transition: transform 0.2s;
 }
@@ -343,7 +344,7 @@ html, body {
 
 <!-- Loading -->
 <div id="loading-screen">
-  <div class="loading-logo mj-marque">Maison Jayla</div>
+  <div class="loading-logo mj-marque">Maison <em>Jayla</em></div>
   <div class="loading-sub">Assistant voyageur</div>
   <div class="loading-spinner"></div>
 </div>
@@ -361,7 +362,7 @@ html, body {
   <div class="header">
     <div class="header-avatar">MJ</div>
     <div class="header-info">
-      <div class="header-name"><span class="mj-marque">Maison Jayla</span> · Assistant</div>
+      <div class="header-name"><span class="mj-marque">Maison <em>Jayla</em></span> · Assistant</div>
       <div class="header-sub" id="header-bien">Chargement…</div>
     </div>
     <div class="header-status">

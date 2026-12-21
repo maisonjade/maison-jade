@@ -27,7 +27,7 @@
   function style() {
     if (document.getElementById('cb-style')) return;
     const s = document.createElement('style'); s.id = 'cb-style';
-    s.textContent = `.cb{display:grid;gap:14px;--cb-b:#542C35;--cb-d:#7D6139;--cb-dc:#D9C29A;--cb-f:#EAE1D6;--cb-t:#B9A99A;--cb-e:#43222A;--cb-e2:#6E4E55;--cb-i:#FBF8F3}
+    s.textContent = `.cb{display:grid;gap:14px;--cb-b:#392720;--cb-d:#392720;--cb-dc:#D8C8B2;--cb-f:#D8C8B2;--cb-t:#D8C8B2;--cb-e:#392720;--cb-e2:#392720;--cb-i:#F7F1E8}
 .cb-mois{display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
 .cb-mois b{font-family:var(--mj-font-titre,Georgia,serif);font-weight:600;font-size:24px;text-align:center;text-transform:capitalize}
 .cb-mois button{width:44px;height:44px;border-radius:50%;border:1px solid var(--cb-f);background:#fff;color:var(--cb-b);cursor:pointer;display:grid;place-items:center;padding:0}
@@ -36,7 +36,7 @@
 .cb-log{background:#fff;border:1px solid var(--cb-f);border-radius:14px;padding:12px;display:grid;gap:10px;min-width:0;align-content:start}
 .cb-mt{font-family:var(--mj-font-titre,Georgia,serif);font-weight:600;font-size:18px;text-transform:capitalize;color:var(--cb-e);margin:8px 0 2px}
 .cb-ajout{min-height:44px;border-radius:999px;border:1px solid var(--cb-b);background:#fff;color:var(--cb-b);font-weight:600;font-size:14px;cursor:pointer;padding:0 18px}
-.cb-ajout.plein{background:var(--cb-b);color:#F5EFE7}
+.cb-ajout.plein{background:var(--cb-b);color:#F7F1E8}
 .cb-log header{display:flex!important;justify-content:space-between;align-items:flex-start;gap:8px}
 .cb-agr{flex:none;min-height:36px;border:1px solid var(--cb-f);border-radius:999px;background:#fff;color:var(--cb-b);font-size:12px;font-weight:600;padding:0 12px;cursor:pointer}
 .cb-log.cb-grand{position:fixed;inset:0;z-index:2000;border-radius:0;overflow:auto;padding:16px max(16px,calc((100vw - 1100px)/2));align-content:start}
@@ -65,7 +65,7 @@
 .cb-c.passe{color:var(--cb-t)}
 .cb-c.fer{background:repeating-linear-gradient(45deg,var(--cb-f) 0 3px,#fff 3px 7px)}
 .cb-c.fer span{background:#fff;border-radius:4px;padding:0 3px;margin-left:-3px}
-.cb-c.auj span{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:50%;background:var(--cb-b);color:#F5EFE7;font-weight:700;margin:-3px 0 0 -4px}
+.cb-c.auj span{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:50%;background:var(--cb-b);color:#F7F1E8;font-weight:700;margin:-3px 0 0 -4px}
 .cb-b{position:absolute;bottom:7px;height:26px;border:0;border-radius:13px;background:var(--cb-b);color:#fff;font:600 11px/26px var(--mj-font-texte,sans-serif);padding:0 6px 0 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;cursor:pointer}
 .cb-b.sg{border-top-left-radius:0;border-bottom-left-radius:0}.cb-b.sd{border-top-right-radius:0;border-bottom-right-radius:0}
 .cb-b.passe{background:var(--cb-t)}
@@ -95,10 +95,10 @@
 .cb-liste li span:last-child{color:var(--cb-e2);text-align:right}
 .cb-note{font-size:12px;color:var(--cb-e2);margin:0}
 .cb-b.occ{background:var(--cb-t);cursor:default;pointer-events:none}
-.cb-m{position:absolute;bottom:5px;width:30px;height:30px;margin-left:-15px;border-radius:50%;border:2px solid #fff;background:var(--cb-b);color:#F5EFE7;display:grid;place-items:center;cursor:pointer;padding:0;z-index:2}
+.cb-m{position:absolute;bottom:5px;width:30px;height:30px;margin-left:-15px;border-radius:50%;border:2px solid #fff;background:var(--cb-b);color:#F7F1E8;display:grid;place-items:center;cursor:pointer;padding:0;z-index:2}
 .cb-m svg{width:16px;height:16px}.cb-m.att{background:var(--cb-dc);color:var(--cb-e)}.cb-m.sel{box-shadow:0 0 0 2px var(--cb-d)}
 .cb-leg i.r{width:14px;height:14px;border-radius:50%}.cb-leg i.att{background:var(--cb-dc)}.cb-leg i.occ{background:var(--cb-t)}
-.cb-mission{min-height:46px;border-radius:999px;border:0;background:var(--cb-b);color:#F5EFE7;font-weight:600;font-size:14px;cursor:pointer}`;
+.cb-mission{min-height:46px;border-radius:999px;border:0;background:var(--cb-b);color:#F7F1E8;font-weight:600;font-size:14px;cursor:pointer}`;
     document.head.appendChild(s);
   }
 
