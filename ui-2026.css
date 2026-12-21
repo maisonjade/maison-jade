@@ -138,7 +138,7 @@ body.ui26 #login-screen .login-footer { color: var(--mj-dore-sur-bordeaux) !impo
   /* Téléphone : aplat chocolat, boucle beige en décor dans l'angle, identifiants au centre */
   body.ui26 #login-screen { flex-direction: column !important; align-items: center !important; justify-content: center !important; padding: 24px 16px !important; overflow-y: auto; }
   body.ui26 #login-screen::before { position: fixed; inset: 0; width: auto; border-right: none;
-    background: var(--mj-chocolat) var(--mj-photo-connexion-tel) no-repeat right -70px bottom -30px / 300px auto; }
+    background: var(--mj-chocolat) var(--mj-photo-connexion-tel) no-repeat right -110px bottom -70px / 260px auto; }
   body.ui26 #login-screen .login-footer { color: var(--mj-beige-pierre) !important; background: none; padding: 6px 14px; margin-top: 14px; }
 }
 
