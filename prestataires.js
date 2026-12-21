@@ -16,16 +16,16 @@
     if (document.getElementById('pr-style')) return;
     const s = document.createElement('style'); s.id = 'pr-style';
     s.textContent = `.pr{display:flex;flex-direction:column;gap:10px}
-.pr h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3,#6E4E55);margin:18px 0 4px;font-weight:600}
-.pr-c{background:var(--surface,#FBF8F3);border:1px solid var(--border,#EAE1D6);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}
+.pr h2{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3,#392720);margin:18px 0 4px;font-weight:600}
+.pr-c{background:var(--surface,#F7F1E8);border:1px solid var(--border,#D8C8B2);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}
 .pr-c.alerte{border-color:#A33A2E;box-shadow:0 0 0 1px #A33A2E inset}
-.pr-c h3{margin:0;font-size:15px}.pr-c p{margin:2px 0 0;font-size:13px;color:var(--ink3,#6E4E55)}
-.pr-b{display:inline-block;font-size:12px;padding:3px 10px;border-radius:20px;background:#FBF3DD;color:#7D6139;white-space:nowrap}
+.pr-c h3{margin:0;font-size:15px}.pr-c p{margin:2px 0 0;font-size:13px;color:var(--ink3,#392720)}
+.pr-b{display:inline-block;font-size:12px;padding:3px 10px;border-radius:20px;background:#FBF3DD;color:#392720;white-space:nowrap}
 .pr-b.ok{background:#E8F5EE;color:#2D6A4F}.pr-b.ko{background:#FBEDEB;color:#A33A2E}
 .pr-a{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
-.pr select,.pr input{padding:9px 10px;border:1px solid var(--border,#EAE1D6);border-radius:8px;background:#fff;font:inherit;font-size:14px;min-height:42px;max-width:100%}
+.pr select,.pr input{padding:9px 10px;border:1px solid var(--border,#D8C8B2);border-radius:8px;background:#fff;font:inherit;font-size:14px;min-height:42px;max-width:100%}
 .pr-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
-.pr-v{color:var(--ink3,#6E4E55);font-size:13px;padding:6px 2px}.pr-m{font-size:13px;min-height:18px}
+.pr-v{color:var(--ink3,#392720);font-size:13px;padding:6px 2px}.pr-m{font-size:13px;min-height:18px}
 .pr-docs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
 @media (max-width:560px){.pr-c{grid-template-columns:minmax(0,1fr)}.pr-a{justify-content:flex-start}}`;
     document.head.appendChild(s);

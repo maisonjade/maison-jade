@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<link rel="icon" type="image/svg+xml" href="/images/boucle-chocolat.svg">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://lvfncstosaaqgtfozthw.supabase.co; connect-src 'self' https://lvfncstosaaqgtfozthw.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Maison Jayla · Espace Propriétaire</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="fin1.js"></script>
 <script src="synchro.js"></script>
@@ -15,8 +16,8 @@
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{ --or-logo:var(--mj-dore);
-  --jade:var(--mj-bordeaux);--jade-mid:var(--mj-bordeaux-clair);--jade-bg:var(--mj-bordeaux-voile);--jade-bd:#DCC8CA;
-  --or:var(--mj-dore);--or-bg:#F5EDE3;--or-bd:#DCC6A6;
+  --jade:var(--mj-bordeaux);--jade-mid:var(--mj-bordeaux-clair);--jade-bg:var(--mj-bordeaux-voile);--jade-bd:#D8C8B2;
+  --or:var(--mj-dore);--or-bg:#F7F1E8;--or-bd:#D8C8B2;
   --ivoire:var(--mj-ivoire);--blanc:var(--mj-ivoire-clair);--border:var(--mj-filet);
   --ink:var(--mj-texte);--ink2:var(--mj-texte-2);--ink3:var(--mj-texte-3);--noyer:var(--mj-texte-2);
   --surface:var(--mj-ivoire-clair);--surface2:var(--mj-ivoire);
@@ -177,6 +178,12 @@ html,body{height:100%;font-family:var(--mj-font-texte);background:var(--ivoire);
 @media (max-width: 600px) { .bien-couv { aspect-ratio: 16 / 9; } }
 </style>
 <link rel="stylesheet" href="ui-2026.css">
+<style>
+/* Kit du 21/12 : univers propriétaires sur fond clair (barre du haut claire, nom en chocolat) */
+body.ui26 .topbar { background: var(--mj-blanc-casse) !important; color: var(--mj-chocolat) !important; border-bottom: 1px solid var(--mj-beige-pierre) !important; box-shadow: none !important; }
+body.ui26 .topbar .topbar-logo, body.ui26 .topbar .brand-name, body.ui26 .topbar .brand, body.ui26 .topbar-date { color: var(--mj-chocolat) !important; }
+body.ui26 .topbar .notif-btn, body.ui26 .topbar button { color: var(--mj-chocolat) !important; border-color: var(--mj-beige-pierre) !important; }
+</style>
 <script src="ui-icones.js" defer></script>
 </head>
 <body class="ui26">
@@ -187,9 +194,9 @@ html,body{height:100%;font-family:var(--mj-font-texte);background:var(--ivoire);
 <!-- LOGIN -->
 <div id="login-screen">
   <div class="login-card">
-    <div class="login-logo mj-marque">Maison Jayla</div>
+    <div class="login-logo mj-marque">Maison <em>Jayla</em></div>
     <div class="login-sub">Espace Propriétaire</div>
-    <a href="./" style="display:inline-block;margin:4px 0 10px;color:#542C35;font-size:15px;font-weight:600;text-decoration:none;font-family:'Montserrat',sans-serif">← Retour à l'accueil</a>
+    <a href="./" style="display:inline-block;margin:4px 0 10px;color:#392720;font-size:15px;font-weight:600;text-decoration:none;font-family:'Jost',sans-serif">← Retour à l'accueil</a>
     <label class="login-label">Email</label>
     <input type="email" class="login-input" id="login-email" placeholder="votre@email.fr" autocomplete="email">
     <label class="login-label">Mot de passe</label>
@@ -204,7 +211,7 @@ html,body{height:100%;font-family:var(--mj-font-texte);background:var(--ivoire);
 <!-- SET PASSWORD (arrivée par lien d'invitation) -->
 <div id="setpw-screen" style="display:none">
   <div class="login-card">
-    <div class="login-logo mj-marque">Maison Jayla</div>
+    <div class="login-logo mj-marque">Maison <em>Jayla</em></div>
     <div class="login-sub">Bienvenue — choisissez votre mot de passe</div>
     <label class="login-label">Nouveau mot de passe</label>
     <input type="password" class="login-input" id="setpw-pass" placeholder="••••••••" autocomplete="new-password">
@@ -220,7 +227,7 @@ html,body{height:100%;font-family:var(--mj-font-texte);background:var(--ivoire);
 <!-- ERREUR RÉSEAU (jamais de déconnexion sur simple souci de connexion) -->
 <div id="network-error-screen" style="display:none">
   <div class="login-card">
-    <div class="login-logo mj-marque">Maison Jayla</div>
+    <div class="login-logo mj-marque">Maison <em>Jayla</em></div>
     <div class="login-sub">Problème de connexion</div>
     <p style="text-align:center;color:var(--noyer);font-size:13px;margin:12px 0">
       Impossible de contacter le serveur pour le moment. Vérifiez votre connexion internet et réessayez — vous restez connecté.
@@ -235,7 +242,7 @@ html,body{height:100%;font-family:var(--mj-font-texte);background:var(--ivoire);
 
   <!-- TOPBAR -->
   <div class="topbar">
-    <div class="topbar-logo mj-marque">Maison Jayla</div>
+    <div class="topbar-logo mj-marque">Maison <em>Jayla</em></div>
     <div class="topbar-right">
       <div class="topbar-user">Bienvenue, <strong id="user-name">—</strong></div>
       <button class="logout-btn" onclick="doLogout()">Déconnexion</button>
@@ -753,7 +760,7 @@ function renderNextArrival() {
       </div>
       <div style="text-align:center;background:var(--surface2);border-radius:8px;padding:14px">
         <div style="font-size:12px;color:var(--ink3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px">Durée</div>
-        <div style="font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--or);font-weight:300">${nuits}</div>
+        <div style="font-family:'Bodoni Moda',serif;font-size:28px;color:var(--or);font-weight:300">${nuits}</div>
         <div style="font-size:12px;color:var(--ink3)">nuit${nuits>1?'s':''}</div>
       </div>
       <div style="text-align:center;background:var(--surface2);border-radius:8px;padding:14px">
@@ -853,7 +860,7 @@ function renderReglesMenage() {
   el.innerHTML = `<div class="menage-row"><div><div class="menage-date">Prix maximal d'un ménage, hors frais d'intermédiation</div>
       <div class="menage-info">${pf ? 'Fixé dans votre feuille de réglages (annexe 1).' : 'À fixer avec Maison Jayla dans votre feuille de réglages (annexe 1).'}</div></div>
       <span class="badge badge-valide" style="white-space:nowrap">${pf ? esc(montant(pf.plafond)) : '—'}</span></div>
-    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;color:var(--bordeaux,#542C35);padding:6px 0">Ce que prévoit votre contrat pour le ménage (article 7)</summary>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600;color:var(--bordeaux,#392720);padding:6px 0">Ce que prévoit votre contrat pour le ménage (article 7)</summary>
       ${CLAUSE_MENAGE.map(p => (pf && pf.devise === 'USD') ? p.replace('0,99 €', '0,99 $') : p).map(p => { const i = p.indexOf('. '); return `<p style="font-size:13px;line-height:1.55;margin:8px 0"><b>${esc(p.slice(0, i + 1))}</b>${esc(p.slice(i + 1))}</p>`; }).join('')}
     </details>`;
 }

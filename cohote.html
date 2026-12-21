@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<link rel="icon" type="image/svg+xml" href="/images/boucle-chocolat.svg">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://lvfncstosaaqgtfozthw.supabase.co; connect-src 'self' https://lvfncstosaaqgtfozthw.supabase.co https://data.geopf.fr https://geo.api.gouv.fr; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Maison Jayla · Espace Co-Hôte</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="fin1.js"></script>
 <script src="synchro.js"></script>
@@ -23,10 +24,10 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root { --or-logo:var(--mj-dore);
   --jade: var(--mj-bordeaux); --jade-mid: var(--mj-bordeaux-clair); --jade-light: #844C58;
-  --sauge: #6E4E55; --beige: var(--mj-filet); --or: var(--mj-dore);
+  --sauge: #392720; --beige: var(--mj-filet); --or: var(--mj-dore);
   --ivoire: var(--mj-ivoire); --blanc: var(--mj-ivoire-clair); --taupe: var(--mj-taupe); --noyer: var(--mj-texte-2);
   --red: #C0392B; --redbg: #FDECEA; --green: var(--mj-bordeaux); --greenbg: var(--mj-bordeaux-voile);
-  --border: var(--mj-filet); --ink: #43222A; --ink2: var(--mj-texte-2); --ink3: var(--mj-texte-3);
+  --border: var(--mj-filet); --ink: #392720; --ink2: var(--mj-texte-2); --ink3: var(--mj-texte-3);
   --sw: 240px; --th: 64px;
 }
 body { font-family: var(--mj-font-texte); background: var(--ivoire); color: var(--ink); font-size: 14px; line-height: 1.6; }
@@ -45,7 +46,7 @@ h1,h2,h3,h4 { font-family: var(--mj-font-titre); font-weight: 400; }
 }
 .login-logo { font-family: var(--mj-font-titre); font-size: 26px; color: var(--jade); letter-spacing: 0.08em; margin-bottom: 6px; }
 .login-logo em { color: var(--or-logo); font-style: italic; }
-.login-sub { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--taupe); margin-bottom: 36px; }
+.login-sub { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mj-chocolat); margin-bottom: 36px; }
 .login-title { font-size: 28px; color: var(--jade); margin-bottom: 8px; }
 .login-desc { font-size: 12px; color: var(--noyer); font-weight: 300; margin-bottom: 28px; }
 .form-group { margin-bottom: 16px; }
@@ -64,7 +65,7 @@ h1,h2,h3,h4 { font-family: var(--mj-font-titre); font-weight: 400; }
 }
 .btn-jade:hover { background: var(--jade-mid); }
 .login-error { background: var(--redbg); color: var(--red); padding: 10px 14px; border-radius: 2px; font-size: 12px; margin-bottom: 16px; display: none; }
-.login-forgot { text-align: center; margin-top: 16px; font-size: 12px; color: var(--taupe); }
+.login-forgot { text-align: center; margin-top: 16px; font-size: 12px; color: var(--mj-chocolat); }
 .login-forgot a { color: var(--or); text-decoration: none; }
 
 /* ── APP ── */
@@ -80,7 +81,7 @@ h1,h2,h3,h4 { font-family: var(--mj-font-titre); font-weight: 400; }
 .topbar-right { display: flex; align-items: center; gap: 12px; }
 .user-info { text-align: right; }
 .user-name { font-size: 12px; font-weight: 500; color: var(--ivoire); }
-.user-role { font-size: 12px; color: #D9C29A; letter-spacing: 0.08em; text-transform: uppercase; }
+.user-role { font-size: 12px; color: #D8C8B2; letter-spacing: 0.08em; text-transform: uppercase; }
 .user-avatar {
   width: 36px; height: 36px; border-radius: 50%; background: var(--jade-mid);
   border: 2px solid rgba(185,154,94,0.4);
@@ -100,7 +101,7 @@ h1,h2,h3,h4 { font-family: var(--mj-font-titre); font-weight: 400; }
   background: var(--jade-mid); display: flex; flex-direction: column; z-index: 50; overflow-y: auto;
 }
 .sb-sect { padding: 1rem 0 0.25rem; }
-.sb-lbl { font-size: 12px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: #D9C29A; padding: 0 1.25rem; margin-bottom: 4px; }
+.sb-lbl { font-size: 12px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: #D8C8B2; padding: 0 1.25rem; margin-bottom: 4px; }
 .ni {
   display: flex; align-items: center; gap: 9px; padding: 9px 1.25rem;
   font-size: 12px; color: rgba(247,243,237,0.6); cursor: pointer; border: none;
@@ -108,7 +109,7 @@ h1,h2,h3,h4 { font-family: var(--mj-font-titre); font-weight: 400; }
   transition: all 0.15s; font-family: var(--mj-font-texte); letter-spacing: 0.02em;
 }
 .ni:hover { background: rgba(185,154,94,0.07); color: var(--ivoire); }
-.ni.active { color: #D9C29A; background: rgba(185,154,94,0.1); border-left-color: var(--or); font-weight: 500; }
+.ni.active { color: #D8C8B2; background: rgba(185,154,94,0.1); border-left-color: var(--or); font-weight: 500; }
 .ni-icon { font-size: 15px; flex-shrink: 0; }
 .sb-badge { margin-left: auto; background: rgba(185,154,94,0.2); color: var(--or); font-size: 12px; padding: 1px 7px; border-radius: 10px; }
 .sb-foot { margin-top: auto; padding: 1rem 1.25rem; border-top: 1px solid rgba(185,154,94,0.1); font-size: 12px; color: rgba(185,154,94,0.35); }
@@ -132,7 +133,7 @@ h1,h2,h3,h4 { font-family: var(--mj-font-titre); font-weight: 400; }
 /* Cards biens */
 .biens-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
 .bien-card { background: var(--blanc); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
-.bien-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(84,44,53,0.08); }
+.bien-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(57,39,32,0.08); }
 .bien-card-header { background: var(--jade); padding: 16px 20px; }
 .bien-card-photo { position: relative; aspect-ratio: 16 / 9; background: var(--jade-bg); overflow: hidden; }
 .bien-card-photo img { position: absolute; inset: 0; width: 100%; height: 100% !important; object-fit: cover; object-position: center 65%; display: block; }
@@ -140,8 +141,8 @@ h1,h2,h3,h4 { font-family: var(--mj-font-titre); font-weight: 400; }
 .bien-card-adresse { font-size: 12px; color: rgba(255,255,255,0.55); margin-top: 3px; }
 .bien-card-body { padding: 16px 20px; }
 .bien-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; margin-bottom: 12px; }
-.bien-badge.mj { background: rgba(84,44,53,0.08); color: var(--jade); }
-.bien-badge.apporte { background: rgba(185,154,94,0.12); color: #7D6139; }
+.bien-badge.mj { background: rgba(57,39,32,0.08); color: var(--jade); }
+.bien-badge.apporte { background: rgba(185,154,94,0.12); color: #392720; }
 .bien-commission { font-family: var(--mj-font-titre); font-size: 28px; color: var(--or); }
 .bien-commission-lbl { font-size: 12px; color: var(--ink3); margin-top: 2px; }
 .bien-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
@@ -154,7 +155,7 @@ h1,h2,h3,h4 { font-family: var(--mj-font-titre); font-weight: 400; }
 .btn-outline { background: none; border: 1px solid var(--border); color: var(--noyer); }
 .btn-outline:hover { border-color: var(--jade); color: var(--jade); }
 .btn-or { background: var(--or); color: white; }
-.btn-or:hover { background: #7D6139; }
+.btn-or:hover { background: #392720; }
 .btn-sm { padding: 5px 12px; font-size: 12px; }
 
 /* Table */
@@ -169,7 +170,7 @@ tr:hover td { background: var(--ivoire); }
 
 /* Checklist */
 .cl-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; background: var(--blanc); border: 1px solid var(--border); border-radius: 3px; cursor: pointer; margin-bottom: 6px; transition: all 0.15s; }
-.cl-item.done { background: var(--greenbg); border-color: rgba(84,44,53,0.2); }
+.cl-item.done { background: var(--greenbg); border-color: rgba(57,39,32,0.2); }
 .cl-item input[type=checkbox] { accent-color: var(--jade); width: 15px; height: 15px; flex-shrink: 0; margin-top: 2px; }
 .cl-item span { font-size: 13px; color: var(--ink2); }
 .cl-item.done span { color: var(--jade); }
@@ -208,7 +209,7 @@ tr:hover td { background: var(--ivoire); }
 /* Statut badge */
 .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
 .badge-online { background: var(--greenbg); color: var(--jade); }
-.badge-attente { background: rgba(185,154,94,0.12); color: #7D6139; }
+.badge-attente { background: rgba(185,154,94,0.12); color: #392720; }
 .badge-pause { background: rgba(216,199,174,0.3); color: var(--noyer); }
 
 /* Loading */
@@ -218,7 +219,7 @@ tr:hover td { background: var(--ivoire); }
 .empty-state p { font-size: 13px; font-weight: 300; }
 
 /* Admin panel */
-.admin-section { background: rgba(84,44,53,0.04); border: 1px solid rgba(84,44,53,0.12); border-radius: 4px; padding: 20px; margin-bottom: 1.5rem; }
+.admin-section { background: rgba(57,39,32,0.04); border: 1px solid rgba(57,39,32,0.12); border-radius: 4px; padding: 20px; margin-bottom: 1.5rem; }
 .admin-section h3 { font-size: 18px; color: var(--jade); margin-bottom: 16px; }
 
 /* ═══ MOBILE ═══ */
@@ -267,7 +268,7 @@ tr:hover td { background: var(--ivoire); }
     font-size: 12px; letter-spacing: 0.04em; border-top: 2px solid transparent;
   }
   .mt-btn .mt-ico { font-size: 18px; line-height: 1; }
-  .mt-btn.active { color: #D9C29A; border-top-color: var(--or); background: rgba(185,154,94,0.08); }
+  .mt-btn.active { color: #D8C8B2; border-top-color: var(--or); background: rgba(185,154,94,0.08); }
 
   /* Tiroir « Plus » */
   .mobile-drawer {
@@ -411,8 +412,8 @@ tr:hover td { background: var(--ivoire); }
 .eb-recap { font-size: 14px; line-height: 1.7; }
 .eb-etat { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; color: var(--ink3); margin-top: 8px; }
 .eb-ok { color: #2D6A4F; font-weight: 600; }
-.eb-q { font-family: 'Cormorant Garamond', serif; font-size: 28px; line-height: 1.15; color: var(--ink); margin: 0 0 6px; font-weight: 500; }
-.eb-req { color: #7D6139; }
+.eb-q { font-family: 'Bodoni Moda', serif; font-size: 28px; line-height: 1.15; color: var(--ink); margin: 0 0 6px; font-weight: 500; }
+.eb-req { color: #392720; }
 .eb-cpt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
 .eb-cpt div { display: flex; align-items: center; gap: 12px; }
 .eb-cpt button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border); background: #fff; font-size: 22px; line-height: 1; color: var(--jade); cursor: pointer; }
@@ -424,7 +425,7 @@ tr:hover td { background: var(--ivoire); }
 .eb-pi-s { display: inline-flex; vertical-align: -3px; margin: 0 4px; }
 .eb-pi-s .ui-ico { width: 20px; height: 20px; stroke-width: 1.5; }
 #eb-sauve { display: inline-flex; align-items: center; white-space: nowrap; }
-#eb-sauve .eb-pi-s { margin: 0 4px 0 0; color: #7D6139; }
+#eb-sauve .eb-pi-s { margin: 0 4px 0 0; color: #392720; }
 #eb-sauve .eb-pi-s .ui-ico { width: 16px; height: 16px; }
 #eb-suiv, #eb-prec { display: inline-flex; align-items: center; justify-content: center; }
 .eb-cpt output { min-width: 28px; text-align: center; font-weight: 600; font-size: 17px; }
@@ -445,7 +446,7 @@ tr:hover td { background: var(--ivoire); }
 .tp-dlg::backdrop { background: rgba(42,34,36,.35); }
 .tp-dlg h2 { font-size: 24px; color: var(--jade); margin-bottom: 12px; }
 .tp-dlg form { display: flex; flex-direction: column; gap: 12px; }
-#men-dlg label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--ink2, #43222A); }
+#men-dlg label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--ink2, #392720); }
 #men-dlg input, #men-dlg textarea { font: inherit; font-weight: 400; font-size: 16px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
 .tp-choix { border: none; padding: 0; margin: 0; } .tp-choix legend { font-size: 13px; font-weight: 600; color: var(--ink2); margin-bottom: 6px; }
 .tp-choix > div { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -520,6 +521,16 @@ tr:hover td { background: var(--ivoire); }
 .sc-n { font-size: 20px;}
 </style>
 <link rel="stylesheet" href="ui-2026.css">
+<style>
+/* Kit du 21/12 : univers co-hôtes sur fond chocolat (menu, barre et écran de connexion) */
+body.ui26 .sidebar { background: var(--mj-chocolat) !important; border-right-color: var(--mj-chocolat) !important; }
+body.ui26 .sidebar .sb-lbl { color: var(--mj-beige-pierre) !important; }
+body.ui26 .sidebar .ni, body.ui26 .sidebar .ni .ni-icon { color: var(--mj-blanc-casse) !important; }
+body.ui26 .sidebar .ni:hover { background: rgba(247,241,232,.08) !important; color: var(--mj-blanc-casse) !important; }
+body.ui26 .sidebar .ni.active { background: var(--mj-beige-pierre) !important; color: var(--mj-chocolat) !important; box-shadow: inset 3px 0 0 var(--mj-blanc-casse); }
+body.ui26 .sidebar .ni.active .ni-icon { color: var(--mj-chocolat) !important; }
+body.ui26 .sidebar .sb-foot { border-top-color: rgba(216,200,178,.3) !important; color: var(--mj-beige-pierre) !important; }
+</style>
 <script src="ui-icones.js" defer></script>
 </head>
 <body class="ui26">
@@ -527,9 +538,9 @@ tr:hover td { background: var(--ivoire); }
 <!-- LOGIN -->
 <div id="login-screen">
   <div class="login-card">
-    <div class="login-logo mj-marque">Maison Jayla</div>
+    <div class="login-logo mj-marque">Maison <em>Jayla</em></div>
     <div class="login-sub">Espace Co-Hôte Partenaire</div>
-    <a href="./" style="display:inline-block;margin:4px 0 10px;color:#542C35;font-size:15px;font-weight:600;text-decoration:none;font-family:'Montserrat',sans-serif">← Retour à l'accueil</a>
+    <a href="./" style="display:inline-block;margin:4px 0 10px;color:#392720;font-size:15px;font-weight:600;text-decoration:none;font-family:'Jost',sans-serif">← Retour à l'accueil</a>
     <h2 class="login-title">Connexion</h2>
     <p class="login-desc">Accédez à votre tableau de bord personnel</p>
     <div id="login-error" class="login-error"></div>
@@ -549,7 +560,7 @@ tr:hover td { background: var(--ivoire); }
 <!-- APP -->
 <div id="app">
   <div class="topbar">
-    <span class="brand mj-marque">Maison Jayla</span>
+    <span class="brand mj-marque">Maison <em>Jayla</em></span>
     <div class="topbar-right">
       <div class="user-info">
         <div class="user-name" id="tb-name">—</div>
@@ -770,7 +781,7 @@ tr:hover td { background: var(--ivoire); }
             </div>
             <div style="padding:24px;background:var(--ivoire);border-radius:6px;text-align:center">
               <div style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px">Commission estimée</div>
-              <div id="obj-resultat" style="font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--or)">—</div>
+              <div id="obj-resultat" style="font-family:'Bodoni Moda',serif;font-size:36px;color:var(--or)">—</div>
             </div>
           </div>
         </div>
@@ -1170,17 +1181,17 @@ tr:hover td { background: var(--ivoire); }
               <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
                 <div style="background:var(--surface2);border-radius:8px;padding:10px;text-align:center">
                   <div style="font-size:12px;color:var(--ink3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px">❄️ Basse saison</div>
-                  <div id="taux-basse" style="font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--ink3)">—</div>
+                  <div id="taux-basse" style="font-family:'Bodoni Moda',serif;font-size:24px;color:var(--ink3)">—</div>
                   <div style="font-size:12px;color:var(--ink3);margin-top:2px" id="mois-basse">—</div>
                 </div>
                 <div style="background:var(--jade-bg);border:1px solid var(--jade-bd);border-radius:8px;padding:10px;text-align:center">
                   <div style="font-size:12px;color:var(--jade);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px">🌤 Moyenne saison</div>
-                  <div id="taux-moy" style="font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--jade)">—</div>
+                  <div id="taux-moy" style="font-family:'Bodoni Moda',serif;font-size:24px;color:var(--jade)">—</div>
                   <div style="font-size:12px;color:var(--jade);margin-top:2px" id="mois-moy">—</div>
                 </div>
                 <div style="background:var(--goldbg);border:1px solid var(--goldbd);border-radius:8px;padding:10px;text-align:center">
                   <div style="font-size:12px;color:var(--golddeep);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px">☀️ Haute saison</div>
-                  <div id="taux-haute" style="font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--or)">—</div>
+                  <div id="taux-haute" style="font-family:'Bodoni Moda',serif;font-size:24px;color:var(--or)">—</div>
                   <div style="font-size:12px;color:var(--golddeep);margin-top:2px" id="mois-haute">—</div>
                 </div>
               </div>
@@ -1192,17 +1203,17 @@ tr:hover td { background: var(--ivoire); }
               <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center">
                 <div>
                   <div style="font-size:12px;color:var(--ink3);margin-bottom:4px">Basse saison</div>
-                  <div id="fourch-basse" style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--ink)">—</div>
+                  <div id="fourch-basse" style="font-family:'Bodoni Moda',serif;font-size:22px;color:var(--ink)">—</div>
                   <div style="font-size:12px;color:var(--ink3)">€/nuit</div>
                 </div>
                 <div>
                   <div style="font-size:12px;color:var(--ink3);margin-bottom:4px">Moyenne saison</div>
-                  <div id="fourch-moy" style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--jade)">—</div>
+                  <div id="fourch-moy" style="font-family:'Bodoni Moda',serif;font-size:22px;color:var(--jade)">—</div>
                   <div style="font-size:12px;color:var(--ink3)">€/nuit</div>
                 </div>
                 <div>
                   <div style="font-size:12px;color:var(--ink3);margin-bottom:4px">Haute saison</div>
-                  <div id="fourch-haute" style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--or)">—</div>
+                  <div id="fourch-haute" style="font-family:'Bodoni Moda',serif;font-size:22px;color:var(--or)">—</div>
                   <div style="font-size:12px;color:var(--ink3)">€/nuit</div>
                 </div>
               </div>
@@ -1269,7 +1280,7 @@ tr:hover td { background: var(--ivoire); }
 
             <div style="background:var(--goldbg);border:1px solid var(--goldbd);border-radius:8px;padding:12px;text-align:center">
               <div style="font-size:12px;color:var(--golddeep);margin-bottom:4px">CA mensuel moyen estimé</div>
-              <div id="ca-moy-preview" style="font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--golddeep)">—</div>
+              <div id="ca-moy-preview" style="font-family:'Bodoni Moda',serif;font-size:26px;color:var(--golddeep)">—</div>
               <div style="font-size:12px;color:var(--golddeep);margin-top:2px" id="ca-moy-detail">—</div>
             </div>
 
@@ -1313,7 +1324,7 @@ tr:hover td { background: var(--ivoire); }
     <!-- En-tête résumé -->
     <div style="background:var(--jade);border-radius:12px;padding:18px 24px;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
       <div>
-        <div style="font-family:'Cormorant Garamond',serif;font-size:22px;color:white;font-weight:300" id="res-titre">Simulation — —</div>
+        <div style="font-family:'Bodoni Moda',serif;font-size:22px;color:white;font-weight:300" id="res-titre">Simulation — —</div>
         <div style="font-size:12px;color:rgba(255,255,255,0.55);margin-top:2px" id="res-sous-titre">— · Offre —</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1378,25 +1389,25 @@ tr:hover td { background: var(--ivoire); }
         <div style="background:var(--surface2);border-radius:10px;padding:16px;text-align:center">
           <div style="font-size:12px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">😐 Prudent</div>
           <div style="font-size:12px;color:var(--ink3);margin-bottom:8px">Taux d'occupation -20%</div>
-          <div id="sc-prudent-ca" style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--ink)">—</div>
+          <div id="sc-prudent-ca" style="font-family:'Bodoni Moda',serif;font-size:22px;color:var(--ink)">—</div>
           <div style="font-size:12px;color:var(--ink3);margin-top:2px">CA annuel</div>
-          <div id="sc-prudent-net" style="font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--ink3);margin-top:6px">—</div>
+          <div id="sc-prudent-net" style="font-family:'Bodoni Moda',serif;font-size:18px;color:var(--ink3);margin-top:6px">—</div>
           <div style="font-size:12px;color:var(--ink3)">Net propriétaire</div>
         </div>
         <div style="background:var(--jade-bg);border:1px solid var(--jade-bd);border-radius:10px;padding:16px;text-align:center">
           <div style="font-size:12px;font-weight:600;color:var(--jade);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">✅ Réaliste</div>
           <div style="font-size:12px;color:var(--jade);margin-bottom:8px">Taux d'occupation estimé</div>
-          <div id="sc-realiste-ca" style="font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--jade)">—</div>
+          <div id="sc-realiste-ca" style="font-family:'Bodoni Moda',serif;font-size:26px;color:var(--jade)">—</div>
           <div style="font-size:12px;color:var(--jade);margin-top:2px">CA annuel</div>
-          <div id="sc-realiste-net" style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--jade);margin-top:6px">—</div>
+          <div id="sc-realiste-net" style="font-family:'Bodoni Moda',serif;font-size:20px;color:var(--jade);margin-top:6px">—</div>
           <div style="font-size:12px;color:var(--jade)">Net propriétaire</div>
         </div>
         <div style="background:var(--goldbg);border:1px solid var(--goldbd);border-radius:10px;padding:16px;text-align:center">
           <div style="font-size:12px;font-weight:600;color:var(--golddeep);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">🚀 Optimiste</div>
           <div style="font-size:12px;color:var(--golddeep);margin-bottom:8px">Taux d'occupation +15%</div>
-          <div id="sc-optimiste-ca" style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--golddeep)">—</div>
+          <div id="sc-optimiste-ca" style="font-family:'Bodoni Moda',serif;font-size:22px;color:var(--golddeep)">—</div>
           <div style="font-size:12px;color:var(--golddeep);margin-top:2px">CA annuel</div>
-          <div id="sc-optimiste-net" style="font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--golddeep);margin-top:6px">—</div>
+          <div id="sc-optimiste-net" style="font-family:'Bodoni Moda',serif;font-size:18px;color:var(--golddeep);margin-top:6px">—</div>
           <div style="font-size:12px;color:var(--golddeep)">Net propriétaire</div>
         </div>
       </div>
@@ -3232,7 +3243,7 @@ function updateSaisonnalite() {
   bars.innerHTML = profil.taux.map((t, i) => {
     const pct = Math.round(t * 100);
     const h = Math.round((t / max) * 80) + 20;
-    const col = t >= 0.75 ? '#7D6139' : t >= 0.55 ? '#542C35' : '#DCC8CA';
+    const col = t >= 0.75 ? '#392720' : t >= 0.55 ? '#392720' : '#D8C8B2';
     return `<div style="text-align:center">
       <div style="font-size:12px;color:var(--ink3);margin-bottom:2px">${pct}%</div>
       <div style="height:${h}px;background:${col};border-radius:3px 3px 0 0;min-height:8px"></div>
@@ -3241,9 +3252,9 @@ function updateSaisonnalite() {
 
   // Légende
   document.getElementById('saison-legend').innerHTML = `
-    <span style="display:flex;align-items:center;gap:4px;font-size:12px"><span style="width:10px;height:10px;border-radius:2px;background:#7D6139;display:inline-block"></span>Haute saison (≥75%)</span>
-    <span style="display:flex;align-items:center;gap:4px;font-size:12px"><span style="width:10px;height:10px;border-radius:2px;background:#542C35;display:inline-block"></span>Moyenne saison (55-75%)</span>
-    <span style="display:flex;align-items:center;gap:4px;font-size:12px"><span style="width:10px;height:10px;border-radius:2px;background:#DCC8CA;display:inline-block"></span>Basse saison (<55%)</span>`;
+    <span style="display:flex;align-items:center;gap:4px;font-size:12px"><span style="width:10px;height:10px;border-radius:2px;background:#392720;display:inline-block"></span>Haute saison (≥75%)</span>
+    <span style="display:flex;align-items:center;gap:4px;font-size:12px"><span style="width:10px;height:10px;border-radius:2px;background:#392720;display:inline-block"></span>Moyenne saison (55-75%)</span>
+    <span style="display:flex;align-items:center;gap:4px;font-size:12px"><span style="width:10px;height:10px;border-radius:2px;background:#D8C8B2;display:inline-block"></span>Basse saison (<55%)</span>`;
 
   // Mettre à jour les fourchettes indicatives à l'étape 2
   updateFourchettes();
@@ -3505,7 +3516,7 @@ function calculerResultats() {
     <tr style="${r.style}">
       <td style="padding:7px 10px;font-weight:500">${r.mois}</td>
       <td style="padding:7px 10px;text-align:center;font-size:12px">
-        <div style="background:${r.taux>=75?'#7D6139':r.taux>=55?'#542C35':'#DCC8CA'};color:white;border-radius:10px;padding:2px 6px;display:inline-block">${r.taux}%</div>
+        <div style="background:${r.taux>=75?'#392720':r.taux>=55?'#392720':'#D8C8B2'};color:white;border-radius:10px;padding:2px 6px;display:inline-block">${r.taux}%</div>
       </td>
       <td style="padding:7px 10px;text-align:center">${r.nuits}</td>
       <td style="padding:7px 10px;text-align:center">${r.prix}€</td>
@@ -3612,7 +3623,7 @@ function calculerResultats() {
 
     const el = document.getElementById('score-mj');
     if (el) {
-      const couleur = total >= 75 ? 'var(--jade)' : total >= 55 ? '#7D6139' : '#B0703C';
+      const couleur = total >= 75 ? 'var(--jade)' : total >= 55 ? '#392720' : '#B0703C';
       const barre = (v) => `<div style="flex:1"><div style="font-size:12px;color:var(--ink3);margin-bottom:2px">${v.l}</div><div style="height:6px;background:var(--surface2);border-radius:3px;overflow:hidden"><div style="height:100%;width:${v.n/25*100}%;background:${couleur}"></div></div><div style="font-size:12px;color:var(--noyer);margin-top:2px">${v.n}/25</div></div>`;
       el.innerHTML = `<div style="padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:8px">
         <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:10px">
@@ -3640,7 +3651,7 @@ function calculerResultats() {
   // Afficher l'indice à l'écran
   const confEl2 = document.getElementById('indice-confiance');
   if (confEl2) {
-    const bg = confNiv==='haute' ? '#F3E8E6' : confNiv==='moyenne' ? '#FBF3E0' : '#FBEDE3';
+    const bg = confNiv==='haute' ? '#D8C8B2' : confNiv==='moyenne' ? '#FBF3E0' : '#FBEDE3';
     const bd = confNiv==='haute' ? 'var(--jade-bd)' : confNiv==='moyenne' ? '#E5C88A' : '#E0B088';
     confEl2.innerHTML = `<div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:${bg};border:1px solid ${bd};border-radius:8px;font-size:13px">
       <span style="font-size:18px">${confIco}</span>
@@ -3669,42 +3680,42 @@ function genererPDFSimulation() {
 <head>
 <meta charset="UTF-8">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Montserrat:wght@300;400;500;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500;600&display=swap');
   *{margin:0;padding:0;box-sizing:border-box;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;color-adjust:exact !important}
   @page{size:A4;margin:0}
   @media print{body{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}}
-  body{font-family:'Montserrat',sans-serif;color:#43222A;background:white;font-size:12px}
+  body{font-family:'Jost',sans-serif;color:#392720;background:white;font-size:12px}
   .page{width:210mm;min-height:297mm;padding:12mm 14mm;margin:0 auto}
-  .header{background:#542C35;padding:16px 20px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-  .logo{font-family:'Cormorant Garamond',serif;font-size:22px;color:#F5EFE7;letter-spacing:0.3em;text-transform:uppercase}
+  .header{background:#392720;padding:16px 20px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .logo{font-family:'Bodoni Moda',serif;font-size:22px;color:#F7F1E8;letter-spacing:0.3em;text-transform:uppercase}
   .logo em{color:inherit;font-style:normal}
   .header-right{text-align:right;font-size:11px;color:rgba(255,255,255,0.6)}
   .header-right strong{color:white;display:block;font-size:13px;margin-bottom:2px}
-  .title-block{margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #E3D9CE}
-  h1{font-family:'Cormorant Garamond',serif;font-size:26px;color:#542C35;font-weight:300}
-  h1 em{color:#7D6139}
-  .meta{font-size:11px;color:#6E4E55;margin-top:4px}
+  .title-block{margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid #D8C8B2}
+  h1{font-family:'Bodoni Moda',serif;font-size:26px;color:#392720;font-weight:300}
+  h1 em{color:#392720}
+  .meta{font-size:11px;color:#392720;margin-top:4px}
   .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
-  .kpi{background:#F5EFE7;border-radius:8px;padding:12px;text-align:center}
-  .kpi-val{font-family:'Cormorant Garamond',serif;font-size:22px;color:#542C35;font-weight:300}
-  .kpi-label{font-size:9px;color:#6E4E55;text-transform:uppercase;letter-spacing:0.1em;margin-top:3px}
+  .kpi{background:#F7F1E8;border-radius:8px;padding:12px;text-align:center}
+  .kpi-val{font-family:'Bodoni Moda',serif;font-size:22px;color:#392720;font-weight:300}
+  .kpi-label{font-size:9px;color:#392720;text-transform:uppercase;letter-spacing:0.1em;margin-top:3px}
   table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:11px}
-  th{background:#542C35;color:white;padding:7px 8px;text-align:center}
+  th{background:#392720;color:white;padding:7px 8px;text-align:center}
   th:first-child{text-align:left;border-radius:4px 0 0 0}
   th:last-child{border-radius:0 4px 0 0}
   td{padding:6px 8px;border-bottom:1px solid rgba(216,207,191,0.4);text-align:center}
   td:first-child{text-align:left;font-weight:500}
   .sc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
   .sc-card{border-radius:8px;padding:14px;text-align:center}
-  .sc-prudent{background:#F5EFE7}
-  .sc-realiste{background:#F3E8E6;border:1px solid #DCC8CA}
-  .sc-optimiste{background:#FDF5E9;border:1px solid #DCC6A6}
-  .sc-val{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:300}
+  .sc-prudent{background:#F7F1E8}
+  .sc-realiste{background:#D8C8B2;border:1px solid #D8C8B2}
+  .sc-optimiste{background:#FDF5E9;border:1px solid #D8C8B2}
+  .sc-val{font-family:'Bodoni Moda',serif;font-size:20px;font-weight:300}
   .sc-label{font-size:9px;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px}
-  .footer{margin-top:auto;padding-top:12px;border-top:1px solid #E3D9CE;display:flex;justify-content:space-between;font-size:10px;color:#6E4E55}
+  .footer{margin-top:auto;padding-top:12px;border-top:1px solid #D8C8B2;display:flex;justify-content:space-between;font-size:10px;color:#392720}
   .badge{display:inline-block;padding:2px 6px;border-radius:10px;font-size:9px;font-weight:600;color:white}
-  .note{background:#F3E8E6;border:1px solid #DCC8CA;border-radius:6px;padding:10px 12px;font-size:10px;color:#5E3D45;margin-bottom:16px;line-height:1.6}
-  tr.total-row{background:#542C35;color:white;font-weight:600}
+  .note{background:#D8C8B2;border:1px solid #D8C8B2;border-radius:6px;padding:10px 12px;font-size:10px;color:#392720;margin-bottom:16px;line-height:1.6}
+  tr.total-row{background:#392720;color:white;font-weight:600}
   tr.total-row td{color:white;border:none}
 </style>
 </head>
@@ -3750,9 +3761,9 @@ function genererPDFSimulation() {
         <td style="text-align:center">${r.nuits}</td>
         <td style="text-align:center">${r.prix}€</td>
         <td style="text-align:center">${r.ca.toLocaleString('fr-FR')}€</td>
-        <td style="text-align:center;color:#6E4E55">-${r.commAirbnb.toLocaleString('fr-FR')}€</td>
-        <td style="text-align:center;color:#7D6139">-${r.commMJ.toLocaleString('fr-FR')}€</td>
-        <td style="text-align:right;font-weight:600;color:#542C35">${r.netProprio.toLocaleString('fr-FR')}€</td>
+        <td style="text-align:center;color:#392720">-${r.commAirbnb.toLocaleString('fr-FR')}€</td>
+        <td style="text-align:center;color:#392720">-${r.commMJ.toLocaleString('fr-FR')}€</td>
+        <td style="text-align:right;font-weight:600;color:#392720">${r.netProprio.toLocaleString('fr-FR')}€</td>
       </tr>`).join('')}
     </tbody>
     <tfoot>
@@ -3771,45 +3782,45 @@ function genererPDFSimulation() {
 
   <div class="sc-grid">
     <div class="sc-card sc-prudent">
-      <div class="sc-label" style="color:#6E4E55">😐 Scénario prudent</div>
+      <div class="sc-label" style="color:#392720">😐 Scénario prudent</div>
       <div class="sc-val">${d.prudent.ca.toLocaleString('fr-FR')}€</div>
-      <div style="font-size:9px;color:#6E4E55;margin-top:2px">CA annuel (taux -20%)</div>
+      <div style="font-size:9px;color:#392720;margin-top:2px">CA annuel (taux -20%)</div>
       <div class="sc-val" style="font-size:16px;margin-top:8px">${d.prudent.net.toLocaleString('fr-FR')}€</div>
-      <div style="font-size:9px;color:#6E4E55">Net propriétaire</div>
+      <div style="font-size:9px;color:#392720">Net propriétaire</div>
     </div>
     <div class="sc-card sc-realiste">
-      <div class="sc-label" style="color:#542C35">✅ Scénario réaliste</div>
-      <div class="sc-val" style="color:#542C35">${d.realiste.ca.toLocaleString('fr-FR')}€</div>
-      <div style="font-size:9px;color:#542C35;margin-top:2px">CA annuel estimé</div>
-      <div class="sc-val" style="font-size:16px;margin-top:8px;color:#542C35">${d.realiste.net.toLocaleString('fr-FR')}€</div>
-      <div style="font-size:9px;color:#542C35">Net propriétaire</div>
+      <div class="sc-label" style="color:#392720">✅ Scénario réaliste</div>
+      <div class="sc-val" style="color:#392720">${d.realiste.ca.toLocaleString('fr-FR')}€</div>
+      <div style="font-size:9px;color:#392720;margin-top:2px">CA annuel estimé</div>
+      <div class="sc-val" style="font-size:16px;margin-top:8px;color:#392720">${d.realiste.net.toLocaleString('fr-FR')}€</div>
+      <div style="font-size:9px;color:#392720">Net propriétaire</div>
     </div>
     <div class="sc-card sc-optimiste">
-      <div class="sc-label" style="color:#7D6139">🚀 Scénario optimiste</div>
-      <div class="sc-val" style="color:#7D6139">${d.optimist.ca.toLocaleString('fr-FR')}€</div>
-      <div style="font-size:9px;color:#7D6139;margin-top:2px">CA annuel (taux +15%)</div>
-      <div class="sc-val" style="font-size:16px;margin-top:8px;color:#7D6139">${d.optimist.net.toLocaleString('fr-FR')}€</div>
-      <div style="font-size:9px;color:#7D6139">Net propriétaire</div>
+      <div class="sc-label" style="color:#392720">🚀 Scénario optimiste</div>
+      <div class="sc-val" style="color:#392720">${d.optimist.ca.toLocaleString('fr-FR')}€</div>
+      <div style="font-size:9px;color:#392720;margin-top:2px">CA annuel (taux +15%)</div>
+      <div class="sc-val" style="font-size:16px;margin-top:8px;color:#392720">${d.optimist.net.toLocaleString('fr-FR')}€</div>
+      <div style="font-size:9px;color:#392720">Net propriétaire</div>
     </div>
   </div>
 
-    <div style="margin:16px 0;padding:14px 18px;background:#FBF8F3;border-radius:8px">
-    <div style="font-size:13px;font-weight:600;color:#542C35;margin-bottom:10px">Du chiffre d'affaires à votre revenu net</div>
+    <div style="margin:16px 0;padding:14px 18px;background:#F7F1E8;border-radius:8px">
+    <div style="font-size:13px;font-weight:600;color:#392720;margin-bottom:10px">Du chiffre d'affaires à votre revenu net</div>
     <table style="width:100%;border-collapse:collapse;font-size:12px">
       <tr><td style="padding:5px 0">Chiffre d'affaires brut (loyers voyageurs)</td><td style="text-align:right;font-weight:600">${d.totalCA.toLocaleString('fr-FR')}€</td></tr>
-      ${d.tauxPF > 0 ? `<tr><td style="padding:5px 0;color:#6E4E55">− Frais de plateforme (${String(d.tauxPF).replace('.',',')}%)</td><td style="text-align:right;color:#6E4E55">-${Math.round(d.totalCA*d.tauxPF/100).toLocaleString('fr-FR')}€</td></tr>` : ''}
-      ${d.tauxPF > 0 ? `<tr><td style="padding:5px 0;border-top:1px solid #E3D9CE">= Revenu encaissé</td><td style="text-align:right;border-top:1px solid #E3D9CE">${(d.totalCA-Math.round(d.totalCA*d.tauxPF/100)).toLocaleString('fr-FR')}€</td></tr>` : ''}
-      <tr><td style="padding:5px 0;color:#7D6139">− Honoraires Maison Jayla (${d.tauxMJ}% HT)</td><td style="text-align:right;color:#7D6139">-${(d.totalCA-Math.round(d.totalCA*d.tauxPF/100)-d.totalNet).toLocaleString('fr-FR')}€</td></tr>
-      <tr><td style="padding:7px 0;border-top:2px solid #542C35;font-weight:700;color:#542C35">= Votre revenu net</td><td style="text-align:right;border-top:2px solid #542C35;font-weight:700;font-size:15px;color:#542C35">${d.totalNet.toLocaleString('fr-FR')}€</td></tr>
+      ${d.tauxPF > 0 ? `<tr><td style="padding:5px 0;color:#392720">− Frais de plateforme (${String(d.tauxPF).replace('.',',')}%)</td><td style="text-align:right;color:#392720">-${Math.round(d.totalCA*d.tauxPF/100).toLocaleString('fr-FR')}€</td></tr>` : ''}
+      ${d.tauxPF > 0 ? `<tr><td style="padding:5px 0;border-top:1px solid #D8C8B2">= Revenu encaissé</td><td style="text-align:right;border-top:1px solid #D8C8B2">${(d.totalCA-Math.round(d.totalCA*d.tauxPF/100)).toLocaleString('fr-FR')}€</td></tr>` : ''}
+      <tr><td style="padding:5px 0;color:#392720">− Honoraires Maison Jayla (${d.tauxMJ}% HT)</td><td style="text-align:right;color:#392720">-${(d.totalCA-Math.round(d.totalCA*d.tauxPF/100)-d.totalNet).toLocaleString('fr-FR')}€</td></tr>
+      <tr><td style="padding:7px 0;border-top:2px solid #392720;font-weight:700;color:#392720">= Votre revenu net</td><td style="text-align:right;border-top:2px solid #392720;font-weight:700;font-size:15px;color:#392720">${d.totalNet.toLocaleString('fr-FR')}€</td></tr>
     </table>
-    <div style="font-size:9.5px;color:#6E4E55;margin-top:8px;line-height:1.5">Hors charges propriétaire (taxe de séjour, charges courantes, assurance, fiscalité). Les frais de ménage sont refacturés au voyageur.</div>
+    <div style="font-size:9.5px;color:#392720;margin-top:8px;line-height:1.5">Hors charges propriétaire (taxe de séjour, charges courantes, assurance, fiscalité). Les frais de ménage sont refacturés au voyageur.</div>
   </div>
 
 ${(document.getElementById('pdf-show-confiance')?.checked && d.confiance) ? `
-  <div style="margin:16px 0;padding:12px 16px;background:#FBF8F3;border:1px solid #E3D9CE;border-radius:8px">
-    <div style="font-size:13px;font-weight:600;color:#542C35;margin-bottom:4px">${d.confiance.icone} Indice de confiance de l'estimation</div>
-    <div style="font-size:12px;color:#5E3D45">${d.confiance.texte}</div>
-    ${d.geoDetail && d.geoDetail.length ? '<div style="font-size:11px;color:#6E4E55;margin-top:6px">Ajustements localisation : ' + d.geoDetail.join(' · ') + '</div>' : ''}
+  <div style="margin:16px 0;padding:12px 16px;background:#F7F1E8;border:1px solid #D8C8B2;border-radius:8px">
+    <div style="font-size:13px;font-weight:600;color:#392720;margin-bottom:4px">${d.confiance.icone} Indice de confiance de l'estimation</div>
+    <div style="font-size:12px;color:#392720">${d.confiance.texte}</div>
+    ${d.geoDetail && d.geoDetail.length ? '<div style="font-size:11px;color:#392720;margin-top:6px">Ajustements localisation : ' + d.geoDetail.join(' · ') + '</div>' : ''}
   </div>` : ''}
 
   <div class="note">
@@ -4326,7 +4337,7 @@ async function validerNouveauMdp() {
 
   if (error) { showErr('Erreur : ' + error.message); return; }
 
-  err.style.background = '#F3E8E6'; err.style.borderLeftColor = '#542C35'; err.style.color = '#542C35';
+  err.style.background = '#D8C8B2'; err.style.borderLeftColor = '#392720'; err.style.color = '#392720';
   showErr('✅ Mot de passe modifié. Reconnexion…');
   setTimeout(() => { location.href = location.pathname; }, 1500);
 }
@@ -4458,7 +4469,7 @@ function afficherConformite() {
       detail = ` · valable jusqu'au ${exp.toLocaleDateString('fr-FR')}`;
     }
     else if (doc.statut === 'valide') { etat = 'Conforme'; couleur = 'var(--jade)'; ok++; }
-    else { etat = 'En vérification'; couleur = '#7D6139'; ok++; }
+    else { etat = 'En vérification'; couleur = '#392720'; ok++; }
 
     return `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
       <span style="font-size:13px">${esc(r.libelle)}${detail ? '<span style="color:var(--ink3);font-size:12px">'+detail+'</span>' : ''}</span>
@@ -4522,21 +4533,21 @@ async function statuerDocument(id, statut) {
 </script>
 
 <!-- ÉCRAN NOUVEAU MOT DE PASSE (lien de récupération) -->
-<div id="reset-screen" style="display:none;position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center;background:#542C35;padding:20px">
-  <div style="background:#FBF8F3;border-radius:6px;padding:36px 30px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
-    <div style="font-family:'Cormorant Garamond',serif;font-size:30px;color:#542C35;text-align:center">Maison <em style="color:#7D6139">Jayla</em></div>
-    <h2 style="font-family:'Cormorant Garamond',serif;font-size:21px;color:#5E3D45;text-align:center;margin:22px 0 4px;font-weight:500">Nouveau mot de passe</h2>
-    <p style="text-align:center;font-size:12.5px;color:#6E4E55;margin-bottom:20px">Choisissez un mot de passe d'au moins 8 caractères</p>
+<div id="reset-screen" style="display:none;position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center;background:#392720;padding:20px">
+  <div style="background:#F7F1E8;border-radius:6px;padding:36px 30px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
+    <div style="font-family:'Bodoni Moda',serif;font-size:30px;color:#392720;text-align:center">Maison <em style="color:#392720">Jayla</em></div>
+    <h2 style="font-family:'Bodoni Moda',serif;font-size:21px;color:#392720;text-align:center;margin:22px 0 4px;font-weight:500">Nouveau mot de passe</h2>
+    <p style="text-align:center;font-size:12.5px;color:#392720;margin-bottom:20px">Choisissez un mot de passe d'au moins 8 caractères</p>
     <div id="reset-error" style="display:none;background:#FBEAE8;border-left:3px solid #C0392B;color:#9B2C22;padding:10px 12px;border-radius:3px;font-size:12.5px;margin-bottom:14px"></div>
     <div style="margin-bottom:14px">
-      <label style="display:block;font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#542C35;margin-bottom:6px">Nouveau mot de passe</label>
-      <input type="password" id="reset-pass1" placeholder="••••••••" style="width:100%;padding:11px 13px;font-size:14px;font-family:inherit;border:1px solid #E0D4C8;border-radius:3px;background:#F5EFE7;color:#5E3D45">
+      <label style="display:block;font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#392720;margin-bottom:6px">Nouveau mot de passe</label>
+      <input type="password" id="reset-pass1" placeholder="••••••••" style="width:100%;padding:11px 13px;font-size:14px;font-family:inherit;border:1px solid #D8C8B2;border-radius:3px;background:#F7F1E8;color:#392720">
     </div>
     <div style="margin-bottom:14px">
-      <label style="display:block;font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#542C35;margin-bottom:6px">Confirmer</label>
-      <input type="password" id="reset-pass2" placeholder="••••••••" style="width:100%;padding:11px 13px;font-size:14px;font-family:inherit;border:1px solid #E0D4C8;border-radius:3px;background:#F5EFE7;color:#5E3D45">
+      <label style="display:block;font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#392720;margin-bottom:6px">Confirmer</label>
+      <input type="password" id="reset-pass2" placeholder="••••••••" style="width:100%;padding:11px 13px;font-size:14px;font-family:inherit;border:1px solid #D8C8B2;border-radius:3px;background:#F7F1E8;color:#392720">
     </div>
-    <button id="reset-btn" onclick="validerNouveauMdp()" style="width:100%;padding:13px;margin-top:8px;cursor:pointer;background:#542C35;color:#F5EFE7;border:none;border-radius:3px;font-family:inherit;font-size:13px;font-weight:600;letter-spacing:0.06em">Enregistrer →</button>
+    <button id="reset-btn" onclick="validerNouveauMdp()" style="width:100%;padding:13px;margin-top:8px;cursor:pointer;background:#392720;color:#F7F1E8;border:none;border-radius:3px;font-family:inherit;font-size:13px;font-weight:600;letter-spacing:0.06em">Enregistrer →</button>
   </div>
 </div>
 

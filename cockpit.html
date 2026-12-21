@@ -1,24 +1,25 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<link rel="icon" type="image/svg+xml" href="/images/boucle-chocolat.svg">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://lvfncstosaaqgtfozthw.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Maison Jayla · Finances du mois</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Montserrat:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="fin1.js"></script>
 <link rel="stylesheet" href="charte.css">
 <style>
 :root{ --or-logo:var(--mj-dore);
   /* Palette Quiet Luxury — Maison Jayla (reprise d'index.html) */
-  --bg:var(--mj-ivoire); --surface:var(--mj-ivoire-clair); --surface2:#EDE8DF; --surface3:#E0D4C8;
+  --bg:var(--mj-ivoire); --surface:var(--mj-ivoire-clair); --surface2:#F7F1E8; --surface3:#D8C8B2;
   --travertin:var(--mj-taupe); --noyer:var(--mj-texte-2);
-  --bronze:var(--mj-dore); --bronze-bg:#F4EDE3; --bronze-bd:#DCC6A6;
-  --jade:var(--mj-bordeaux); --jade-mid:var(--mj-bordeaux-clair); --jade-bg:var(--mj-bordeaux-voile); --jade-bd:#C9AEB2;
+  --bronze:var(--mj-dore); --bronze-bg:#F7F1E8; --bronze-bd:#D8C8B2;
+  --jade:var(--mj-bordeaux); --jade-mid:var(--mj-bordeaux-clair); --jade-bg:var(--mj-bordeaux-voile); --jade-bd:#D8C8B2;
   --border:var(--mj-filet);
   --ink:var(--mj-texte); --ink2:var(--mj-texte-2); --ink3:var(--mj-texte-3); --ink4:var(--mj-texte-3);
-  --gold:var(--mj-dore); --goldbg:#F4EDE3; --goldbd:#DCC6A6;
+  --gold:var(--mj-dore); --goldbg:#F7F1E8; --goldbd:#D8C8B2;
   /* Couleurs sémantiques (badges / statuts) */
   --green:#2D6A4F; --green-bg:#E8F5EE;
   --red:#8B2020;   --red-bg:#FDF0F0;
@@ -119,7 +120,7 @@ code{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--surf
 <!-- ══ CONNEXION (accès réservé admin) ══ -->
 <div id="login-screen">
   <div class="login-card">
-    <div class="login-logo mj-marque">Maison Jayla</div>
+    <div class="login-logo mj-marque">Maison <em>Jayla</em></div>
     <div class="login-sub">Finances du mois</div>
     <h2 class="login-title">Connexion</h2>
     <p class="login-desc">Accès réservé à l'administration</p>
@@ -139,7 +140,7 @@ code{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--surf
 <div id="app-body" style="display:none">
   <div class="topbar">
     <div>
-      <span class="brand-name mj-marque">Maison Jayla</span>
+      <span class="brand-name mj-marque">Maison <em>Jayla</em></span>
       <span class="topbar-sub">Cockpit</span>
     </div>
     <div class="topbar-right">
