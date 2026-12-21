@@ -7,14 +7,15 @@
 <title>Estimation de revenus locatifs offerte · Maison Jayla</title>
 <meta name="description" content="Découvrez en deux minutes combien votre bien peut vous rapporter en location courte durée. Estimation offerte et sans engagement par Maison Jayla.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@400;500;600&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <link rel="stylesheet" href="charte.css">
 <style>
-:root{ --or-logo:var(--mj-dore);
-  --ivoire:var(--mj-ivoire); --surface:#FFFFFF; --ligne:#E3D9CE; --encre:#43222A; --doux:#6E4E55;
-  --jade:var(--mj-bordeaux); --jade-clair:var(--mj-bordeaux-voile); --or:var(--mj-dore); --or-clair:#F4ECDD; --erreur:#9B2F2F;
-  --titre:"Cormorant Garamond", Georgia, serif; --texte:"Montserrat","Segoe UI",Helvetica,Arial,sans-serif;
+/* 21/12 : kit de marque final — trois teintes seulement : chocolat #392720, blanc cassé #F7F1E8, beige pierre #D8C8B2 */
+:root{ --or-logo:#392720;
+  --ivoire:#F7F1E8; --surface:#F7F1E8; --ligne:#D8C8B2; --encre:#392720; --doux:#392720;
+  --jade:#392720; --jade-clair:#D8C8B2; --or:#392720; --or-clair:#D8C8B2; --erreur:#9B2F2F;
+  --titre:"Bodoni Moda", Georgia, serif; --texte:"Jost","Segoe UI",Helvetica,Arial,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -25,14 +26,14 @@ a{color:var(--jade)}
 
 /* Colonne marque */
 .marque{background:var(--jade);color:var(--ivoire);padding:48px clamp(20px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:40px;position:relative;overflow:hidden}
-.marque::after{content:"";position:absolute;right:-120px;bottom:-120px;width:340px;height:340px;border:1px solid rgba(197,164,119,.35);border-radius:50%}
-.logo{font-family:var(--titre);font-size:26px;letter-spacing:.32em;text-transform:uppercase;font-weight:500}
-.logo small{display:block;font-family:var(--texte);font-size:12px;letter-spacing:.3em;color:#D9C29A;margin-top:4px}
+
+.logo{font-family:var(--titre);font-size:30px;letter-spacing:0;font-weight:400;line-height:1.1}.logo em{font-style:italic}
+.logo small{display:block;font-family:var(--texte);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#D8C8B2;margin-top:4px}
 .marque h1{font-family:var(--titre);font-weight:400;font-size:clamp(36px,4.6vw,58px);line-height:1.04;margin:0 0 18px;text-wrap:balance}
-.marque h1 em{color:#D9C29A;font-style:italic}
-.marque p{color:rgba(245,239,231,.82);max-width:440px;margin:0}
+.marque h1 em{color:#D8C8B2;font-style:italic}
+.marque p{color:rgba(247,241,232,.82);max-width:440px;margin:0}
 .garanties{list-style:none;padding:0;margin:0;display:grid;gap:12px;font-size:14px}
-.garanties li{display:flex;gap:12px;align-items:flex-start;color:rgba(245,239,231,.88)}
+.garanties li{display:flex;gap:12px;align-items:flex-start;color:rgba(247,241,232,.88)}
 .garanties li::before{content:"";flex:none;width:18px;height:1px;background:var(--or);margin-top:11px}
 @media (max-width:900px){.marque{padding:28px 20px 32px;gap:24px}.marque::after{display:none}.garanties{display:none}}
 
@@ -52,9 +53,9 @@ h2{font-family:var(--titre);font-weight:500;font-size:clamp(26px,3vw,34px);line-
 label.champ{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--encre);position:relative}
 label.champ .aide{font-weight:400;color:var(--doux);font-size:12px}
 input[type=text],input[type=email],input[type=tel],input[type=number],select{font:inherit;font-size:16px;font-weight:400;padding:12px 14px;border:1px solid var(--ligne);border-radius:3px;background:var(--ivoire);color:var(--encre);width:100%}
-input:focus,select:focus{outline:none;border-color:var(--jade);background:#fff;box-shadow:0 0 0 3px var(--jade-clair)}
+input:focus,select:focus{outline:none;border-color:var(--jade);background:#F7F1E8;box-shadow:0 0 0 3px var(--jade-clair)}
 .invalide input,.invalide select{border-color:var(--erreur)}
-.suggestions{position:absolute;top:100%;left:0;right:0;z-index:5;background:#fff;border:1px solid var(--ligne);border-top:none;max-height:240px;overflow:auto;display:none}
+.suggestions{position:absolute;top:100%;left:0;right:0;z-index:5;background:#F7F1E8;border:1px solid var(--ligne);border-top:none;max-height:240px;overflow:auto;display:none}
 .suggestions button{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--ligne);padding:10px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--encre)}
 .suggestions button:hover,.suggestions button:focus{background:var(--jade-clair)}
 .suggestions small{display:block;color:var(--doux);font-size:12px}
@@ -71,10 +72,10 @@ input:focus,select:focus{outline:none;border-color:var(--jade);background:#fff;b
 .compteur input{border:none;background:none;text-align:center;padding:0;box-shadow:none!important}
 .actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:28px}
 .btn{font:inherit;font-size:15px;font-weight:700;letter-spacing:.04em;border:none;border-radius:3px;padding:15px 26px;cursor:pointer;background:var(--jade);color:var(--ivoire);transition:background .15s}
-.btn:hover{background:#43222A}
+.btn:hover{background:#392720}
 .btn:disabled{opacity:.6;cursor:wait}
-.btn.or{background:var(--or);color:#fff}
-.btn.or:hover{background:#a5813f}
+.btn.or{background:var(--or);color:#F7F1E8}
+.btn.or:hover{background:#4D352C}
 .retour{background:none;border:none;font:inherit;color:var(--doux);cursor:pointer;text-decoration:underline;font-size:14px}
 .erreur{color:var(--erreur);font-size:13px;margin-top:14px;min-height:1em}
 .rgpd{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--doux);font-weight:400}
@@ -88,27 +89,33 @@ input:focus,select:focus{outline:none;border-color:var(--jade);background:#fff;b
 .fourchette small{display:block;font-family:var(--texte);font-size:13px;color:var(--doux);letter-spacing:.04em;margin-top:10px}
 .net{background:var(--or-clair);border-radius:3px;padding:16px 18px;margin:24px 0;font-size:15px}
 .net strong{color:var(--jade);font-size:18px;font-variant-numeric:tabular-nums}
-.offres-titre{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:30px;line-height:1.1;text-align:center;color:#542C35;margin:28px 0 18px}
+/* Bloc des formules — maquette V9 du Directeur marketing (kit de marque final, 21/12) */
+.formules-bloc{position:relative;overflow:hidden;margin:28px -4px 0;padding:0 4px 112px;text-align:left}
+.formules-bloc::after{content:"";position:absolute;z-index:0;bottom:-2px;right:-40px;width:150px;height:128px;background:url(images/boucle-chocolat.svg) no-repeat center/contain;pointer-events:none}
+.formules-bloc>*{position:relative;z-index:1}
+.offres-titre{font-family:'Bodoni Moda',Georgia,serif;font-weight:400;font-style:italic;font-size:44px;line-height:1.02;color:#392720;margin:0 0 22px;text-align:left}
+.offres-titre .cap{display:block;font-family:'Jost',Arial,sans-serif;font-style:normal;font-weight:600;font-size:20px;letter-spacing:.1em;text-transform:uppercase;line-height:1.15;margin-bottom:.35em}
 .offres{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:22px}
-.offre{position:relative;display:flex;flex-direction:column;text-align:left;background:#fff;border:1px solid #E3D9CE;border-radius:4px;min-width:0}
+.offre{position:relative;display:flex;flex-direction:column;text-align:left;background:#F7F1E8;border:1px solid #D8C8B2;border-radius:4px;min-width:0}
 .offre-photo{height:132px;background-size:cover;background-repeat:no-repeat;border-radius:4px 4px 0 0}
-.offre-corps{padding:14px 16px 16px}
-.offre-nom{font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:600;line-height:1;color:#542C35;margin:0 0 6px}
-.offre-tag{font-size:13.5px;font-weight:600;line-height:1.35;margin:0 0 4px;color:#43222A}
-.offre-expl{font-size:13px;line-height:1.5;margin:0 0 12px;color:#5E3D45}
+.offre-corps{position:relative;padding:0 16px 16px}
+.offre-nom{display:inline-block;font-family:'Bodoni Moda',Georgia,serif;font-style:italic;font-weight:500;font-size:30px;line-height:1;background:#F7F1E8;color:#392720;padding:11px 20px 11px 16px;margin:-22px 0 12px -16px;border-left:3px solid #392720;box-shadow:0 2px 10px rgba(57,39,32,.16)}
+.offre-tag{font-size:17px;font-weight:500;line-height:1.3;margin:2px 0 4px;color:#392720}
+.offre-expl{font-size:15.5px;line-height:1.55;margin:0 0 12px;color:#392720}
 .offre-bas{display:flex;align-items:center;gap:10px}
-.niveau{display:flex;gap:4px}.niveau i{width:7px;height:7px;border-radius:50%;border:1px solid #542C35}.niveau i.on{background:#542C35}
-.puce{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:#7D6139}
-.offre.phare{background:#542C35;border-color:#542C35}
-.offre.phare .offre-nom{color:#C5A477}.offre.phare .offre-tag{color:#F5EFE7}.offre.phare .offre-expl{color:#E8DDD0}
-.offre.phare .niveau i{border-color:#C5A477}.offre.phare .niveau i.on{background:#C5A477}.offre.phare .puce{color:#D9C29A}
-.offre-badge{position:absolute;z-index:2;top:-9px;right:14px;background:#F5EFE7;color:#542C35;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border:1px solid #C5A477;border-radius:10px}
+.niveau{display:flex;gap:4px}.niveau i{width:9px;height:9px;border-radius:50%;border:1px solid #392720}.niveau i.on{background:#392720}
+.offres .puce{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;color:#392720}
+.offre.phare{background:#392720;border-color:#392720}
+.offre.phare .offre-nom{background:#D8C8B2;color:#392720;border-left-color:#392720}
+.offre.phare .offre-tag,.offre.phare .offre-expl{color:#F7F1E8}.offre.phare .puce{color:#D8C8B2}
+.offre.phare .niveau i{border-color:#D8C8B2}.offre.phare .niveau i.on{background:#D8C8B2}
+.offre-badge{position:absolute;z-index:3;top:-9px;right:14px;background:#D8C8B2;color:#392720;font-size:11.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:10px}
 .cta-ecrire{text-align:center;margin:22px 0 4px}
-.btn-ecrire{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 28px;width:100%;background:#542C35;color:#F5EFE7;font:600 13px/1 'Montserrat',sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border-radius:2px}
-.btn-ecrire svg{width:18px;height:18px;stroke:#C5A477;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.btn-ecrire:hover,.btn-ecrire:focus-visible{background:#6B3A45}
-.delai{font-size:12px;color:#5E3D45;margin:10px 0 0}
-@media (min-width:720px){.offres-titre{font-size:38px;margin-bottom:26px}.offres{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.offre-photo{height:170px}.btn-ecrire{width:auto;min-width:280px}}
+.btn-ecrire{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 28px;width:100%;background:#392720;color:#F7F1E8;font:500 15px/1 'Jost',sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border-radius:2px}
+.btn-ecrire svg{width:18px;height:18px;stroke:#D8C8B2;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.btn-ecrire:hover,.btn-ecrire:focus-visible{background:#4D352C}
+.delai{font-size:14px;color:#392720;margin:10px 0 0}
+@media (min-width:720px){.formules-bloc{padding-bottom:60px}.formules-bloc::after{width:250px;height:213px;right:-60px;bottom:-4px}.offres-titre{font-size:66px;margin-bottom:30px}.offres-titre .cap{font-size:28px}.offres{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.offre-photo{height:170px}.btn-ecrire{width:auto;min-width:280px}}
 .suite{color:var(--encre);margin:0 0 18px}
 .mention{font-size:12px;color:var(--doux);border-top:1px solid var(--ligne);padding-top:16px;margin-top:24px;text-align:left}
 .attente{display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 0;text-align:center;color:var(--doux)}
@@ -120,7 +127,7 @@ input:focus,select:focus{outline:none;border-color:var(--jade);background:#fff;b
 <body>
 <main class="page">
   <aside class="marque">
-    <div class="logo">Maison Jayla<small>Conciergerie &amp; valorisation</small></div>
+    <div class="logo">Maison <em>Jayla</em><small>Conciergerie · Réseau de co-hôtes</small></div>
     <div>
       <h1>Combien votre bien peut-il <em>vous rapporter</em>&nbsp;?</h1>
       <p>Nous estimons gratuitement les revenus de votre logement en location courte durée, selon sa localisation, ses atouts et la saisonnalité de votre secteur.</p>
@@ -233,8 +240,9 @@ input:focus,select:focus{outline:none;border-color:var(--jade);background:#fff;b
         <div class="surtitre">Votre estimation</div>
         <h2 id="res-titre">Revenus locatifs estimés</h2>
         <div class="fourchette"><span id="res-fourchette"></span><small>de chiffre d'affaires brut par an, en location courte durée</small></div>
-        <!-- 21/12 : bloc des formules, maquette V6 du Directeur marketing validée par Mélanie (d-formules-simulateur-go-2112). Aucun montant, aucune liste. -->
-        <h3 class="offres-titre">Votre logement entre de bonnes mains</h3>
+        <!-- 21/12 : bloc des formules, maquette V9 du Directeur marketing (kit de marque final). Aucun montant, aucune liste. -->
+        <div class="formules-bloc">
+        <h3 class="offres-titre"><span class="cap">Votre logement,</span> entre de bonnes mains.</h3>
         <div class="offres">
           <article class="offre">
             <div class="offre-photo" style="background-image:url(images/ambiance/formule-essentielle.jpg);background-position:center 62%" role="img" aria-label="Clés et porte-clés maisonnette dorée"></div>
@@ -268,6 +276,7 @@ input:focus,select:focus{outline:none;border-color:var(--jade);background:#fff;b
         <div class="cta-ecrire">
           <a class="btn-ecrire" href="mailto:contact@maison-jayla.com?subject=Mon%20estimation%20Maison%20Jayla"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/></svg>Nous écrire</a>
           <p class="delai">Réponse sous 48 à 72&nbsp;h</p>
+        </div>
         </div>
         <p class="mention">Estimation indicative fondée sur la méthode Maison Jayla et les données de marché disponibles. Elle ne constitue ni une garantie de revenus ni une expertise. Hors charges du propriétaire (taxe de séjour, charges, assurance, fiscalité) ; les frais de ménage sont refacturés aux voyageurs.</p>
       </div>
