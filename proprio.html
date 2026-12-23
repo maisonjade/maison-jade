@@ -622,7 +622,8 @@ async function loadBiensProprio() {
 async function loadReservationsProprio() {
   // Check-up du 11/12 : toutes les lectures partent en même temps (avant : l'une après l'autre, environ 5 s).
   const [rv, mn, fa, pl, pr, md, rl] = await Promise.all([
-    sb.from('reservations').select('*').neq('statut', 'annulee'),
+    // 23/12 : lecture limitée (sans lien voyageur, code ni montants), voir migration 20261223_lecture_proprio_limitee.
+    sb.rpc('mes_reservations_proprio'),
     sb.from('menages_proprio').select('*'),
     // Factures émises au nom des prestataires : uniquement celles de mes logements, acceptées (règles RLS).
     sb.from('factures_prestataire').select('id, numero, dossier_id, date_prestation, montant_ttc, devise, statut, emetteur').order('date_emission', { ascending: false }),
